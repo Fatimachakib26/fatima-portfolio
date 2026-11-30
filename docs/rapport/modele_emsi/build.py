@@ -156,6 +156,9 @@ for e in els[:35]:
     for tx in e.iter(q('txbxContent')):
         ps = [p for p in tx.findall('w:p', NS)]
         texts = [''.join(x.text or '' for x in p.findall('.//w:t', NS)).strip() for p in ps]
+        if 'Tuteur pédagogique' in texts:
+            i = texts.index('Tuteur pédagogique'); set_text(ps[i], 'Encadrante')
+            if i + 1 < len(ps) and texts[i + 1].startswith('Mme.'): set_text(ps[i + 1], 'Mme Zineb ELMENZHI')
         if 'Organisme étudié' in texts:
             i = texts.index('Organisme étudié')
             if i + 1 < len(ps) and texts[i + 1].startswith('Mme.'): set_text(ps[i + 1], 'Crédit Horizon')
