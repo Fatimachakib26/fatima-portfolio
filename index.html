@@ -200,6 +200,102 @@ section{padding:clamp(64px,9vw,112px) 0}
 .gate .skip{position:absolute;bottom:24px;left:0;right:0;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mauve)}
 @media (max-width:860px){.labGrid{grid-template-columns:1fr}}
 @media (max-width:560px){.labTitle .script{display:block;margin:6px 0 0}.lcard canvas{aspect-ratio:4/3}.lcard{padding:18px 16px 14px}}
+
+/* ===== CASE STUDY SHEET ===== */
+[hidden]{display:none!important}
+.lcard{cursor:pointer}
+.case{position:fixed;inset:0;z-index:90;display:none}
+.case.open{display:block}
+.caseBg{position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 28%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .6s}
+.case.show .caseBg{opacity:1}
+.sheet{position:absolute;inset:3vh 0 0;margin:0 auto;width:min(1240px,100%);background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain;transform:translateY(40px);opacity:0;transition:transform .8s cubic-bezier(.16,1,.3,1),opacity .6s;box-shadow:0 -30px 80px -40px rgba(90,26,48,.35)}
+.case.show .sheet{transform:none;opacity:1}
+.sheetBar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;padding:14px clamp(16px,3vw,32px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.sheetBar .ttl{font-family:var(--serif);font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheetBar .sp{flex:1}
+.sheetBar .ib{width:36px;height:36px}
+.caseIn{padding:clamp(22px,4vw,48px) clamp(16px,3vw,32px) 60px}
+.caseHead{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(20px,4vw,56px);align-items:end;margin-bottom:30px}
+.caseHead h2{font-size:clamp(2.4rem,5.6vw,4.4rem);line-height:1}
+.caseHead h2 .it{font-style:italic;color:var(--rose)}
+.caseHead .q{font-family:var(--serif);font-style:italic;font-size:clamp(1.1rem,1.8vw,1.35rem);color:var(--ink-2);margin-top:14px}
+.metaGrid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.metaGrid div{padding:12px 0;border-bottom:1px solid var(--line)}
+.metaGrid div:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}
+.metaGrid b{display:block;font-family:var(--serif);font-weight:400;font-size:1.02rem;margin-top:2px}
+.stage{background:radial-gradient(700px 300px at 20% 0%,rgba(217,141,164,.14),transparent 60%),radial-gradient(600px 300px at 90% 100%,rgba(157,183,201,.18),transparent 60%),var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,34px)}
+.stageTabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.stageTabs button{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.74rem;color:var(--ink-2);background:var(--bg)}
+.stageTabs button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.stageTabs .note{margin:0 0 0 auto}
+/* laptop */
+.laptop{max-width:980px;margin:0 auto}
+.lid{background:#2b2427;border-radius:14px 14px 4px 4px;padding:12px 12px 14px;box-shadow:0 30px 60px -30px rgba(90,26,48,.45)}
+.screen{background:#fff;border-radius:6px;overflow:hidden;color:#2a1e24;font-family:var(--sans);font-size:12px;line-height:1.4}
+.base{height:14px;background:linear-gradient(#d9d2d4,#b9b0b3);border-radius:0 0 14px 14px;margin:0 -3%;position:relative}
+.base::after{content:"";position:absolute;left:50%;top:0;width:16%;height:6px;transform:translateX(-50%);background:#a69ca0;border-radius:0 0 8px 8px}
+.chrome{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#f3eff0;border-bottom:1px solid #e6dfe1}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#e3c9d1}.chrome i:nth-child(2){background:#e8d9b8}.chrome i:nth-child(3){background:#c9d8e1}
+.chrome span{margin-left:10px;flex:1;background:#fff;border-radius:6px;padding:3px 10px;font-size:10.5px;color:#8a7b81}
+.app{display:grid;grid-template-columns:190px 1fr;min-height:420px}
+.side{background:#faf6f3;border-right:1px solid #efe8e5;padding:14px;display:flex;flex-direction:column;gap:12px}
+.side h5{margin:0;font-size:12.5px;font-weight:600;color:#5A1A30}
+.side label{display:block;font-size:10.5px;color:#8a7b81;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.side input[type=range]{width:100%;accent-color:#C97A93}
+.side .val{float:right;color:#5A1A30;font-weight:600;text-transform:none;letter-spacing:0}
+.seg2{display:flex;border:1px solid #e6dcd9;border-radius:6px;overflow:hidden}
+.seg2 button{flex:1;padding:6px 4px;font-size:10.5px;color:#7A4352;background:#fff}
+.seg2 button[aria-pressed="true"]{background:#5A1A30;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{font-size:10px;padding:3px 8px;border-radius:999px;background:#f1e4e8;color:#7A4352}
+.mainA{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mainA h4{margin:0;font-family:var(--sans);font-size:14px;font-weight:600;color:#2a1e24}
+.mainA .sub{font-size:10.5px;color:#8a7b81}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{border:1px solid #efe8e5;border-radius:8px;padding:8px 10px;background:#fff}
+.kpi small{display:block;font-size:9.5px;color:#8a7b81;text-transform:uppercase;letter-spacing:.06em}
+.kpi b{font-size:16px;font-weight:600;color:#2a1e24;font-variant-numeric:tabular-nums;transition:color .3s}
+.kpi .ok{color:#3f8a6e}.kpi .bad{color:#B5586F}
+.panel{border:1px solid #efe8e5;border-radius:8px;padding:10px;background:#fff;min-width:0}
+.panel svg{display:block;width:100%;height:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font-weight:500;color:#8a7b81;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;padding:5px 6px;border-bottom:1px solid #efe8e5}
+.tbl td{padding:6px;border-bottom:1px solid #f4eeec}
+.tbl tr.hi td{background:#fbeef2;font-weight:600}
+.pill{display:inline-block;font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:999px;color:#fff}
+.pill.l{background:#9DB7C9}.pill.m{background:#C9A66B}.pill.h{background:#B5586F}.pill.g{background:#3f8a6e}
+.btnA{border:0;background:#5A1A30;color:#fff;border-radius:6px;padding:8px 10px;font-size:11px;font-weight:600}
+.btnA:hover{background:#7A4352}
+.topnav{display:flex;gap:4px;padding:10px 14px;border-bottom:1px solid #efe8e5;background:#fff;align-items:center}
+.topnav b{font-size:12.5px;color:#5A1A30;margin-right:14px}
+.topnav button{padding:6px 10px;border-radius:6px;font-size:11px;color:#7A4352}
+.topnav button[aria-pressed="true"]{background:#f1e4e8;color:#5A1A30;font-weight:600}
+.flash{animation:flash .6s}
+@keyframes flash{from{background:#fbeef2}}
+.mockNote{text-align:center;margin-top:12px}
+/* body */
+.caseBody{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(24px,4vw,56px);margin-top:44px}
+.blk+.blk{margin-top:30px}
+.blk h3{font-size:1.7rem;margin:8px 0 10px}
+.blk p{color:var(--ink-2)}
+.steps4{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:6px}
+.steps4 div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper)}
+.steps4 small{font-size:.66rem;letter-spacing:.2em;color:var(--rose);text-transform:uppercase}
+.steps4 b{display:block;font-family:var(--serif);font-weight:400;font-size:1.15rem;margin:4px 0}
+.steps4 p{font-size:.9rem}
+.resBox{border-left:2px solid var(--rose);padding:6px 0 6px 18px;font-family:var(--serif);font-size:1.25rem;line-height:1.4;color:var(--ink)}
+.facts2{display:grid;gap:0;border-top:1px solid var(--line)}
+.facts2 div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.facts2 b{font-family:var(--serif);font-weight:400;text-align:right}
+.caseNav{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:50px;border-top:1px solid var(--line);padding-top:22px}
+.caseNav a{display:block;padding:16px;border:1px solid var(--line);border-radius:12px;transition:background .3s,transform .4s}
+.caseNav a:hover{background:var(--paper);transform:translateY(-3px)}
+.caseNav a:last-child{text-align:right}
+.caseNav b{display:block;font-family:var(--serif);font-weight:400;font-size:1.3rem;margin-top:4px}
+.shots{display:grid;gap:14px}
+.shots img{width:100%;border-radius:8px;border:1px solid var(--line)}
+@media (max-width:860px){.caseHead,.caseBody{grid-template-columns:1fr}.app{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid #efe8e5}.kpis{grid-template-columns:1fr 1fr}.sheet{inset:0;border-radius:0}}
+@media (max-width:560px){#caseK{display:none}.steps4,.caseNav{grid-template-columns:1fr}.caseNav a:last-child{text-align:left}.lid{padding:8px 8px 10px}.screen{font-size:11px}}
 /* skills */
 .skills{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
 .skills>div{padding:26px 22px 8px 0}
@@ -476,35 +572,35 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
   <div class="wrap">
     <div class="sHead"><span class="k rose"><span lang="en">The Lab</span><span lang="fr">Le Lab</span></span><span class="cap">finance × AI · 04 <span lang="en">projects</span><span lang="fr">projets</span></span></div>
     <h2 class="labTitle rv"><span lang="en">Enter the</span><span lang="fr">Entrez dans le</span> <span class="it">lab</span><span class="script">finance × AI</span></h2>
-    <p class="labIntro rv"><span lang="en">Four projects, four live visuals — forecasting, portfolio strategy, Monte-Carlo risk and credit-risk intelligence. Hover a card, then open its details.</span><span lang="fr">Quatre projets, quatre visuels en direct — prévision, stratégie de portefeuille, risque Monte-Carlo et intelligence du risque de crédit. Survolez une carte, puis ouvrez ses détails.</span></p>
+    <p class="labIntro rv"><span lang="en">Four projects, four live visuals — forecasting, portfolio strategy, Monte-Carlo risk and credit-risk intelligence. Click a card to open its case study and interactive mockup.</span><span lang="fr">Quatre projets, quatre visuels en direct — prévision, stratégie de portefeuille, risque Monte-Carlo et intelligence du risque de crédit. Cliquez sur une carte pour ouvrir son étude de cas et sa maquette interactive.</span></p>
     <div class="labGrid">
-      <article class="lcard rv">
+      <article class="lcard rv" data-case="fpa" tabindex="0">
         <div class="top"><span class="k rose">Lab 01 · FP&amp;A × AI</span><span class="k">Expleo Group</span></div>
         <h3>AI-driven <span class="it">FP&amp;A</span> Forecasting</h3>
         <p class="q"><span lang="en">Can AI make a monthly revenue forecast more reliable?</span><span lang="fr">L’IA peut-elle fiabiliser la prévision mensuelle du CA ?</span></p>
         <canvas data-viz="signal" aria-label="Monthly revenue: actual and forecast with figures (illustrative)" role="img"></canvas>
-        <div class="foot"><div class="tags2"><span>Python</span><span>XGBoost</span><span>Time series</span></div><a class="det" href="#project"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
+        <div class="foot"><div class="tags2"><span>Python</span><span>XGBoost</span><span>Time series</span></div><a class="det" href="#case-fpa"><span lang="en">Open case study +</span><span lang="fr">Voir l’étude de cas +</span></a></div>
       </article>
-      <article class="lcard rv">
+      <article class="lcard rv" data-case="quant" tabindex="0">
         <div class="top"><span class="k rose">Lab 02 · Portfolio</span><span class="k"><span lang="en">Personal</span><span lang="fr">Personnel</span></span></div>
         <h3>QuantInvest <span class="it">Pro</span></h3>
         <p class="q"><span lang="en">Which strategy fits this investor’s risk?</span><span lang="fr">Quelle stratégie pour quel profil de risque ?</span></p>
         <canvas data-viz="equity" aria-label="Animated equity curves of investment strategies with return, volatility and Sharpe (illustrative)" role="img"></canvas>
-        <div class="foot"><div class="tags2"><span>Backtesting</span><span>Sharpe</span><span>Risk / Return</span></div><a class="det" href="#qip"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
+        <div class="foot"><div class="tags2"><span>Backtesting</span><span>Sharpe</span><span>Risk / Return</span></div><a class="det" href="#case-quant"><span lang="en">Open case study +</span><span lang="fr">Voir l’étude de cas +</span></a></div>
       </article>
-      <article class="lcard rv">
+      <article class="lcard rv" data-case="tanger" tabindex="0">
         <div class="top"><span class="k rose">Lab 03 · Monte-Carlo</span><span class="k">EMSI</span></div>
         <h3>Tanger II <span class="it"><span lang="en">simulator</span><span lang="fr">simulateur</span></span></h3>
         <p class="q"><span lang="en">Equity, debt or leasing — and how bad can it get?</span><span lang="fr">Fonds propres, dette ou leasing — et quel pire scénario ?</span></p>
         <canvas data-viz="monte" aria-label="Animated Monte-Carlo paths and NPV distribution (illustrative)" role="img"></canvas>
-        <div class="foot"><div class="tags2"><span>Monte-Carlo</span><span>VaR 5%</span><span>DSCR</span></div><a class="det" href="#tanger"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
+        <div class="foot"><div class="tags2"><span>Monte-Carlo</span><span>VaR 5%</span><span>DSCR</span></div><a class="det" href="#case-tanger"><span lang="en">Open case study +</span><span lang="fr">Voir l’étude de cas +</span></a></div>
       </article>
-      <article class="lcard rv">
+      <article class="lcard rv" data-case="credit" tabindex="0">
         <div class="top"><span class="k rose">Lab 04 · Credit risk</span><span class="k">EMSI</span></div>
         <h3>Crédit Horizon <span class="it">heat map</span></h3>
         <p class="q"><span lang="en">Where is the risk in a small-business loan book?</span><span lang="fr">Où se cache le risque d’un portefeuille de crédits TPE ?</span></p>
         <canvas data-viz="heat" aria-label="Credit-risk heat map with loan counts and exposure (illustrative)" role="img"></canvas>
-        <div class="foot"><div class="tags2"><span>COSO</span><span>PD · Exposure</span><span>RACI</span></div><a class="det" href="#credit"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
+        <div class="foot"><div class="tags2"><span>COSO</span><span>PD · Exposure</span><span>RACI</span></div><a class="det" href="#case-credit"><span lang="en">Open case study +</span><span lang="fr">Voir l’étude de cas +</span></a></div>
       </article>
     </div>
     <p class="labNote"><span lang="en">Visuals are generated live in the browser from simulated data — illustrations of each method, not project results.</span><span lang="fr">Visuels générés en direct dans le navigateur à partir de données simulées — illustrations de chaque méthode, pas les résultats des projets.</span></p>
@@ -696,6 +792,14 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
 
 <footer><div class="wrap"><span class="k">© <span id="yr">2026</span> Fatima Zahrae Chakib</span><a class="k" href="#top"><span lang="en">Back to top ↑</span><span lang="fr">Haut de page ↑</span></a></div></footer>
 <dialog class="lb" id="lb" aria-label="Certificate"><div id="lbPaper"></div><div class="lbBar"><b id="lbT"></b><button id="lbX"><span lang="en">Close ✕</span><span lang="fr">Fermer ✕</span></button></div></dialog>
+<div class="case" id="case" role="dialog" aria-modal="true" aria-labelledby="caseT">
+  <div class="caseBg" data-close></div>
+  <div class="sheet" data-lenis-prevent>
+    <div class="sheetBar"><span class="k rose" id="caseK"></span><span class="ttl" id="caseT"></span><span class="sp"></span>
+      <button class="ib" id="casePrev" aria-label="Previous project">←</button><button class="ib" id="caseNext" aria-label="Next project">→</button><button class="ib" data-close aria-label="Close">✕</button></div>
+    <div class="caseIn" id="caseIn"></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"><span lang="en">Email copied</span><span lang="fr">Email copié</span></div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
@@ -815,7 +919,7 @@ $$('.rv').forEach(x=>{const sib=[...x.parentElement.children].filter(c=>c.classL
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lenis=null;
 if(window.Lenis&&!reduce){lenis=new Lenis({lerp:.09,smoothWheel:true});const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
-  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href');const tg=id==='#top'?0:document.querySelector(id);if(tg===null)return;e.preventDefault();lenis.scrollTo(tg,{offset:-100,duration:1.4})})}
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href');if(id.startsWith('#case-'))return;const tg=id==='#top'?0:document.querySelector(id);if(tg===null)return;e.preventDefault();lenis.scrollTo(tg,{offset:-100,duration:1.4})})}
 
 // ---------- counters ----------
 const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const n=+e.target.dataset.count,t0=performance.now(),d=1400;
@@ -1021,6 +1125,161 @@ const fitCanvas=(cv,cx)=>{const r=cv.getBoundingClientRect(),d=Math.min(2,device
     new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(cv);
     const card=cv.closest('.lcard');card.addEventListener('pointerenter',()=>speed=1.8);card.addEventListener('pointerleave',()=>speed=1);
     if(!reduce){const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(50,now-(last||now));last=now;if(!vis||document.hidden||!W)return;tt+=dt*speed;cx.clearRect(0,0,W,H);f(cx,W,H,tt,st)};requestAnimationFrame(loop)}})})();
+
+
+// ---------- CASE STUDIES ----------
+(()=>{const L=()=>body.classList.contains('fr')?'fr':'en';const T=o=>typeof o==='string'?o:o[L()];
+const CASES=[
+ {id:'fpa',k:'Lab 01 · FP&A × AI',title:'AI-driven <span class="it">FP&amp;A</span> Forecasting',plain:'AI-driven FP&A Forecasting',
+  q:{en:'How reliable can a monthly revenue forecast be, and can AI help steer performance?',fr:'Quelle fiabilité pour une prévision mensuelle du CA, et l’IA peut-elle aider à piloter la performance ?'},
+  meta:[[{en:'Context',fr:'Contexte'},'Expleo Group'],[{en:'Period',fr:'Période'},{en:'Jul–Aug 2026',fr:'juil.–août 2026'}],[{en:'Type',fr:'Type'},{en:'Internship project',fr:'Projet de stage'}],[{en:'Role',fr:'Rôle'},'Financial Engineering & AI Intern']],
+  problem:{en:'Finance teams need an early view of monthly revenue to prepare budgets and spot gaps — but a model is only useful if it beats a simple, explainable method on the company’s own history.',fr:'Les équipes finance ont besoin d’une vision anticipée du CA mensuel pour préparer les budgets et repérer les écarts — mais un modèle n’est utile que s’il bat une méthode simple et explicable sur l’historique réel de l’entreprise.'},
+  steps:[['Data',{en:'Sales ledger',fr:'Grand livre'},{en:'Cleaned, controlled and mapped to the analytical reference.',fr:'Nettoyé, contrôlé et rapproché du référentiel analytique.'}],
+         [{en:'Analysis',fr:'Analyse'},{en:'Growth & concentration',fr:'Croissance & concentration'},{en:'Revenue growth, HHI concentration index and volatility.',fr:'Croissance du CA, indice de concentration HHI et volatilité.'}],
+         [{en:'Model',fr:'Modèle'},'Baseline vs XGBoost',{en:'Rolling forecast with no data leakage, compared with statistical testing.',fr:'Prévision glissante sans fuite de données, comparée par test statistique.'}],
+         [{en:'Delivery',fr:'Livrable'},{en:'FP&A steering tool',fr:'Outil de pilotage FP&A'},{en:'A tool to read the forecast and steer performance.',fr:'Un outil pour lire la prévision et piloter la performance.'}]],
+  result:{en:'On a short history, the simple method wins — with a statistically significant gap. Recommendation: secure the data and the baseline before industrialising AI.',fr:'Sur un historique court, la méthode simple l’emporte — avec un écart statistiquement significatif. Recommandation : sécuriser les données et la baseline avant d’industrialiser l’IA.'},
+  facts:[[{en:'Method',fr:'Méthode'},{en:'Rolling forecast',fr:'Prévision glissante'}],[{en:'Validation',fr:'Validation'},{en:'No leakage · statistical test',fr:'Sans fuite · test statistique'}],[{en:'Finding',fr:'Conclusion'},{en:'Baseline > XGBoost',fr:'Baseline > XGBoost'}]],
+  tools:['Python','XGBoost','Time series','Statistical testing','FP&A'],url:'localhost:8501 · fpa-steering',mock:'fpa'},
+ {id:'quant',k:'Lab 02 · Portfolio',title:'QuantInvest <span class="it">Pro</span>',plain:'QuantInvest Pro',
+  q:{en:'Which investment strategy fits this investor’s risk profile?',fr:'Quelle stratégie d’investissement pour quel profil de risque ?'},
+  meta:[[{en:'Context',fr:'Contexte'},{en:'Personal project',fr:'Projet personnel'}],[{en:'Domain',fr:'Domaine'},{en:'Portfolio management',fr:'Gestion de portefeuille'}],[{en:'Users',fr:'Utilisateurs'},{en:'Investors',fr:'Investisseurs'}],[{en:'Output',fr:'Résultat'},{en:'Strategy choice',fr:'Choix de stratégie'}]],
+  problem:{en:'Investors face many possible strategies with no simple way to compare them on return and risk — so the choice is often driven by intuition rather than evidence.',fr:'L’investisseur fait face à de nombreuses stratégies sans moyen simple de les comparer en rendement et en risque — le choix se fait souvent à l’intuition plutôt que sur des preuves.'},
+  steps:[['Market data',{en:'Assets',fr:'Actifs'},{en:'Price histories collected and prepared.',fr:'Historiques de prix collectés et préparés.'}],
+         [{en:'Strategies',fr:'Stratégies'},{en:'Backtest',fr:'Backtest'},{en:'Several strategies simulated over the same period.',fr:'Plusieurs stratégies simulées sur la même période.'}],
+         ['Risk / Return',{en:'Metrics',fr:'Indicateurs'},{en:'Return, volatility, Sharpe ratio and maximum drawdown.',fr:'Rendement, volatilité, ratio de Sharpe et drawdown maximal.'}],
+         [{en:'Decision',fr:'Décision'},{en:'Profile match',fr:'Adéquation au profil'},{en:'Best strategy under the investor’s risk limit.',fr:'Meilleure stratégie sous la limite de risque de l’investisseur.'}]],
+  result:{en:'A clear, comparable view of each strategy’s risk and return, turning a vague choice into an evidence-based decision for each investor profile.',fr:'Une vue claire et comparable du risque et du rendement de chaque stratégie, qui transforme un choix flou en décision fondée pour chaque profil d’investisseur.'},
+  facts:[[{en:'Approach',fr:'Approche'},'Backtesting'],[{en:'Key metric',fr:'Indicateur clé'},{en:'Sharpe ratio',fr:'Ratio de Sharpe'}],[{en:'Constraint',fr:'Contrainte'},{en:'Risk profile',fr:'Profil de risque'}]],
+  tools:['Backtesting','Portfolio','Risk / Return','Sharpe','Data Visualization'],url:'quantinvest-pro · app',mock:'quant'},
+ {id:'tanger',k:'Lab 03 · Monte-Carlo',title:'Tanger II <span class="it">financing simulator</span>',plain:'Tanger II financing simulator',
+  q:{en:'Equity, bank debt or leasing — which financing creates the most value, and how bad can it get?',fr:'Fonds propres, dette bancaire ou leasing — quel financement crée le plus de valeur, et quel est le pire scénario ?'},
+  meta:[[{en:'Context',fr:'Contexte'},{en:'EMSI · academic case',fr:'EMSI · cas académique'}],[{en:'Company',fr:'Entreprise'},{en:'Fictitious industrial plant',fr:'Usine industrielle fictive'}],[{en:'Constraint',fr:'Contrainte'},'DSCR ≥ 1.20x'],[{en:'Risk',fr:'Risque'},{en:'7 correlated factors',fr:'7 facteurs corrélés'}]],
+  problem:{en:'Choosing how to finance an industrial plant means trading off value for shareholders against the ability to repay lenders — under uncertainty on many inputs at once.',fr:'Choisir le financement d’une usine, c’est arbitrer entre la valeur pour l’actionnaire et la capacité à rembourser les prêteurs — avec une incertitude sur de nombreux paramètres à la fois.'},
+  steps:[['Excel → Python',{en:'Financial model',fr:'Modèle financier'},{en:'Excel model replicated in Python with a Streamlit interface.',fr:'Modèle Excel répliqué en Python avec une interface Streamlit.'}],
+         ['Monte-Carlo',{en:'Risk simulation',fr:'Simulation du risque'},{en:'7 correlated risk factors; VaR 5% of NPV.',fr:'7 facteurs de risque corrélés ; VaR 5 % de la VAN.'}],
+         [{en:'Optimiser',fr:'Optimiseur'},{en:'Financing mix',fr:'Mix de financement'},{en:'Maximises equity IRR under DSCR ≥ 1.20x.',fr:'Maximise le TRI actionnaire sous DSCR ≥ 1,20x.'}],
+         ['Power BI',{en:'Reporting',fr:'Reporting'},{en:'Export with a star schema and DAX measures.',fr:'Export avec schéma en étoile et mesures DAX.'}]],
+  result:{en:'An interactive tool that recommends a financing mix — maximising equity IRR while keeping debt service coverage at or above 1.20x — and shows the downside through the NPV distribution.',fr:'Un outil interactif qui recommande un mix de financement — TRI actionnaire maximal avec une couverture du service de la dette ≥ 1,20x — et montre le risque baissier via la distribution de la VAN.'},
+  facts:[[{en:'Simulation',fr:'Simulation'},'Monte-Carlo'],[{en:'Risk measure',fr:'Mesure de risque'},'VaR 5% · NPV'],[{en:'Covenant',fr:'Covenant'},'DSCR ≥ 1.20x']],
+  tools:['Excel','Python','Streamlit','Plotly','Power BI','DAX'],url:'localhost:8501 · tanger-ii',mock:'tanger'},
+ {id:'credit',k:'Lab 04 · Credit risk',title:'Crédit Horizon <span class="it">risk intelligence</span>',plain:'Crédit Horizon',
+  q:{en:'Where is the risk in a small-business loan portfolio — and who controls it?',fr:'Où se trouve le risque d’un portefeuille de crédits TPE — et qui le contrôle ?'},
+  meta:[[{en:'Context',fr:'Contexte'},{en:'EMSI · academic project',fr:'EMSI · projet académique'}],[{en:'Portfolio',fr:'Portefeuille'},{en:'Small-business loans',fr:'Crédits aux TPE'}],[{en:'Framework',fr:'Référentiel'},'COSO'],[{en:'Stack',fr:'Stack'},'Next.js']],
+  problem:{en:'A small-business loan book carries credit, process and control risks that are hard to see at once — from mapping the risks to assigning who acts on them.',fr:'Un portefeuille de crédits TPE porte des risques de crédit, de processus et de contrôle difficiles à voir d’un seul coup — de la cartographie jusqu’à l’attribution des responsabilités.'},
+  steps:[[{en:'Map',fr:'Cartographier'},{en:'Risk register',fr:'Registre des risques'},{en:'Risks scored on a 5×5 impact × likelihood heat map.',fr:'Risques notés sur une heat map 5×5 impact × probabilité.'}],
+         [{en:'Assess',fr:'Évaluer'},{en:'COSO diagnostic',fr:'Diagnostic COSO'},{en:'Control sheets and action tracking.',fr:'Fiches de contrôle et suivi des plans d’action.'}],
+         [{en:'Govern',fr:'Gouverner'},'RACI',{en:'Roles, responsibilities and risk appetite.',fr:'Rôles, responsabilités et appétence au risque.'}],
+         [{en:'Analyse',fr:'Analyser'},{en:'Loan files',fr:'Dossiers de crédit'},{en:'Live loan-file analysis with CSV / JSON exports.',fr:'Analyse des dossiers en direct, exports CSV / JSON.'}]],
+  result:{en:'One platform that links each risk to its score, its controls and its owner — from the heat map to governance.',fr:'Une plateforme unique qui relie chaque risque à son score, ses contrôles et son responsable — de la heat map à la gouvernance.'},
+  facts:[[{en:'Heat map',fr:'Heat map'},'5 × 5'],[{en:'Framework',fr:'Référentiel'},'COSO · RACI'],[{en:'Exports',fr:'Exports'},'CSV · JSON']],
+  tools:['Next.js','JavaScript','COSO','Risk mapping','CSV / JSON'],url:'localhost:3000 · credit-horizon',mock:'credit'}];
+
+// --- small svg chart helper (illustrative data) ---
+const svgLines=(series,w=520,h=200,o={})=>{const all=series.flatMap(x=>x.pts.filter(v=>v!=null));const mn=o.min??Math.min(...all)*.97,mx=o.max??Math.max(...all)*1.03,n=Math.max(...series.map(x=>x.pts.length));
+  const X=i=>34+i*(w-44)/(n-1),Y=v=>h-20-(v-mn)/(mx-mn)*(h-34);let g='';for(let q=0;q<=4;q++){const v=mn+(mx-mn)*q/4;g+=`<line x1="34" x2="${w-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="#f1e8ea"/><text x="28" y="${Y(v)+3}" font-size="9" fill="#a3949a" text-anchor="end">${o.fmt?o.fmt(v):v.toFixed(0)}</text>`}
+  if(o.band)g+=`<rect x="${X(o.band)}" y="10" width="${w-10-X(o.band)}" height="${h-30}" fill="#9DB7C9" opacity=".1"/>`;
+  series.forEach(sr=>{const d=sr.pts.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean).join(' ');g+=`<polyline points="${d}" fill="none" stroke="${sr.col}" stroke-width="${sr.w||2}" ${sr.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" stroke-linecap="round"/>`});
+  return `<svg viewBox="0 0 ${w} ${h}">${g}</svg>`};
+
+// --- mockups ---
+const MOCK={
+ fpa(el){const r=RNG(41),act=[];for(let i=0;i<30;i++)act.push(1000+i*12+Math.sin(i/12*6.283)*60+(r()-.5)*40);const cut=22;
+  const base=act.map((v,i)=>i<cut?null:(act[i-1]+act[i-2]+act[i-3])/3+6),xgb=act.map((v,i)=>i<cut?null:v+(i%2?52:-46)+(r()-.5)*30);let m='base';
+  el.innerHTML=`<div class="app"><aside class="side"><h5>FP&A Steering</h5><div><label>Entity</label><div class="chips"><span>All entities</span></div></div><div><label>Horizon</label><div class="chips"><span>Rolling · 8 months</span></div></div>
+   <div><label>Model</label><div class="seg2"><button data-m="base" aria-pressed="true">Baseline</button><button data-m="xgb" aria-pressed="false">XGBoost</button></div></div><div><label>Validation</label><div class="chips"><span>No leakage</span><span>Stat. test</span></div></div></aside>
+   <section class="mainA"><div><h4>Monthly revenue · actual vs forecast</h4><div class="sub">Illustrative figures · rolling test window shaded</div></div>
+   <div class="kpis"><div class="kpi"><small>Revenue 12m</small><b>13.6M</b></div><div class="kpi"><small>Growth YoY</small><b>+8.2%</b></div><div class="kpi"><small>HHI</small><b>0.18</b></div><div class="kpi"><small>MAPE</small><b id="mMape">—</b></div></div>
+   <div class="panel" id="mChart"></div><div class="panel"><table class="tbl"><thead><tr><th>Model</th><th>MAE</th><th>MAPE</th><th>Verdict</th></tr></thead><tbody id="mTb"></tbody></table></div></section></div>`;
+  const draw=()=>{el.querySelector('#mChart').innerHTML=svgLines([{pts:act,col:'#5A1A30'},{pts:m==='base'?base:xgb,col:m==='base'?'#C97A93':'#9DB7C9',dash:1}],560,190,{band:cut,fmt:v=>(v/1000).toFixed(2)+'M'});
+   el.querySelector('#mMape').textContent=m==='base'?'6.8%':'9.4%';
+   el.querySelector('#mTb').innerHTML=`<tr class="${m==='base'?'hi':''}"><td>Baseline (3-mo avg)</td><td>71k</td><td>6.8%</td><td><span class="pill g">Best</span></td></tr><tr class="${m==='xgb'?'hi':''}"><td>XGBoost</td><td>98k</td><td>9.4%</td><td><span class="pill m">Not better</span></td></tr>`;
+   el.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;draw();el.querySelector('#mChart').classList.add('flash');setTimeout(()=>el.querySelector('#mChart').classList.remove('flash'),600)});draw()},
+ quant(el){const r=RNG(52),S=[['Min-Variance',.005,.012,'#9DB7C9'],['Risk Parity',.007,.02,'#C9A66B'],['Equal Weight',.008,.03,'#D98DA4'],['Momentum',.011,.045,'#B5586F'],['Benchmark',.006,.032,'#a3949a']]
+   .map(([n,mu,sd,c])=>{let v=100,pk=100,dd=0;const a=[100];for(let i=0;i<60;i++){v*=1+mu+sd*(r()+r()+r()-1.5)*1.4;pk=Math.max(pk,v);dd=Math.min(dd,v/pk-1);a.push(v)}const rt=a.slice(1).map((x,i)=>x/a[i]-1),m=rt.reduce((x,y)=>x+y)/rt.length,s=Math.sqrt(rt.reduce((x,y)=>x+(y-m)**2,0)/rt.length)*Math.sqrt(12);
+     return {n,c,a,ret:(Math.pow(v/100,12/60)-1)*100,vol:s*100,sh:(m*12-.02)/s,dd:dd*100,b:n==='Benchmark'}});
+  let p=1;const caps=[8,14,25];
+  el.innerHTML=`<div class="app"><aside class="side"><h5>QuantInvest Pro</h5><div><label>Investor profile</label><div class="seg2"><button data-p="0">Prudent</button><button data-p="1">Balanced</button><button data-p="2">Dynamic</button></div></div>
+   <div><label>Max volatility <span class="val" id="qCap"></span></label><div class="chips"><span>Annualised</span></div></div><div><label>Universe</label><div class="chips"><span>Equities</span><span>Bonds</span><span>Gold</span><span>Cash</span></div></div><div><label>Period</label><div class="chips"><span>5 years · monthly</span></div></div><button class="btnA" id="qRun">Run backtest</button></aside>
+   <section class="mainA"><div><h4>Strategy comparison</h4><div class="sub">Illustrative backtest · growth of 100</div></div><div class="kpis" id="qK"></div><div class="panel" id="qC"></div>
+   <div class="panel"><table class="tbl"><thead><tr><th>Strategy</th><th>Return/yr</th><th>Vol</th><th>Sharpe</th><th>Max DD</th><th></th></tr></thead><tbody id="qT"></tbody></table></div></section></div>`;
+  const draw=()=>{const cap=caps[p],ok=S.filter(o=>!o.b&&o.vol<=cap),best=ok.length?ok.reduce((a,b)=>b.sh>a.sh?b:a):S[0];
+   el.querySelector('#qCap').textContent=cap+'%';el.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===p));
+   el.querySelector('#qK').innerHTML=`<div class="kpi"><small>Recommended</small><b style="font-size:13px">${best.n}</b></div><div class="kpi"><small>Return / yr</small><b>${best.ret.toFixed(1)}%</b></div><div class="kpi"><small>Volatility</small><b>${best.vol.toFixed(1)}%</b></div><div class="kpi"><small>Sharpe</small><b class="ok">${best.sh.toFixed(2)}</b></div>`;
+   el.querySelector('#qC').innerHTML=svgLines(S.map(o=>({pts:o.a,col:o.c,w:o===best?3:1.4,dash:o.b})),560,190);
+   el.querySelector('#qT').innerHTML=S.map(o=>`<tr class="${o===best?'hi':''}"><td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${o.c};margin-right:6px"></span>${o.n}</td><td>${o.ret.toFixed(1)}%</td><td>${o.vol.toFixed(1)}%</td><td>${o.sh.toFixed(2)}</td><td>${o.dd.toFixed(1)}%</td><td>${o.b?'<span class="pill l">Ref.</span>':o.vol>cap?'<span class="pill h">Too risky</span>':o===best?'<span class="pill g">Best fit</span>':''}</td></tr>`).join('')};
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{p=+b.dataset.p;draw()});el.querySelector('#qRun').onclick=()=>{el.querySelector('#qC').classList.add('flash');setTimeout(()=>el.querySelector('#qC').classList.remove('flash'),600);draw()};draw()},
+ tanger(el){let d=.55,e=.30,rate=5.5;
+  el.innerHTML=`<div class="app"><aside class="side"><h5>Tanger II · Financing</h5>
+   <div><label>Bank debt <span class="val" id="vD"></span></label><input type="range" id="sD" min="0" max="80" step="1"></div>
+   <div><label>Equity <span class="val" id="vE"></span></label><input type="range" id="sE" min="10" max="100" step="1"></div>
+   <div><label>Leasing <span class="val" id="vL"></span></label><div class="chips"><span>= remainder</span></div></div>
+   <div><label>Interest rate <span class="val" id="vR"></span></label><input type="range" id="sR" min="3" max="9" step="0.1"></div>
+   <button class="btnA" id="opt">Optimise IRR · DSCR ≥ 1.20x</button><div class="sub" style="font-size:10px;color:#8a7b81">Monte-Carlo · 7 correlated factors</div></aside>
+   <section class="mainA"><div><h4>Financing mix · value & risk</h4><div class="sub">Illustrative model of the academic case (fictitious company)</div></div>
+   <div class="kpis"><div class="kpi"><small>NPV (mean)</small><b id="kN"></b></div><div class="kpi"><small>Equity IRR</small><b id="kI"></b></div><div class="kpi"><small>Min DSCR</small><b id="kD"></b></div><div class="kpi"><small>VaR 5% · NPV</small><b id="kV"></b></div></div>
+   <div class="panel" id="tH"></div><div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:11px;color:#8a7b81">Covenant check</span><span id="tC"></span><span style="font-size:11px;color:#8a7b81">Export → Power BI (star schema · DAX)</span></div></section></div>`;
+  const $e=q=>el.querySelector(q);
+  const calc=(d,e,rate)=>{const l=Math.max(0,1-d-e);return {l,irr:8+9*d+4*l-1.2*(rate-5),dscr:2.1-1.4*d-.6*l-.08*(rate-5),mu:42+18*d+8*l-4*(rate-5),sd:18+22*d+8*l}};
+  const draw=()=>{if(d+e>1)e=1-d;const c=calc(d,e,rate),var5=c.mu-1.645*c.sd;
+   $e('#sD').value=Math.round(d*100);$e('#sE').value=Math.round(e*100);$e('#sR').value=rate;$e('#vD').textContent=Math.round(d*100)+'%';$e('#vE').textContent=Math.round(e*100)+'%';$e('#vL').textContent=Math.round(c.l*100)+'%';$e('#vR').textContent=rate.toFixed(1)+'%';
+   $e('#kN').textContent=c.mu.toFixed(1)+'M';$e('#kI').textContent=c.irr.toFixed(1)+'%';$e('#kD').textContent=c.dscr.toFixed(2)+'x';$e('#kD').className=c.dscr>=1.2?'ok':'bad';$e('#kV').textContent=var5.toFixed(1)+'M';$e('#kV').className=var5<0?'bad':'';
+   $e('#tC').innerHTML=c.dscr>=1.2?'<span class="pill g">DSCR ≥ 1.20x · OK</span>':'<span class="pill h">DSCR below 1.20x</span>';
+   let bars='';const n=36,lo=c.mu-3.2*c.sd,hi=c.mu+3.2*c.sd,W=560,H=150;for(let i=0;i<n;i++){const v=lo+(i+.5)*(hi-lo)/n,z=(v-c.mu)/c.sd,h=Math.exp(-z*z/2)*110,x=20+i*(W-30)/n;bars+=`<rect x="${x}" y="${H-18-h}" width="${(W-30)/n-2}" height="${h}" fill="${v<var5?'#B5586F':'#D98DA4'}" opacity="${v<var5?.9:.55}"/>`}
+   const xv=20+(var5-lo)/(hi-lo)*(W-30),x0=20+(0-lo)/(hi-lo)*(W-30);
+   $e('#tH').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${bars}<line x1="${xv}" x2="${xv}" y1="8" y2="${H-16}" stroke="#5A1A30" stroke-dasharray="4 3"/><text x="${xv+4}" y="16" font-size="9.5" fill="#5A1A30">VaR 5% ${var5.toFixed(1)}M</text>${x0>20&&x0<W-10?`<line x1="${x0}" x2="${x0}" y1="24" y2="${H-16}" stroke="#a3949a"/><text x="${x0+4}" y="32" font-size="9" fill="#a3949a">NPV = 0</text>`:''}<text x="20" y="${H-4}" font-size="9" fill="#a3949a">${lo.toFixed(0)}M</text><text x="${W-12}" y="${H-4}" font-size="9" fill="#a3949a" text-anchor="end">${hi.toFixed(0)}M</text></svg>`};
+  $e('#sD').oninput=ev=>{d=ev.target.value/100;if(d+e>1)e=1-d;draw()};$e('#sE').oninput=ev=>{e=ev.target.value/100;if(d+e>1)d=1-e;draw()};$e('#sR').oninput=ev=>{rate=+ev.target.value;draw()};
+  $e('#opt').onclick=()=>{let best=null;for(let dd=0;dd<=.8;dd+=.01)for(let ee=.1;ee<=1-dd+1e-9;ee+=.01){const c=calc(dd,ee,rate);if(c.dscr>=1.2&&(!best||c.irr>best.irr))best={dd,ee,irr:c.irr}}
+    if(best){const sd=d,se=e,t0=performance.now();const an=t=>{const k=EASE((t-t0)/700);d=sd+(best.dd-sd)*k;e=se+(best.ee-se)*k;draw();if(k<1)requestAnimationFrame(an)};requestAnimationFrame(an)}};draw()},
+ credit(el){const R=[['R-01','Sector concentration',4,4,'Credit Committee','m'],['R-02','Collateral over-valuation',4,3,'Risk Officer','m'],['R-03','Document fraud on loan file',5,2,'Compliance','m'],['R-04','Payment delays > 90 days',3,5,'Collections','h'],['R-05','KYC gaps',3,3,'Front office','m'],['R-06','Scoring model drift',4,2,'Risk Officer','l'],['R-07','IT outage on loan system',2,2,'IT','l'],['R-08','Borrower over-indebtedness',5,4,'Credit Committee','h']];
+  const lvl=s=>s>=15?'h':s>=8?'m':'l',lab={h:'High',m:'Medium',l:'Low'};let tab='reg';
+  el.innerHTML=`<div><nav class="topnav"><b>Crédit Horizon</b><button data-t="reg">Risk register</button><button data-t="heat">Heat map</button><button data-t="coso">COSO</button><button data-t="raci">RACI</button><span style="margin-left:auto;font-size:10.5px;color:#8a7b81">Export CSV · JSON</span></nav><section class="mainA" id="cV" style="min-height:400px"></section></div>`;
+  const V={reg:()=>`<div><h4>Risk register</h4><div class="sub">Small-business loan portfolio · illustrative entries</div></div><div class="panel"><table class="tbl"><thead><tr><th>ID</th><th>Risk</th><th>Impact</th><th>Likelihood</th><th>Score</th><th>Owner</th></tr></thead><tbody>${R.map(x=>{const sc=x[2]*x[3];return `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td><span class="pill ${lvl(sc)}">${sc} · ${lab[lvl(sc)]}</span></td><td>${x[4]}</td></tr>`}).join('')}</tbody></table></div>`,
+   heat:()=>{let g='';const sz=52;for(let im=5;im>=1;im--)for(let li=1;li<=5;li++){const sc=im*li,c={h:'#B5586F',m:'#C9A66B',l:'#9DB7C9'}[lvl(sc)],ids=R.filter(x=>x[2]===im&&x[3]===li).map(x=>x[0]);g+=`<rect x="${40+(li-1)*sz}" y="${10+(5-im)*sz}" width="${sz-4}" height="${sz-4}" rx="4" fill="${c}" opacity="${.18+sc/25*.6}"/>${ids.map((id,k)=>`<text x="${40+(li-1)*sz+(sz-4)/2}" y="${10+(5-im)*sz+20+k*13}" font-size="9.5" text-anchor="middle" fill="#2a1e24" font-weight="600">${id}</text>`).join('')}`}
+     return `<div><h4>Heat map · impact × likelihood</h4><div class="sub">5 × 5 scoring · illustrative</div></div><div class="panel" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><svg viewBox="0 0 310 290" style="max-width:320px">${g}<text x="40" y="285" font-size="9" fill="#8a7b81">LIKELIHOOD →</text><text x="12" y="200" font-size="9" fill="#8a7b81" transform="rotate(-90 12 200)">IMPACT →</text></svg><div style="flex:1;min-width:160px"><table class="tbl"><tbody>${['h','m','l'].map(k=>`<tr><td><span class="pill ${k}">${lab[k]}</span></td><td>${(c=>c+(c>1?' risks':' risk'))(R.filter(x=>lvl(x[2]*x[3])===k).length)}</td></tr>`).join('')}</tbody></table><p class="sub" style="margin-top:10px">Risk appetite: no residual risk above 15 without an action plan.</p></div></div>`},
+   coso:()=>`<div><h4>COSO diagnostic</h4><div class="sub">Maturity by component · illustrative</div></div><div class="panel">${[['Control environment',3.5],['Risk assessment',3],['Control activities',2.5],['Information & communication',3],['Monitoring',2]].map(([n,v])=>`<div style="display:grid;grid-template-columns:180px 1fr 36px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #f4eeec"><span>${n}</span><span style="height:8px;background:#f4eeec;border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${v/5*100}%;background:${v<2.6?'#B5586F':'#C97A93'}"></span></span><b style="text-align:right">${v.toFixed(1)}</b></div>`).join('')}</div><div class="panel"><table class="tbl"><thead><tr><th>Action</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr><td>Second review of collateral valuations</td><td>Risk Officer</td><td><span class="pill m">In progress</span></td></tr><tr><td>Monthly concentration report</td><td>Credit Committee</td><td><span class="pill g">Done</span></td></tr><tr><td>Fraud red-flag checklist</td><td>Compliance</td><td><span class="pill h">To start</span></td></tr></tbody></table></div>`,
+   raci:()=>{const roles=['Front office','Risk Officer','Credit Committee','Compliance'],acts=[['Loan file analysis','R','C','A','I'],['Risk scoring','C','R','A','I'],['Control testing','I','A','I','R'],['Risk appetite','I','C','R/A','C']];
+     return `<div><h4>RACI · governance</h4><div class="sub">Who is Responsible, Accountable, Consulted, Informed · illustrative</div></div><div class="panel"><table class="tbl"><thead><tr><th>Activity</th>${roles.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${acts.map(a=>`<tr><td>${a[0]}</td>${a.slice(1).map(c=>`<td><span class="pill ${c.includes('A')?'h':c==='R'?'m':'l'}">${c}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}};
+  const draw=()=>{el.querySelector('#cV').innerHTML=V[tab]();el.querySelector('#cV').classList.add('flash');setTimeout(()=>el.querySelector('#cV').classList.remove('flash'),600);el.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab))};
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});draw()}};
+
+// --- sheet ---
+const box=$('#case'),inn=$('#caseIn');let cur=-1,lastFocus=null;
+const shotsFor=id=>new Promise(res=>{const out=[];let pend=4;for(let i=1;i<=4;i++){const im=new Image();im.onload=()=>{out[i]=im.src;if(--pend===0)res(out.filter(Boolean))};im.onerror=()=>{if(--pend===0)res(out.filter(Boolean))};im.src=`assets/projects/${id}-${i}.jpg`}});
+const render=()=>{const c=CASES[cur],prev=CASES[(cur+3)%4],next=CASES[(cur+1)%4];$('#caseK').textContent=c.k;$('#caseT').textContent=c.plain;
+  inn.innerHTML=`<div class="caseHead"><div><span class="k rose">${c.k}</span><h2 style="margin-top:10px">${c.title}</h2><p class="q">${T(c.q)}</p></div>
+   <div class="metaGrid">${c.meta.map(m=>`<div><span class="k">${T(m[0])}</span><b>${T(m[1])}</b></div>`).join('')}</div></div>
+   <div class="stage"><div class="stageTabs"><button data-v="mock" aria-pressed="true">${L()==='fr'?'Maquette interactive':'Interactive mockup'}</button><button data-v="shots" aria-pressed="false" hidden>${L()==='fr'?'Captures réelles':'Real screenshots'}</button><span class="note">${L()==='fr'?'Maquette illustrative — interface recréée à partir de la description du projet, chiffres fictifs.':'Illustrative mockup — interface recreated from the project description, figures are not real.'}</span></div>
+    <div id="vMock" class="laptop"><div class="lid"><div class="screen"><div class="chrome"><i></i><i></i><i></i><span>${c.url}</span></div><div id="mockApp"></div></div></div><div class="base"></div></div>
+    <div id="vShots" class="shots" hidden></div></div>
+   <div class="caseBody"><div>
+     <div class="blk"><span class="k rose">${L()==='fr'?'Le problème':'The problem'}</span><h3>${L()==='fr'?'Pourquoi ce projet':'Why this project'}</h3><p>${T(c.problem)}</p></div>
+     <div class="blk"><span class="k rose">${L()==='fr'?'La méthode':'The approach'}</span><h3>${L()==='fr'?'Comment je l’ai construit':'How I built it'}</h3><div class="steps4">${c.steps.map((st,i)=>`<div><small>0${i+1} · ${T(st[0])}</small><b>${T(st[1])}</b><p>${T(st[2])}</p></div>`).join('')}</div></div>
+     <div class="blk"><span class="k rose">${L()==='fr'?'Le résultat':'The outcome'}</span><h3>${L()==='fr'?'Ce que ça change':'What it delivers'}</h3><div class="resBox">${T(c.result)}</div></div>
+   </div><aside>
+     <div class="blk"><span class="k rose">${L()==='fr'?'En bref':'Key facts'}</span><div class="facts2" style="margin-top:10px">${c.facts.map(f=>`<div><span>${T(f[0])}</span><b>${T(f[1])}</b></div>`).join('')}</div></div>
+     <div class="blk"><span class="k rose">${L()==='fr'?'Outils':'Tools'}</span><div class="pills" style="margin-top:12px">${c.tools.map(t=>`<span>${t}</span>`).join('')}</div></div>
+     <div class="blk"><span class="k rose">${L()==='fr'?'Liens':'Links'}</span><div class="ctas" style="margin-top:12px"><a class="btn fill" href="https://github.com/Fatimachakib26" target="_blank" rel="noopener">GitHub →</a><a class="btn" href="mailto:fzchakib2016@gmail.com?subject=${encodeURIComponent(c.plain)}">${L()==='fr'?'En parler':'Discuss it'} →</a></div></div>
+   </aside></div>
+   <nav class="caseNav"><a href="#case-${prev.id}"><span class="k">← ${L()==='fr'?'Précédent':'Previous'}</span><b>${prev.plain}</b></a><a href="#case-${next.id}"><span class="k">${L()==='fr'?'Suivant':'Next'} →</span><b>${next.plain}</b></a></nav>`;
+  MOCK[c.mock](inn.querySelector('#mockApp'));
+  const tabs=inn.querySelectorAll('[data-v]');tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-pressed',x===b));inn.querySelector('#vMock').hidden=b.dataset.v!=='mock';inn.querySelector('#vShots').hidden=b.dataset.v!=='shots'});
+  shotsFor(c.id).then(list=>{if(!list.length||CASES[cur]!==c)return;inn.querySelector('#vShots').innerHTML=list.map((src,i)=>`<img src="${src}" alt="${c.plain} — screenshot ${i+1}" loading="lazy">`).join('');const b=inn.querySelector('[data-v="shots"]');b.hidden=false;b.click()});
+  box.querySelector('.sheet').scrollTop=0};
+const open=id=>{const i=CASES.findIndex(c=>c.id===id);if(i<0)return;const was=box.classList.contains('open');cur=i;if(!was){lastFocus=document.activeElement;box.classList.add('open');requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('show')));body.style.overflow='hidden';lenis&&lenis.stop()}
+  render();setTimeout(()=>box.querySelector('[data-close].ib')?.focus({preventScroll:true}),50)};
+const close=()=>{if(!box.classList.contains('open'))return;box.classList.remove('show');setTimeout(()=>{box.classList.remove('open');body.style.overflow='';lenis&&lenis.start()},500);if(location.hash.startsWith('#case-'))history.replaceState(null,'',location.pathname+location.search+'#lab');lastFocus&&lastFocus.focus({preventScroll:true})};
+const route=()=>{const m=location.hash.match(/^#case-(\w+)/);m?open(m[1]):close()};
+addEventListener('hashchange',route);
+box.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
+$('#casePrev').onclick=()=>location.hash='#case-'+CASES[(cur+3)%4].id;$('#caseNext').onclick=()=>location.hash='#case-'+CASES[(cur+1)%4].id;
+addEventListener('keydown',e=>{if(!box.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight'&&!e.target.matches('input'))$('#caseNext').click();if(e.key==='ArrowLeft'&&!e.target.matches('input'))$('#casePrev').click();
+  if(e.key==='Tab'){const f=[...box.querySelectorAll('a,button:not([hidden]),input')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+$$('.lcard[data-case]').forEach(c=>{c.addEventListener('click',e=>{if(e.target.closest('a'))return;location.hash='#case-'+c.dataset.case});c.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===c)location.hash='#case-'+c.dataset.case})});
+new MutationObserver(()=>{if(box.classList.contains('open'))render()}).observe(body,{attributes:true,attributeFilter:['class']});
+// lenis: let anchor clicks to #case-* go through the router
+route()})();
 
 // draw-on-scroll for chart lines
 $$('svg').forEach(sv=>{const host=sv.closest('.rv');if(!host)sv.querySelectorAll('.draw').forEach(d=>d.classList.add('in'))});
