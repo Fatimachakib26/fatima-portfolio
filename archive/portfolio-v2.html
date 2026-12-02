@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fatima Zahrae Chakib</title>
+<meta name="description" content="Fatima Zahrae Chakib — Financial Engineering & Artificial Intelligence | Actuarial Science & Finance | Data-Driven Strategy · Risk Intelligence · Financial Modeling.">
+<meta property="og:title" content="Fatima Zahrae Chakib — Financial Engineering & AI">
+<meta property="og:description" content="Actuarial Science & Finance · Data-Driven Strategy · Risk Intelligence · Financial Modeling">
+<meta property="og:image" content="../assets/portrait.jpg">
+<meta name="theme-color" content="#f5f2ec">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect rx=%2224%22 width=%22100%22 height=%22100%22 fill=%22%230e1a2b%22/><text x=%2250%22 y=%2265%22 font-size=%2246%22 text-anchor=%22middle%22 fill=%22%23d6b47a%22 font-family=%22Georgia,serif%22>FZ</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f2ec;--surface:#fffdf9;--surface-2:#eee9e0;--ink:#0e1a2b;--ink-2:#33404f;--muted:#6b7280;
+  --line:rgba(14,26,43,.12);--line-2:rgba(14,26,43,.2);
+  --accent:#0f6b58;--accent-soft:rgba(15,107,88,.1);--gold:#a87a2e;--gold-soft:rgba(168,122,46,.12);
+  --neg:#b4472f;--shadow:0 24px 60px -24px rgba(14,26,43,.25);
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:18px;color-scheme:light
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a121e;--surface:#111c2c;--surface-2:#16233a;--ink:#eef1f5;--ink-2:#c3cbd6;--muted:#8d99a8;
+  --line:rgba(238,241,245,.1);--line-2:rgba(238,241,245,.2);
+  --accent:#4cc3a4;--accent-soft:rgba(76,195,164,.12);--gold:#d6b47a;--gold-soft:rgba(214,180,122,.14);
+  --neg:#e88a70;--shadow:0 24px 60px -24px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a121e;--surface:#111c2c;--surface-2:#16233a;--ink:#eef1f5;--ink-2:#c3cbd6;--muted:#8d99a8;
+  --line:rgba(238,241,245,.1);--line-2:rgba(238,241,245,.2);
+  --accent:#4cc3a4;--accent-soft:rgba(76,195,164,.12);--gold:#d6b47a;--gold-soft:rgba(214,180,122,.14);
+  --neg:#e88a70;--shadow:0 24px 60px -24px rgba(0,0,0,.6);color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+::selection{background:var(--gold-soft)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1160px,100% - 32px);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.02em}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;line-height:1.02;margin:0}
+h2{font-size:clamp(2.4rem,5.4vw,4.2rem)}
+h2 em,h1 em{font-style:italic;color:var(--accent)}
+p{margin:0}
+section{padding:clamp(72px,10vw,120px) 0;position:relative}
+.secHead{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:end;margin-bottom:48px}
+.secHead p{color:var(--muted);max-width:46ch}
+
+/* nav */
+.nav{position:fixed;inset:12px 0 auto;z-index:50}
+.nav .wrap{display:flex;align-items:center;gap:16px;padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.92rem;white-space:nowrap}
+.brand b{font-family:var(--serif);font-weight:400;font-size:1.25rem;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.links{display:flex;gap:2px;margin-left:auto}
+.links a{padding:8px 12px;border-radius:999px;font-size:.86rem;color:var(--ink-2);transition:.2s}
+.links a:hover,.links a.on{background:var(--surface-2);color:var(--ink)}
+.iconBtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
+.cta{padding:9px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:.86rem;font-weight:600;white-space:nowrap}
+.menuBtn{display:none}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));z-index:60}
+
+/* hero */
+.hero{padding:140px 0 56px;min-height:100svh;display:flex;align-items:center}
+.heroGrid{display:grid;grid-template-columns:1.25fr .85fr;gap:clamp(28px,5vw,72px);align-items:center}
+.status{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.82rem;color:var(--ink-2)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.hero h1{font-size:clamp(3.4rem,9.2vw,7.6rem);margin:22px 0 22px}
+.hero h1 span{display:block}
+.headline{font-size:clamp(1.02rem,1.6vw,1.2rem);font-weight:600;color:var(--ink);max-width:40ch;line-height:1.45}
+.headline .sep{color:var(--gold);margin:0 .35em}
+.pillarsInline{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.pillarsInline span{font-family:var(--mono);font-size:.76rem;padding:6px 11px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2)}
+.heroText{margin-top:22px;color:var(--muted);max-width:56ch}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:999px;border:1px solid var(--line-2);font-weight:600;font-size:.92rem;transition:transform .2s,background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn svg{width:16px;height:16px}
+.portrait{position:relative}
+.portrait .frame{border-radius:28px;overflow:hidden;aspect-ratio:4/5;background:var(--surface-2);box-shadow:var(--shadow);border:1px solid var(--line)}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.quote{position:absolute;left:-28px;bottom:28px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);min-width:220px}
+.quote .row{display:flex;justify-content:space-between;gap:18px;font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+.quote .row b{color:var(--ink);font-weight:500}
+.quote .row+.row{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.up{color:var(--accent)!important}
+.chip{position:absolute;right:-14px;top:30px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;font-size:.8rem;line-height:1.35;box-shadow:var(--shadow)}
+.chip small{display:block;font-family:var(--mono);font-size:.68rem;opacity:.7}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:56px}
+.stat{padding:20px 4px 0}
+.stat b{font-family:var(--serif);font-weight:400;font-size:2.4rem;line-height:1}
+.stat span{display:block;color:var(--muted);font-size:.85rem;margin-top:6px}
+
+/* ticker */
+.ticker{border-block:1px solid var(--line);background:var(--surface);overflow:hidden;white-space:nowrap}
+.ticker .track{display:inline-flex;animation:tick 48s linear infinite;padding:14px 0}
+.ticker span{font-family:var(--mono);font-size:.8rem;padding:0 22px;color:var(--ink-2)}
+.ticker span i{font-style:normal;margin-left:8px;color:var(--accent)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* pillars */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pillar{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:14px;transition:transform .3s,box-shadow .3s}
+.pillar:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.pillar .idx{font-family:var(--mono);font-size:.74rem;color:var(--gold)}
+.pillar h3{font-size:2rem}
+.pillar p{color:var(--muted);font-size:.95rem}
+.pillar svg{width:100%;height:70px;margin-top:auto}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:.76rem;padding:5px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+
+/* about */
+.about{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(28px,5vw,64px)}
+.about .lead{font-family:var(--serif);font-size:clamp(1.6rem,2.8vw,2.3rem);line-height:1.2}
+.about .lead em{color:var(--accent)}
+.about .body{display:grid;gap:16px;color:var(--ink-2)}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.fact{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
+.fact small{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.fact b{display:block;font-weight:600;margin-top:2px}
+
+/* timeline */
+.timeline{border-top:1px solid var(--line)}
+.job{display:grid;grid-template-columns:200px 1fr auto;gap:28px;padding:30px 0;border-bottom:1px solid var(--line);align-items:start}
+.job .when{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.job .when b{display:block;color:var(--ink);font-weight:500;font-size:.86rem;margin-bottom:4px}
+.job h3{font-size:clamp(1.6rem,2.6vw,2.1rem)}
+.job .org{color:var(--gold);font-weight:600;font-size:.92rem;margin:6px 0 12px}
+.job ul{margin:0 0 14px;padding-left:18px;color:var(--ink-2);display:grid;gap:4px}
+.job .lvl{font-family:var(--mono);font-size:.72rem;padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.job.current .lvl{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+
+/* projects */
+.projects{display:grid;gap:22px}
+.project{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3.4vw,40px);display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(24px,4vw,48px);align-items:center}
+.project .meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-family:var(--mono);font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.project .meta b{color:var(--gold);font-weight:500}
+.project h3{font-size:clamp(2rem,3.6vw,3rem);margin:14px 0}
+.project .desc{color:var(--ink-2)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:22px 0}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.step small{font-family:var(--mono);font-size:.68rem;color:var(--gold)}
+.step b{display:block;font-size:.92rem}
+.step p{font-size:.82rem;color:var(--muted);line-height:1.45}
+.viz{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px}
+.vizHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.vizHead strong{font-size:.9rem}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;font-size:.78rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.viz svg{width:100%;height:auto;display:block;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.76rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.note{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-top:10px}
+.reco{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.reco div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
+.reco small{font-family:var(--mono);font-size:.66rem;color:var(--muted);text-transform:uppercase}
+.reco b{display:block;font-family:var(--mono);font-weight:500;font-size:.9rem}
+.projectFoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:6px}
+
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3vw,32px);display:flex;flex-direction:column;gap:14px}
+.mini h3{font-size:clamp(1.8rem,3vw,2.4rem)}
+.mini .desc{color:var(--ink-2)}
+.mini ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:.92rem;display:grid;gap:4px}
+.mini svg{width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.certGroup{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 2px}
+/* skills */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.filters button{border:1px solid var(--line-2);background:var(--surface);padding:8px 14px;border-radius:999px;font-size:.85rem;color:var(--ink-2)}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.skillGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.skill{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;transition:opacity .3s,transform .3s}
+.skill.dim{opacity:.25;transform:scale(.98)}
+.skill h3{font-size:1.55rem;margin-bottom:14px}
+.skill ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.skill li{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--ink-2)}
+.skill li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.skill .cat{font-family:var(--mono);font-size:.7rem;color:var(--gold);margin-bottom:8px}
+
+/* education + certs */
+.eduGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.card h3{font-size:2rem;margin:10px 0 6px}
+.card .sub{color:var(--gold);font-weight:600;font-size:.92rem}
+.card p{color:var(--ink-2);margin-top:12px}
+.certs{display:grid;gap:0;margin-top:6px}
+.cert{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.cert:last-child{border-bottom:0}
+.cert .uni{width:56px;height:40px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;font-family:var(--mono);font-size:.72rem;font-weight:500}
+.cert b{display:block;font-size:.93rem;line-height:1.35}
+.cert span{font-size:.8rem;color:var(--muted)}
+.cert time{font-family:var(--mono);font-size:.74rem;color:var(--muted);white-space:nowrap}
+
+/* contact */
+.contact{background:var(--ink);color:var(--bg);border-radius:32px;padding:clamp(32px,6vw,72px);display:grid;grid-template-columns:1.1fr .9fr;gap:40px;position:relative;overflow:hidden}
+.contact h2{color:var(--bg)}
+.contact h2 em{color:var(--gold)}
+.contact p{opacity:.75;margin-top:18px;max-width:44ch}
+.contact .btn{border-color:color-mix(in srgb,var(--bg) 30%,transparent)}
+.contact .btn.light{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.contact .btn:hover{border-color:var(--bg)}
+.clist{display:grid;gap:10px;align-content:start}
+.citem{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid color-mix(in srgb,var(--bg) 18%,transparent);transition:background .2s}
+.citem:hover{background:color-mix(in srgb,var(--bg) 8%,transparent)}
+.citem small{display:block;font-family:var(--mono);font-size:.68rem;opacity:.6;text-transform:uppercase;letter-spacing:.08em}
+.citem b{font-weight:500;word-break:break-all}
+.contact svg.bg{position:absolute;right:-40px;bottom:-30px;width:520px;opacity:.12;pointer-events:none}
+footer{padding:36px 0 48px;color:var(--muted);font-size:.85rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:24px;padding:0;max-width:min(760px,calc(100% - 24px));width:100%;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(5,10,18,.55);backdrop-filter:blur(4px)}
+.dlg{padding:clamp(22px,4vw,40px);position:relative}
+.dlg h3{font-size:clamp(2rem,4vw,2.8rem);margin:10px 0}
+.dlg .lead{color:var(--ink-2);font-weight:500}
+.dlgGrid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px}
+.dlg h4{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;color:var(--gold);margin:0 0 8px;font-weight:500}
+.dlg p,.dlg li{color:var(--ink-2);font-size:.93rem}
+.dlg p+h4{margin-top:20px}
+.dlg ul{padding-left:18px;margin:0 0 20px;display:grid;gap:4px}
+.close{position:absolute;top:16px;right:16px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.88rem;transition:.3s;z-index:80;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+/* responsive */
+@media (max-width:1020px){
+  .links{display:none}
+  .menuBtn{display:grid;margin-left:auto}
+  .links.open{display:flex;flex-direction:column;position:absolute;top:62px;left:16px;right:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:var(--shadow)}
+  .links.open a{padding:12px 14px}
+  .skillGrid{grid-template-columns:repeat(2,1fr)}
+  .project{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .minis{grid-template-columns:1fr}
+  .heroGrid,.secHead,.about,.eduGrid,.contact{grid-template-columns:1fr}
+  .portrait{max-width:420px;margin-inline:auto;width:100%}
+  .quote{left:-8px}.chip{right:-6px}
+  .pillars{grid-template-columns:1fr}
+  .job{grid-template-columns:1fr;gap:10px}
+  .job .lvl{justify-self:start;grid-row:1}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .dlgGrid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{width:calc(100% - 32px)}
+  .cta{display:none}
+  .brand span{display:none}
+  .skillGrid,.steps,.facts{grid-template-columns:1fr}
+  .reco{grid-template-columns:1fr 1fr 1fr}
+  .cert{grid-template-columns:48px 1fr}.cert time{grid-column:2}
+  .cert .uni{width:48px}
+  .hero{padding-top:112px}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Accueil"><b>FZ</b><span>Fatima Zahrae Chakib</span></a>
+    <nav class="links" id="links" aria-label="Navigation principale">
+      <a href="#axes">Axes</a><a href="#profil">Profil</a><a href="#experience">Expérience</a><a href="#projets">Projets</a><a href="#expertise">Expertise</a><a href="#formation">Formation</a><a href="#contact">Contact</a>
+    </nav>
+    <button class="iconBtn menuBtn" id="menuBtn" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="links"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="iconBtn" id="themeBtn" aria-label="Changer de thème"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+    <a class="cta" href="mailto:fzchakib2016@gmail.com">Me contacter</a>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="heroGrid">
+      <div>
+        <div class="status rv"><span class="pulse"></span>Ouverte au PFE &amp; premier emploi · FP&amp;A · Risk · Data</div>
+        <h1 class="rv"><span>Fatima Zahrae</span><span><em>Chakib</em></span></h1>
+        <p class="headline rv">Financial Engineering &amp; Artificial Intelligence<span class="sep">|</span>Actuarial Science &amp; Finance</p>
+        <div class="pillarsInline rv"><span>Data-Driven Strategy</span><span>Risk Intelligence</span><span>Financial Modeling</span></div>
+        <p class="heroText rv">Étudiante en 5<sup>e</sup> année de Génie Financier à l’EMSI Tanger, je construis mon profil à l’intersection de la finance, de l’actuariat et de l’intelligence artificielle — pour transformer les données en décisions financières claires et mesurées.</p>
+        <div class="actions rv">
+          <a class="btn primary" href="#projets">Voir mes projets <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+          <a class="btn" href="https://www.linkedin.com/in/fatima-zahrae-chakib-676517253/" target="_blank" rel="noopener">LinkedIn <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="btn" href="https://github.com/Fatimachakib26" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        </div>
+      </div>
+      <div class="portrait rv">
+        <div class="frame"><img src="../assets/portrait.jpg" alt="Portrait de Fatima Zahrae Chakib" width="900" height="900"></div>
+        <div class="chip"><small>Spécialisation</small>Actuarial Science<br>&amp; Finance</div>
+        <div class="quote" aria-hidden="true">
+          <div class="row"><span>FZC · PROFILE</span><b class="up">▲ growing</b></div>
+          <div class="row"><span>Finance</span><b>●●●●○</b></div>
+          <div class="row"><span>Risk</span><b>●●●●○</b></div>
+          <div class="row"><span>Data &amp; AI</span><b>●●●●○</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="stats rv">
+      <div class="stat"><b>5<sup>e</sup></b><span>année · Génie Financier</span></div>
+      <div class="stat"><b>3</b><span>stages en entreprise</span></div>
+      <div class="stat"><b>4</b><span>projets finance × data</span></div>
+      <div class="stat"><b>3</b><span>langues · FR · EN · AR</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true"><div class="track" id="track">
+  <span>FP&amp;A<i>▲</i></span><span>FINANCIAL MODELING<i>▲</i></span><span>ACTUARIAL SCIENCE<i>▲</i></span><span>RISK MANAGEMENT<i>▲</i></span><span>PYTHON<i>▲</i></span><span>XGBOOST<i>▲</i></span><span>TIME SERIES<i>▲</i></span><span>BACKTESTING<i>▲</i></span><span>POWER BI<i>▲</i></span><span>MONTE-CARLO<i>▲</i></span><span>VALUE AT RISK<i>▲</i></span><span>COSO<i>▲</i></span><span>STREAMLIT<i>▲</i></span><span>CORPORATE FINANCE<i>▲</i></span>
+</div></div>
+
+<!-- AXES -->
+<section id="axes">
+  <div class="wrap">
+    <div class="secHead">
+      <div class="rv"><div class="eyebrow">01 — Axes</div><h2>Trois axes, <em>une même</em> logique.</h2></div>
+      <p class="rv">Mon positionnement tient en trois mots-clés : décider avec la donnée, mesurer le risque, et modéliser la performance financière.</p>
+    </div>
+    <div class="pillars">
+      <article class="pillar rv">
+        <span class="idx">A · 01</span>
+        <h3>Data-Driven Strategy</h3>
+        <p>Transformer les données financières en recommandations exploitables : forecasting, analyse prédictive et pilotage de la performance.</p>
+        <div class="tags"><span>FP&amp;A</span><span>Forecasting</span><span>Power BI</span></div>
+        <svg viewBox="0 0 300 70" aria-hidden="true"><polyline points="0,58 40,50 80,54 120,38 160,40 200,26 240,22 300,8" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="200,26 240,22 300,8" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="5 5"/></svg>
+      </article>
+      <article class="pillar rv">
+        <span class="idx">A · 02</span>
+        <h3>Risk Intelligence</h3>
+        <p>Comprendre, quantifier et anticiper l’incertitude grâce à l’actuariat, la statistique et la gestion des risques financiers.</p>
+        <div class="tags"><span>Actuariat</span><span>Risk Management</span><span>Assurance</span></div>
+        <svg viewBox="0 0 300 70" aria-hidden="true"><path d="M0,66 C60,66 90,62 120,40 C140,24 145,6 150,6 C155,6 160,24 180,40 C210,62 240,66 300,66" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><line x1="222" y1="4" x2="222" y2="66" stroke="var(--neg)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="228" y="16" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--neg)">VaR</text></svg>
+      </article>
+      <article class="pillar rv">
+        <span class="idx">A · 03</span>
+        <h3>Financial Modeling</h3>
+        <p>Construire des modèles financiers rigoureux — de la corporate finance au backtesting de stratégies d’investissement.</p>
+        <div class="tags"><span>Excel avancé</span><span>Valuation</span><span>Backtesting</span></div>
+        <svg viewBox="0 0 300 70" aria-hidden="true"><g fill="var(--gold)"><rect x="10" y="44" width="30" height="22" rx="3"/><rect x="60" y="34" width="30" height="32" rx="3"/><rect x="110" y="38" width="30" height="28" rx="3"/><rect x="160" y="22" width="30" height="44" rx="3"/><rect x="210" y="14" width="30" height="52" rx="3"/></g><rect x="260" y="4" width="30" height="62" rx="3" fill="var(--accent)"/></svg>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- PROFIL -->
+<section id="profil" style="padding-top:0">
+  <div class="wrap about">
+    <div class="rv">
+      <div class="eyebrow">02 — Profil</div>
+      <p class="lead" style="margin-top:18px">Transformer les données en une lecture financière <em>claire, utile</em> et directement exploitable pour la décision.</p>
+    </div>
+    <div class="body rv">
+      <p>Je suis étudiante en <strong>5<sup>e</sup> année de Génie Financier</strong> à l’École Marocaine des Sciences de l’Ingénieur (EMSI Tanger), spécialisée en <strong>Actuarial Science &amp; Finance</strong>.</p>
+      <p>Mon parcours couvre l’analyse financière, la modélisation, l’actuariat, la gestion des risques, la comptabilité, l’audit, Excel avancé et l’utilisation de l’IA pour améliorer le forecasting financier. Trois stages — en cabinet comptable, à la Direction Générale des Impôts puis chez Expleo Group — m’ont permis de passer progressivement de la comptabilité à la finance pilotée par l’IA.</p>
+      <div class="facts">
+        <div class="fact"><small>Basée à</small><b>Tanger, Maroc</b></div>
+        <div class="fact"><small>Langues</small><b>Français · Anglais · Arabe</b></div>
+        <div class="fact"><small>Recherche</small><b>Stage · PFE · Premier emploi</b></div>
+        <div class="fact"><small>Domaines</small><b>Finance · Risque · Data</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="secHead">
+      <div class="rv"><div class="eyebrow">03 — Expérience</div><h2>Trois stages, une <em>progression</em> cohérente.</h2></div>
+      <p class="rv">Comptabilité → fiscalité &amp; analyse → FP&amp;A &amp; intelligence artificielle : chaque expérience ajoute une couche à mon profil financier.</p>
+    </div>
+    <div class="timeline">
+      <article class="job current rv">
+        <div class="when"><b>Juil. — Août 2026</b>Tanger · Sur site</div>
+        <div>
+          <h3>Financial Engineering &amp; AI Intern</h3>
+          <div class="org">Expleo Group</div>
+          <ul>
+            <li>Développement d’une solution de forecasting FP&amp;A pilotée par l’IA pour soutenir la planification financière et le suivi de performance.</li>
+            <li>Prévision de séries temporelles et analyse prédictive appliquées à des données financières.</li>
+          </ul>
+          <div class="tags"><span>FP&amp;A</span><span>Python</span><span>XGBoost</span><span>Time Series</span><span>Machine Learning</span></div>
+        </div>
+        <span class="lvl">Finance × IA</span>
+      </article>
+      <article class="job rv">
+        <div class="when"><b>Juil. 2025</b>Tanger · Sur site</div>
+        <div>
+          <h3>Finance &amp; Tax Analyst Intern</h3>
+          <div class="org">Direction Générale des Impôts</div>
+          <ul>
+            <li>Analyse de procédures fiscales et de cadres d’imposition.</li>
+            <li>Étude de leur impact pratique sur les entreprises et l’activité économique.</li>
+          </ul>
+          <div class="tags"><span>Financial Analysis</span><span>Tax Analysis</span><span>Audit</span><span>Business Analysis</span></div>
+        </div>
+        <span class="lvl">Fiscalité &amp; analyse</span>
+      </article>
+      <article class="job rv">
+        <div class="when"><b>Sept. 2024</b>Tanger · Sur site</div>
+        <div>
+          <h3>Accounting &amp; Financial Advisory Intern</h3>
+          <div class="org">Cabinet BRIMOU</div>
+          <ul>
+            <li>Opérations comptables : enregistrement, classification et traitement de documents financiers.</li>
+            <li>Exposition aux pratiques d’audit, de conseil financier et d’organisation des dossiers.</li>
+          </ul>
+          <div class="tags"><span>Accounting</span><span>Audit</span><span>Financial Advisory</span><span>Project Management</span></div>
+        </div>
+        <span class="lvl">Comptabilité</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projets">
+  <div class="wrap">
+    <div class="secHead">
+      <div class="rv"><div class="eyebrow">04 — Projets</div><h2>Des projets <em>finance × data</em>.</h2></div>
+      <p class="rv">Quatre projets qui illustrent mon positionnement : modélisation financière, gestion du risque et machine learning appliqués à des besoins concrets.</p>
+    </div>
+    <div class="projects">
+
+      <article class="project rv">
+        <div>
+          <div class="meta"><b>01</b><span>Expleo Group · Projet de stage</span><span>Finance × AI × Forecasting</span></div>
+          <h3>AI-driven FP&amp;A Forecasting</h3>
+          <p class="desc">Prévoir le chiffre d’affaires mensuel à partir de données financières historiques, pour aider les équipes financières à préparer leurs budgets et à suivre la performance avec plus de visibilité.</p>
+          <div class="steps">
+            <div class="step"><small>01 · DATA</small><b>Préparation</b><p>Structuration des données financières historiques.</p></div>
+            <div class="step"><small>02 · TIME SERIES</small><b>Analyse temporelle</b><p>Tendances et dynamique mensuelle.</p></div>
+            <div class="step"><small>03 · ML</small><b>XGBoost</b><p>Modélisation prédictive et évaluation.</p></div>
+            <div class="step"><small>04 · DECISION</small><b>Restitution</b><p>Dashboard et lecture FP&amp;A.</p></div>
+          </div>
+          <div class="projectFoot">
+            <div class="tags"><span>Python</span><span>XGBoost</span><span>Time Series</span><span>Dashboard</span></div>
+            <button class="btn primary" data-open="dlgFpa">Case study →</button>
+          </div>
+        </div>
+        <div class="viz">
+          <div class="vizHead"><strong>Forecast du chiffre d’affaires</strong><span class="mono" style="color:var(--muted)">12 mois · illustration</span></div>
+          <svg id="fpaChart" viewBox="0 0 520 240" role="img" aria-label="Illustration : chiffre d'affaires historique et prévision avec intervalle de confiance"></svg>
+          <div class="legend"><span><i style="background:var(--ink)"></i>Historique</span><span><i style="background:var(--accent)"></i>Prévision</span><span><i style="background:var(--accent-soft);height:8px"></i>Intervalle de confiance</span></div>
+          <p class="note">Données fictives — schéma du principe de prévision.</p>
+        </div>
+      </article>
+
+      <article class="project rv">
+        <div>
+          <div class="meta"><b>02</b><span>QuantInvest Pro · Projet personnel</span><span>Investment × Quant × Decision</span></div>
+          <h3>QuantInvest Pro</h3>
+          <p class="desc">Un outil d’aide à la décision qui permet à l’investisseur de comparer plusieurs stratégies d’investissement sur des actifs financiers, en mettant en regard rendement et risque pour faire un choix éclairé.</p>
+          <div class="steps">
+            <div class="step"><small>01 · MARKET DATA</small><b>Actifs</b><p>Historiques de prix des actifs financiers.</p></div>
+            <div class="step"><small>02 · STRATEGIES</small><b>Simulation</b><p>Backtest de plusieurs stratégies.</p></div>
+            <div class="step"><small>03 · RISK / RETURN</small><b>Évaluation</b><p>Rendement, volatilité, Sharpe, drawdown.</p></div>
+            <div class="step"><small>04 · DECISION</small><b>Comparaison</b><p>Stratégie adaptée au profil investisseur.</p></div>
+          </div>
+          <div class="projectFoot">
+            <div class="tags"><span>Backtesting</span><span>Portfolio</span><span>Risk / Return</span></div>
+            <button class="btn primary" data-open="dlgQuant">Case study →</button>
+          </div>
+        </div>
+        <div class="viz">
+          <div class="vizHead"><strong>Profil investisseur</strong>
+            <div class="seg" role="group" aria-label="Profil de risque">
+              <button aria-pressed="false" data-profile="0">Prudent</button><button aria-pressed="true" data-profile="1">Équilibré</button><button aria-pressed="false" data-profile="2">Dynamique</button>
+            </div>
+          </div>
+          <svg id="quantChart" viewBox="0 0 520 260" role="img" aria-label="Illustration : stratégies placées selon leur volatilité et leur rendement"></svg>
+          <div class="reco" aria-live="polite">
+            <div><small>Stratégie retenue</small><b id="rName">—</b></div>
+            <div><small>Rendement / an</small><b id="rRet">—</b></div>
+            <div><small>Sharpe</small><b id="rSharpe">—</b></div>
+          </div>
+          <p class="note">Données fictives — démonstration du principe de sélection sous contrainte de risque.</p>
+        </div>
+      </article>
+
+      <div class="minis">
+        <article class="mini rv">
+          <div class="meta mono" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em"><b style="color:var(--gold);font-weight:500">03</b> · EMSI · Cas académique (entreprise fictive)</div>
+          <h3>Simulateur de financement Tanger II</h3>
+          <p class="desc">Un simulateur interactif pour choisir le mode de financement d’une usine industrielle — fonds propres, dette bancaire ou leasing — et tester ce choix face au risque.</p>
+          <svg viewBox="0 0 400 130" role="img" aria-label="Illustration : distribution de la VAN simulée par Monte-Carlo avec seuil VaR 5 %">
+            <g id="npvBars"></g>
+            <text x="12" y="18" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--muted)">Distribution de la VAN · illustration</text>
+          </svg>
+          <ul>
+            <li>Modèle financier Excel répliqué en Python &amp; Streamlit.</li>
+            <li>Monte-Carlo sur 7 facteurs de risque corrélés · VaR 5 % de la VAN.</li>
+            <li>Optimiseur : maximiser le TRI actionnaire sous contrainte DSCR ≥ 1,20x.</li>
+            <li>Export Power BI : schéma en étoile et mesures DAX.</li>
+          </ul>
+          <div class="tags"><span>Excel</span><span>Python</span><span>Streamlit</span><span>Plotly</span><span>Power BI</span><span>DAX</span></div>
+        </article>
+        <article class="mini rv">
+          <div class="meta mono" style="color:var(--muted);text-transform:uppercase;letter-spacing:.08em"><b style="color:var(--gold);font-weight:500">04</b> · EMSI · Projet académique</div>
+          <h3>Crédit Horizon — Risk Intelligence</h3>
+          <p class="desc">Une plateforme de gestion des risques pour un portefeuille de crédits aux TPE, de la cartographie des risques jusqu’au contrôle et à la gouvernance.</p>
+          <svg viewBox="0 0 400 130" role="img" aria-label="Illustration : matrice impact × probabilité 5 × 5">
+            <g id="heat"></g>
+            <text x="200" y="18" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--muted)">Impact × probabilité</text>
+            <text x="200" y="32" font-family="JetBrains Mono,monospace" font-size="10" fill="var(--muted)">matrice 5 × 5 · illustration</text>
+          </svg>
+          <ul>
+            <li>Registre des risques et heat map 5 × 5.</li>
+            <li>Diagnostic COSO, fiches de contrôle et suivi des plans d’action.</li>
+            <li>Gouvernance RACI et appétence au risque.</li>
+            <li>Analyse des dossiers de crédit en direct · exports CSV / JSON.</li>
+          </ul>
+          <div class="tags"><span>Next.js</span><span>JavaScript</span><span>COSO</span><span>Risk mapping</span><span>CSV / JSON</span></div>
+        </article>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EXPERTISE -->
+<section id="expertise" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="secHead">
+      <div class="rv"><div class="eyebrow">05 — Expertise</div><h2>Des compétences <em>organisées</em> par usage.</h2></div>
+      <p class="rv">Finance, actuariat, data/IA et advisory : les domaines que je mobilise pour aborder une problématique financière.</p>
+    </div>
+    <div class="filters rv" role="group" aria-label="Filtrer les compétences">
+      <button aria-pressed="true" data-f="all">Tout</button><button aria-pressed="false" data-f="fin">Finance &amp; FP&amp;A</button><button aria-pressed="false" data-f="risk">Actuariat &amp; Risque</button><button aria-pressed="false" data-f="data">Data &amp; AI</button><button aria-pressed="false" data-f="biz">Business &amp; Advisory</button>
+    </div>
+    <div class="skillGrid">
+      <div class="skill rv" data-g="fin" style="background:var(--bg)"><div class="cat">FINANCIAL MODELING</div><h3>Finance &amp; FP&amp;A</h3><ul><li>Financial Analysis</li><li>Financial Modeling</li><li>Financial Forecasting</li><li>Budgeting &amp; Forecasting</li><li>Corporate Finance</li><li>Financial Planning</li><li>Microsoft Excel</li></ul></div>
+      <div class="skill rv" data-g="risk" style="background:var(--bg)"><div class="cat">RISK INTELLIGENCE</div><h3>Actuariat &amp; Risque</h3><ul><li>Actuarial Science</li><li>Risk Management</li><li>Financial Risk Analysis</li><li>Insurance &amp; Financial Risk</li><li>Statistical Analysis</li><li>Monte-Carlo · VaR</li><li>COSO · Contrôle interne</li></ul></div>
+      <div class="skill rv" data-g="data" style="background:var(--bg)"><div class="cat">DATA-DRIVEN STRATEGY</div><h3>Data &amp; AI</h3><ul><li>Python</li><li>Machine Learning</li><li>XGBoost</li><li>Predictive Analytics</li><li>Time Series Forecasting</li><li>Power BI · DAX</li><li>Streamlit · Plotly</li><li>Data Visualization</li></ul></div>
+      <div class="skill rv" data-g="biz" style="background:var(--bg)"><div class="cat">ADVISORY</div><h3>Business &amp; Advisory</h3><ul><li>Accounting</li><li>Audit</li><li>Tax Analysis</li><li>Business Analysis</li><li>Strategic Decision-Making</li><li>Project Management</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMATION -->
+<section id="formation">
+  <div class="wrap">
+    <div class="secHead">
+      <div class="rv"><div class="eyebrow">06 — Formation &amp; certifications</div><h2>Une base solide, <em>en continu</em>.</h2></div>
+      <p class="rv">La spécialisation Actuarial Science &amp; Finance structure mon approche du risque ; les certifications élargissent ma vision finance, stratégie et comptabilité.</p>
+    </div>
+    <div class="eduGrid">
+      <div class="card rv">
+        <div class="eyebrow">Diplôme d’ingénieur · 5<sup>e</sup> année</div>
+        <h3>Génie Financier — Actuarial Science &amp; Finance</h3>
+        <div class="sub">École Marocaine des Sciences de l’Ingénieur · EMSI Tanger</div>
+        <p>Formation orientée finance, analyse quantitative, gestion des risques, modélisation et outils d’aide à la décision.</p>
+        <div class="tags" style="margin-top:16px"><span>Actuarial Science</span><span>Corporate Finance</span><span>Financial Modeling</span><span>Risk Analysis</span><span>Statistics</span><span>Data Analytics</span></div>
+        <div style="margin-top:26px;padding-top:20px;border-top:1px solid var(--line)">
+          <div class="eyebrow">Exposition institutionnelle</div>
+          <p style="margin-top:8px"><strong>Bank Al-Maghrib</strong> — visite autour du rôle de la banque centrale, de la politique monétaire, de la régulation bancaire et de la stabilité financière.</p>
+        </div>
+      </div>
+      <div class="card rv">
+        <div class="eyebrow">Certifications · Coursera</div>
+        <div class="certs">
+          <div class="certGroup">AI &amp; Data for Finance</div>
+          <div class="cert"><span class="uni">BI</span><div><b>Automate Financial Insights with AI Tools &amp; Dashboards</b><span>Board Infinity · Coursera</span></div></div>
+          <div class="cert"><span class="uni">BI</span><div><b>Apply AI &amp; Machine Learning to Financial Forecasting</b><span>Board Infinity · Coursera</span></div></div>
+          <div class="cert"><span class="uni">BI</span><div><b>Master Financial Analysis &amp; Modeling Fundamentals</b><span>Board Infinity · Coursera</span></div></div>
+          <div class="certGroup">Corporate Finance &amp; Risk</div>
+          <div class="cert"><span class="uni">UIUC</span><div><b>Corporate Finance II: Financing Investments and Managing Risk</b><span>University of Illinois Urbana-Champaign</span></div></div>
+          <div class="cert"><span class="uni">UoM</span><div><b>Corporate Financial Decision-Making for Value Creation</b><span>University of Melbourne</span></div><time>Nov. 2025</time></div>
+          <div class="cert"><span class="uni">UIUC</span><div><b>RiskWise: Insurance and Your Financial Future</b><span>University of Illinois Urbana-Champaign</span></div><time>Mai 2026</time></div>
+          <div class="cert"><span class="uni">UVA</span><div><b>Managerial Accounting Fundamentals</b><span>University of Virginia</span></div><time>Nov. 2024</time></div>
+          <div class="certGroup">Strategy &amp; Management</div>
+          <div class="cert"><span class="uni">UIUC</span><div><b>Business Strategy</b><span>University of Illinois Urbana-Champaign</span></div></div>
+          <div class="cert"><span class="uni">UVA</span><div><b>Foundations of Business Strategy</b><span>University of Virginia</span></div><time>Juin 2025</time></div>
+          <div class="cert"><span class="uni">UMN</span><div><b>Recruiting, Hiring &amp; Onboarding Employees</b><span>University of Minnesota</span></div><time>Déc. 2024</time></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="padding-top:0">
+  <div class="wrap">
+    <div class="contact rv">
+      <svg class="bg" viewBox="0 0 520 300" aria-hidden="true"><polyline points="0,280 60,250 110,262 170,200 220,214 280,150 330,160 390,90 440,104 520,20" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+      <div>
+        <div class="eyebrow">07 — Contact</div>
+        <h2 style="margin-top:16px">Parlons finance, <em>risque</em> &amp; data.</h2>
+        <p>Pour une opportunité de stage, PFE, premier emploi ou un échange autour d’un projet financier ou data, je serai ravie d’échanger.</p>
+        <div class="actions">
+          <a class="btn light" href="mailto:fzchakib2016@gmail.com">Écrire un email →</a>
+          <button class="btn" id="copyBtn" style="background:none">Copier l’email</button>
+        </div>
+      </div>
+      <div class="clist">
+        <a class="citem" href="mailto:fzchakib2016@gmail.com"><div><small>Email</small><b>fzchakib2016@gmail.com</b></div><span>→</span></a>
+        <a class="citem" href="tel:+212631812176"><div><small>Téléphone</small><b>+212 6 31 81 21 76</b></div><span>→</span></a>
+        <a class="citem" href="https://www.linkedin.com/in/fatima-zahrae-chakib-676517253/" target="_blank" rel="noopener"><div><small>LinkedIn</small><b>Fatima Zahrae Chakib</b></div><span>↗</span></a>
+        <a class="citem" href="https://github.com/Fatimachakib26" target="_blank" rel="noopener"><div><small>GitHub</small><b>Fatimachakib26</b></div><span>↗</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="year">2026</span> Fatima Zahrae Chakib</span><span>Financial Engineering · Actuarial Science &amp; Finance · AI</span></div></footer>
+
+<dialog id="dlgFpa" aria-labelledby="dlgFpaT"><div class="dlg">
+  <button class="iconBtn close" data-close aria-label="Fermer">✕</button>
+  <div class="eyebrow">Case study · FP&amp;A × AI</div>
+  <h3 id="dlgFpaT">AI-driven FP&amp;A Forecasting</h3>
+  <p class="lead">Prévision mensuelle du chiffre d’affaires pour soutenir la préparation budgétaire et le pilotage de la performance.</p>
+  <div class="dlgGrid">
+    <div><h4>PROBLÉMATIQUE</h4><p>Les équipes financières ont besoin d’une vision anticipée du chiffre d’affaires afin de préparer les budgets et d’identifier plus tôt les écarts potentiels.</p><h4>OBJECTIF</h4><p>Construire une approche de forecasting exploitable dans une logique FP&amp;A, sans limiter le projet à la performance technique du modèle.</p></div>
+    <div><h4>MÉTHODE</h4><ul><li>Compréhension et préparation des données financières.</li><li>Lecture des séries temporelles et des tendances.</li><li>Modélisation prédictive avec Python et XGBoost.</li><li>Évaluation du modèle avec des métriques adaptées.</li><li>Restitution dans un dashboard et un rapport.</li></ul><h4>STACK</h4><div class="tags"><span>Python</span><span>XGBoost</span><span>Time Series</span><span>FP&amp;A</span><span>Forecasting</span></div></div>
+  </div>
+</div></dialog>
+
+<dialog id="dlgQuant" aria-labelledby="dlgQuantT"><div class="dlg">
+  <button class="iconBtn close" data-close aria-label="Fermer">✕</button>
+  <div class="eyebrow">Case study · Investment × Quant</div>
+  <h3 id="dlgQuantT">QuantInvest Pro</h3>
+  <p class="lead">Un outil qui aide l’investisseur à choisir entre plusieurs stratégies d’investissement sur des actifs financiers.</p>
+  <div class="dlgGrid">
+    <div><h4>PROBLÉMATIQUE</h4><p>Un investisseur dispose de nombreuses stratégies possibles, sans moyen simple de les comparer objectivement selon le rendement attendu et le risque supporté.</p><h4>OBJECTIF</h4><p>Simuler les stratégies sur des données historiques et présenter leurs résultats de façon claire et comparable, pour faciliter une décision d’investissement éclairée.</p></div>
+    <div><h4>MÉTHODE</h4><ul><li>Collecte et préparation des données de marché.</li><li>Backtest de plusieurs stratégies d’investissement.</li><li>Indicateurs : rendement, volatilité, ratio de Sharpe, drawdown maximal.</li><li>Comparaison des stratégies face à un benchmark.</li><li>Restitution visuelle selon le profil de l’investisseur.</li></ul><h4>COMPÉTENCES</h4><div class="tags"><span>Finance de marché</span><span>Gestion de portefeuille</span><span>Backtesting</span><span>Risk / Return</span><span>Data Visualization</span></div></div>
+  </div>
+</div></dialog>
+
+<div class="toast" id="toast" role="status">Email copié ✓</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const root=document.documentElement;
+// theme
+try{const t=localStorage.getItem('fzc-theme');if(t)root.dataset.theme=t}catch(e){}
+$('#themeBtn').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('fzc-theme',root.dataset.theme)}catch(e){}};
+// menu
+const links=$('#links'),mb=$('#menuBtn');
+mb.onclick=()=>{const o=links.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
+links.addEventListener('click',e=>{if(e.target.tagName==='A'){links.classList.remove('open');mb.setAttribute('aria-expanded',false)}});
+// ticker duplicate
+const tr=$('#track');tr.innerHTML+=tr.innerHTML;
+// progress + active link
+const secs=$$('main section[id]');
+addEventListener('scroll',()=>{const h=document.documentElement;$('#progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  let cur='';secs.forEach(s=>{if(s.getBoundingClientRect().top<120)cur=s.id});$$('.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))},{passive:true});
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+$$('.rv').forEach(el=>io.observe(el));
+// dialogs
+$$('[data-open]').forEach(b=>b.onclick=()=>$('#'+b.dataset.open).showModal());
+$$('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
+// copy
+$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText('fzchakib2016@gmail.com')}catch(e){}const t=$('#toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)};
+// skills filter
+$$('.filters button').forEach(b=>b.onclick=()=>{$$('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('.skill').forEach(s=>s.classList.toggle('dim',b.dataset.f!=='all'&&s.dataset.g!==b.dataset.f))});
+$('#year').textContent=new Date().getFullYear();
+
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);parent&&parent.appendChild(n);return n};
+
+// FP&A chart (illustrative data)
+(()=>{const svg=$('#fpaChart');const W=520,H=240,L=36,R=10,T=14,B=28;
+  const hist=[62,66,64,70,73,69,76,80,78,84,88,86,91,95,92,99,103,100];const fc=[104,107,106,111,114,113];
+  const n=hist.length+fc.length,min=50,max=125;
+  const x=i=>L+i*(W-L-R)/(n-1),y=v=>T+(1-(v-min)/(max-min))*(H-T-B);
+  [60,80,100,120].forEach(v=>{el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--line)'},svg);const t=el('text',{x:L-8,y:y(v)+4,'text-anchor':'end','font-size':10,'font-family':'JetBrains Mono,monospace',fill:'var(--muted)'},svg);t.textContent=v});
+  const s0=hist.length-1;
+  const up=fc.map((v,i)=>[x(s0+1+i),y(v+3+i*1.6)]),dn=fc.map((v,i)=>[x(s0+1+i),y(v-3-i*1.6)]);
+  el('path',{d:`M${x(s0)},${y(hist[s0])} `+up.map(p=>'L'+p).join(' ')+' '+dn.reverse().map(p=>'L'+p).join(' ')+' Z',fill:'var(--accent-soft)'},svg);
+  el('line',{x1:x(s0),x2:x(s0),y1:T,y2:H-B,stroke:'var(--line-2)','stroke-dasharray':'3 4'},svg);
+  const lt=el('text',{x:x(s0)+6,y:T+10,'font-size':10,'font-family':'JetBrains Mono,monospace',fill:'var(--muted)'},svg);lt.textContent='forecast →';
+  el('polyline',{points:hist.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:'var(--ink)','stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+  el('polyline',{points:[[s0,hist[s0]],...fc.map((v,i)=>[s0+1+i,v])].map(([i,v])=>x(i)+','+y(v)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-dasharray':'6 5','stroke-linecap':'round'},svg);
+  fc.forEach((v,i)=>el('circle',{cx:x(s0+1+i),cy:y(v),r:3,fill:'var(--accent)'},svg));
+  ['M-18','M-12','M-6','M0','M+6'].forEach((m,k)=>{const i=k*6;if(i<n){const t=el('text',{x:x(i),y:H-8,'text-anchor':'middle','font-size':10,'font-family':'JetBrains Mono,monospace',fill:'var(--muted)'},svg);t.textContent=m}});
+})();
+
+// QuantInvest risk/return chart (illustrative data)
+(()=>{const svg=$('#quantChart');const W=520,H=260,L=40,R=16,T=16,B=34,rf=2;
+  const S=[{n:'Min-Variance',v:7,r:5.2},{n:'Équipondérée',v:11,r:7.4},{n:'Risk Parity',v:9,r:6.8},{n:'Momentum',v:17,r:11.2},{n:'Buy & Hold',v:14,r:8.1},{n:'Benchmark',v:15,r:7.0,b:1}];
+  const caps=[10,15,20];
+  const x=v=>L+(v-4)/(20-4)*(W-L-R),y=r=>T+(1-(r-3)/(13-3))*(H-T-B);
+  const ax={'font-size':10,'font-family':'JetBrains Mono,monospace',fill:'var(--muted)'};
+  [4,8,12,16,20].forEach(v=>{el('line',{x1:x(v),x2:x(v),y1:T,y2:H-B,stroke:'var(--line)'},svg);const t=el('text',{...ax,x:x(v),y:H-B+16,'text-anchor':'middle'},svg);t.textContent=v+'%'});
+  [4,6,8,10,12].forEach(r=>{el('line',{x1:L,x2:W-R,y1:y(r),y2:y(r),stroke:'var(--line)'},svg);const t=el('text',{...ax,x:L-6,y:y(r)+4,'text-anchor':'end'},svg);t.textContent=r+'%'});
+  const xl=el('text',{...ax,x:W-R,y:H-4,'text-anchor':'end'},svg);xl.textContent='Volatilité →';
+  const yl=el('text',{...ax,x:L,y:T-4},svg);yl.textContent='↑ Rendement annuel';
+  const zone=el('rect',{x:L,y:T,height:H-T-B,fill:'var(--accent-soft)',rx:4},svg);
+  const capLine=el('line',{y1:T,y2:H-B,stroke:'var(--accent)','stroke-dasharray':'4 4'},svg);
+  const capTxt=el('text',{...ax,y:T+12,fill:'var(--accent)'},svg);
+  const nodes=S.map(s=>{const g=el('g',{},svg);
+    const c=el('circle',{cx:x(s.v),cy:y(s.r),r:s.b?6:7,fill:s.b?'none':'var(--gold)',stroke:s.b?'var(--muted)':'var(--surface)','stroke-width':2,'stroke-dasharray':s.b?'3 2':''},g);
+    const right=s.v<16;const t=el('text',{x:x(s.v)+(right?11:-11),y:y(s.r)+4,'text-anchor':right?'start':'end','font-size':11,'font-family':'Inter,sans-serif',fill:'var(--ink-2)'},g);t.textContent=s.n;
+    return {s,c,t}});
+  const set=p=>{const cap=caps[p];zone.setAttribute('width',x(cap)-L);capLine.setAttribute('x1',x(cap));capLine.setAttribute('x2',x(cap));capTxt.setAttribute('x',x(cap)+5);capTxt.textContent='vol. max '+cap+'%';
+    const ok=S.filter(s=>!s.b&&s.v<=cap);const best=ok.reduce((a,b)=>((b.r-rf)/b.v>(a.r-rf)/a.v?b:a));
+    nodes.forEach(({s,c,t})=>{const on=s===best;c.setAttribute('fill',s.b?'none':on?'var(--accent)':'var(--gold)');c.setAttribute('r',on?10:s.b?6:7);c.style.opacity=s.b||s.v<=cap?1:.35;t.style.opacity=s.b||s.v<=cap?1:.4;t.setAttribute('font-weight',on?700:400);t.setAttribute('fill',on?'var(--ink)':'var(--ink-2)')});
+    $('#rName').textContent=best.n;$('#rRet').textContent=best.r.toFixed(1)+' %';$('#rSharpe').textContent=((best.r-rf)/best.v).toFixed(2);
+    $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.profile===p))};
+  $$('.seg button').forEach(b=>b.onclick=()=>set(+b.dataset.profile));set(1);
+})();
+
+// Tanger II NPV histogram (illustrative)
+(()=>{const g=$('#npvBars');const n=28,x0=14,w=372/n;for(let i=0;i<n;i++){const z=(i-n*.56)/(n*.19);const h=Math.max(3,90*Math.exp(-z*z/2));el('rect',{x:x0+i*w+1,y:120-h,width:w-2,height:h,rx:2,fill:i<5?'var(--neg)':'var(--gold)',opacity:i<5?.85:.75},g)}
+  el('line',{x1:x0+5*w,x2:x0+5*w,y1:30,y2:122,stroke:'var(--neg)','stroke-dasharray':'3 3'},g);const t=el('text',{x:x0+5*w+5,y:44,'font-size':10,'font-family':'JetBrains Mono,monospace',fill:'var(--neg)'},g);t.textContent='VaR 5 %'})();
+// Crédit Horizon heat map (illustrative)
+(()=>{const g=$('#heat');const c=['var(--accent)','var(--accent)','var(--gold)','var(--neg)','var(--neg)'];const sz=18;
+  for(let r=0;r<5;r++)for(let k=0;k<5;k++){const sc=r+k;const col=sc<3?0:sc<5?2:sc<7?3:4;el('rect',{x:20+k*(sz+3),y:6+(4-r)*(sz+3),width:sz,height:sz,rx:4,fill:c[col],opacity:.25+sc*.08},g)}
+  [[1,3],[3,2],[4,4],[2,1],[3,3]].forEach(([k,r],i)=>{const cx=20+k*(sz+3)+sz/2,cy=6+(4-r)*(sz+3)+sz/2;el('circle',{cx,cy,r:6.5,fill:'var(--surface)',stroke:'var(--ink)','stroke-width':1.2},g);const t=el('text',{x:cx,y:cy+3.5,'text-anchor':'middle','font-size':9,'font-family':'JetBrains Mono,monospace',fill:'var(--ink)'},g);t.textContent='R'+(i+1)});
+  const lx=el('text',{x:20,y:124,'font-size':9,'font-family':'JetBrains Mono,monospace',fill:'var(--muted)'},g);lx.textContent='probabilité →';
+  [['var(--accent)','faible'],['var(--gold)','modéré'],['var(--neg)','élevé']].forEach(([f,l],i)=>{el('rect',{x:200,y:58+i*20,width:12,height:12,rx:3,fill:f,opacity:.7},g);const t=el('text',{x:218,y:68+i*20,'font-size':10,'font-family':'Inter,sans-serif',fill:'var(--ink-2)'},g);t.textContent='Risque '+l})})();
+})();
+</script>
+</body>
+</html>
