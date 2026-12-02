@@ -157,6 +157,50 @@ section{padding:clamp(64px,9vw,112px) 0}
 .fig svg{width:100%;height:auto;margin-top:14px;overflow:visible}
 
 .sHead+.work,.sHead+.figs,.sHead+.skills,.sHead+.xp,.sHead+.certs{border-top:0}
+
+/* ===== THE LAB (immersive) ===== */
+.lab{--lb:#0B0610;--lb2:#140A16;--glow:#FF8FB3;--mag:#E94B8A;--gold:#E8C27A;--cyan:#7FD8E6;--lt:#F7E8EC;--lm:#B99AA6;--ll:rgba(255,143,179,.16);
+  position:relative;background:radial-gradient(1200px 600px at 20% 0%,#2A0F22 0%,transparent 60%),radial-gradient(900px 500px at 90% 100%,#1B1030 0%,transparent 60%),var(--lb);color:var(--lt);overflow:hidden;isolation:isolate}
+.lab .stars{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.lab .k{color:var(--lm)}.lab .k.rose{color:var(--glow)}
+.lab .sHead{border-bottom-color:var(--ll)}
+.lab .cap{color:var(--lm)}
+.labTitle{font-size:clamp(2.8rem,7vw,5.6rem);line-height:1;margin-bottom:14px}
+.labTitle .it{font-style:italic;color:var(--glow);text-shadow:0 0 30px rgba(255,143,179,.45)}
+.labTitle .script{font-size:.5em;color:var(--gold);margin-left:.2em}
+.labIntro{color:var(--lm);max-width:56ch;margin-bottom:44px}
+.labGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.lcard{position:relative;border:1px solid var(--ll);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));padding:22px 22px 18px;display:flex;flex-direction:column;gap:10px;transition:border-color .5s,transform .6s cubic-bezier(.16,1,.3,1),box-shadow .6s;overflow:hidden}
+.lcard::before{content:"";position:absolute;inset:-1px;border-radius:14px;padding:1px;background:conic-gradient(from var(--ang,0deg),transparent 0 70%,var(--glow) 80%,var(--cyan) 88%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .6s;animation:spin 6s linear infinite;pointer-events:none;z-index:0}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spin{to{--ang:360deg}}
+.lcard:hover{transform:translateY(-6px);box-shadow:0 30px 80px -30px rgba(233,75,138,.45)}
+.lcard:hover::before{opacity:1}
+.lcard .top{display:flex;justify-content:space-between;gap:10px}
+.lcard h3{font-size:clamp(1.5rem,2.4vw,2rem);color:var(--lt)}
+.lcard h3 .it{font-style:italic;color:var(--glow)}
+.lcard .q{font-family:var(--serif);font-style:italic;color:var(--lm);font-size:1.02rem;margin:0;max-width:none}
+.lcard canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:radial-gradient(circle at 50% 50%,rgba(255,143,179,.06),transparent 70%)}
+.lcard .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--ll)}
+.lcard .tags2{display:flex;flex-wrap:wrap;gap:6px}
+.lcard .tags2 span{font-size:.7rem;padding:3px 9px;border-radius:999px;border:1px solid var(--ll);color:var(--lm)}
+.lcard a.det{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--glow);white-space:nowrap;transition:letter-spacing .4s,text-shadow .4s}
+.lcard a.det:hover{letter-spacing:.3em;text-shadow:0 0 12px var(--glow)}
+.labNote{margin-top:22px;font-family:var(--serif);font-style:italic;color:var(--lm);font-size:.9rem}
+/* intro gate */
+.gate{position:fixed;inset:0;z-index:100;background:#0B0610;color:#F7E8EC;display:grid;place-items:center;text-align:center;transition:opacity .9s cubic-bezier(.16,1,.3,1),visibility .9s}
+.gate.gone{opacity:0;visibility:hidden}
+.gate canvas{position:absolute;inset:0;width:100%;height:100%}
+.gate .gIn{position:relative;padding:20px}
+.gate .k{color:#B99AA6}
+.gate h2{font-size:clamp(2.6rem,8vw,6rem);margin:14px 0 6px;animation:rise 1.4s cubic-bezier(.16,1,.3,1) .2s both}
+.gate h2 em{color:#FF8FB3;text-shadow:0 0 34px rgba(255,143,179,.5)}
+.gate p{font-family:var(--serif);font-style:italic;color:#B99AA6;animation:rise 1.4s cubic-bezier(.16,1,.3,1) .45s both}
+.gate button{margin-top:30px;border:1px solid rgba(255,143,179,.5);color:#F7E8EC;padding:14px 26px;border-radius:999px;font-size:.74rem;letter-spacing:.26em;text-transform:uppercase;animation:rise 1.4s cubic-bezier(.16,1,.3,1) .7s both;transition:background .3s,box-shadow .3s}
+.gate button:hover{background:rgba(255,143,179,.12);box-shadow:0 0 30px rgba(255,143,179,.35)}
+.gate .skip{position:absolute;bottom:24px;left:0;right:0;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:#7d6571}
+@media (max-width:860px){.labGrid{grid-template-columns:1fr}}
+@media (max-width:560px){.labTitle .script{display:block;margin:6px 0 0}}
 /* skills */
 .skills{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
 .skills>div{padding:26px 22px 8px 0}
@@ -349,10 +393,21 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
 </style>
 </head>
 <body class="en">
+<div class="gate" id="gate" role="dialog" aria-label="Welcome">
+  <canvas id="gateC" aria-hidden="true"></canvas>
+  <div class="gIn">
+    <span class="k">Portfolio — 2026 · Tangier</span>
+    <h2>Fatima Zahrae <em>Chakib</em></h2>
+    <p>Financial Engineering · Artificial Intelligence · Risk</p>
+    <button id="enter">Enter the lab →</button>
+  </div>
+  <span class="skip">click anywhere · press any key</span>
+</div>
 <header class="bar">
   <div class="wrap">
     <a class="mono" href="#top">fz chakib</a>
     <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#lab">Lab</a>
       <a href="#project"><span lang="en">Project</span><span lang="fr">Projet</span></a>
       <a href="#work"><span lang="en">Work</span><span lang="fr">Travaux</span></a>
       <a href="#figures"><span lang="en">Figures</span><span lang="fr">Figures</span></a>
@@ -416,8 +471,49 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
   </div>
 </section>
 
+<!-- THE LAB -->
+<section id="lab" class="lab">
+  <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="sHead"><span class="k rose"><span lang="en">The Lab</span><span lang="fr">Le Lab</span></span><span class="cap">finance × AI · 04 <span lang="en">projects</span><span lang="fr">projets</span></span></div>
+    <h2 class="labTitle rv"><span lang="en">Enter the</span><span lang="fr">Entrez dans le</span> <span class="it">lab</span><span class="script">finance × AI</span></h2>
+    <p class="labIntro rv"><span lang="en">Four projects, four live visuals — forecasting, portfolio strategy, Monte-Carlo risk and credit-risk intelligence. Hover a card, then open its details.</span><span lang="fr">Quatre projets, quatre visuels en direct — prévision, stratégie de portefeuille, risque Monte-Carlo et intelligence du risque de crédit. Survolez une carte, puis ouvrez ses détails.</span></p>
+    <div class="labGrid">
+      <article class="lcard rv">
+        <div class="top"><span class="k rose">Lab 01 · FP&amp;A × AI</span><span class="k">Expleo Group</span></div>
+        <h3>AI-driven <span class="it">FP&amp;A</span> Forecasting</h3>
+        <p class="q"><span lang="en">Can AI make a monthly revenue forecast more reliable?</span><span lang="fr">L’IA peut-elle fiabiliser la prévision mensuelle du CA ?</span></p>
+        <canvas data-viz="signal" aria-label="Animated forecast signal (illustrative)" role="img"></canvas>
+        <div class="foot"><div class="tags2"><span>Python</span><span>XGBoost</span><span>Time series</span></div><a class="det" href="#project"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
+      </article>
+      <article class="lcard rv">
+        <div class="top"><span class="k rose">Lab 02 · Portfolio</span><span class="k"><span lang="en">Personal</span><span lang="fr">Personnel</span></span></div>
+        <h3>QuantInvest <span class="it">Pro</span></h3>
+        <p class="q"><span lang="en">Which strategy fits this investor’s risk?</span><span lang="fr">Quelle stratégie pour quel profil de risque ?</span></p>
+        <canvas data-viz="orbit" aria-label="Animated orbit of investment strategies (illustrative)" role="img"></canvas>
+        <div class="foot"><div class="tags2"><span>Backtesting</span><span>Sharpe</span><span>Risk / Return</span></div><a class="det" href="#qip"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
+      </article>
+      <article class="lcard rv">
+        <div class="top"><span class="k rose">Lab 03 · Monte-Carlo</span><span class="k">EMSI</span></div>
+        <h3>Tanger II <span class="it"><span lang="en">simulator</span><span lang="fr">simulateur</span></span></h3>
+        <p class="q"><span lang="en">Equity, debt or leasing — and how bad can it get?</span><span lang="fr">Fonds propres, dette ou leasing — et quel pire scénario ?</span></p>
+        <canvas data-viz="monte" aria-label="Animated Monte-Carlo paths and NPV distribution (illustrative)" role="img"></canvas>
+        <div class="foot"><div class="tags2"><span>Monte-Carlo</span><span>VaR 5%</span><span>DSCR</span></div><a class="det" href="#tanger"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
+      </article>
+      <article class="lcard rv">
+        <div class="top"><span class="k rose">Lab 04 · Credit risk</span><span class="k">EMSI</span></div>
+        <h3>Crédit Horizon <span class="it">radar</span></h3>
+        <p class="q"><span lang="en">Where is the risk in a small-business loan book?</span><span lang="fr">Où se cache le risque d’un portefeuille de crédits TPE ?</span></p>
+        <canvas data-viz="radar" aria-label="Animated credit-risk radar (illustrative)" role="img"></canvas>
+        <div class="foot"><div class="tags2"><span>COSO</span><span>Heat map</span><span>RACI</span></div><a class="det" href="#credit"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
+      </article>
+    </div>
+    <p class="labNote"><span lang="en">Visuals are generated live in the browser from simulated data — illustrations of each method, not project results.</span><span lang="fr">Visuels générés en direct dans le navigateur à partir de données simulées — illustrations de chaque méthode, pas les résultats des projets.</span></p>
+  </div>
+</section>
+
 <!-- FEATURED PROJECT -->
-<section id="project" class="fp">
+<section id="project" class="fp" style="padding-top:clamp(64px,9vw,112px)">
   <div class="wrap">
     <div class="sHead"><span class="k"><span lang="en">Featured project</span><span lang="fr">Projet phare</span></span><span class="cap">Expleo Group · <span lang="en">Jul–Aug 2026</span><span lang="fr">juil.–août 2026</span></span></div>
     <h3 class="rv">AI-driven <span class="it">FP&amp;A</span> Forecasting</h3>
@@ -453,7 +549,7 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
   <div class="wrap">
     <div class="sHead"><span class="k"><span lang="en">Selected work</span><span lang="fr">Travaux choisis</span></span><span class="cap">finance · data · risk</span></div>
     <div class="work">
-      <article class="full rv">
+      <article class="full rv" id="qip">
         <div style="display:flex;flex-direction:column;gap:14px">
           <span class="k"><span lang="en">Personal project</span><span lang="fr">Projet personnel</span></span>
           <h3>QuantInvest <span class="it">Pro</span></h3>
@@ -483,7 +579,7 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
           <p class="note"><span lang="en">Illustrative data — selection principle: best Sharpe under a volatility cap.</span><span lang="fr">Données illustratives — principe : meilleur Sharpe sous plafond de volatilité.</span></p>
         </div>
       </article>
-      <article class="rv">
+      <article class="rv" id="tanger">
         <span class="k"><span lang="en">EMSI · Academic case (fictitious company)</span><span lang="fr">EMSI · Cas académique (entreprise fictive)</span></span>
         <h3>Tanger II <span class="it"><span lang="en">financing simulator</span><span lang="fr">simulateur de financement</span></span></h3>
         <p lang="en" style="color:var(--ink-2)">An interactive simulator to choose how to finance an industrial plant — equity, bank debt or leasing — and stress-test that choice under risk.</p>
@@ -498,7 +594,7 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
         </ul>
         <div class="pills"><span>Excel</span><span>Python</span><span>Streamlit</span><span>Plotly</span><span>Power BI</span><span>DAX</span></div>
       </article>
-      <article class="rv">
+      <article class="rv" id="credit">
         <span class="k"><span lang="en">EMSI · Academic project</span><span lang="fr">EMSI · Projet académique</span></span>
         <h3>Crédit Horizon <span class="it">risk intelligence</span></h3>
         <p lang="en" style="color:var(--ink-2)">A risk-management platform for a small-business loan portfolio — from risk mapping to controls and governance.</p>
@@ -816,6 +912,73 @@ new Live($('#f1c'),{n:30,sp:1300,start:50,axis:false,ma:5});
   $('#lbX').onclick=()=>$('#lb').close();$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').close()});
   $$('.cfilters button').forEach(b=>b.onclick=()=>{$$('.cfilters button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('.cc').forEach(c=>c.classList.toggle('hide',b.dataset.cg!=='all'&&c.dataset.g!==b.dataset.cg))});
 })();
+
+
+// ---------- intro gate ----------
+(()=>{const g=$('#gate');let seen=null;try{seen=sessionStorage.getItem('fzc-gate')}catch(e){}
+  if(seen||reduce||location.hash){g.remove();return}
+  body.style.overflow='hidden';const cv=$('#gateC'),cx=cv.getContext('2d');let W,H,run=true;const P=[];
+  const rs=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};rs();addEventListener('resize',rs);
+  for(let i=0;i<140;i++)P.push({a:Math.random()*6.28,r:60+Math.random()*Math.max(innerWidth,innerHeight)*.55,s:(Math.random()*.6+.2)*(Math.random()<.5?-1:1)*.002,z:Math.random()});
+  const loop=t=>{if(!run)return;cx.clearRect(0,0,W,H);const c=[W/2,H/2];
+    cx.strokeStyle='rgba(255,143,179,.10)';[160,260,380].forEach(r=>{cx.beginPath();cx.ellipse(c[0],c[1],r*1.6,r*.55,-.25,0,7);cx.stroke()});
+    P.forEach(p=>{p.a+=p.s;const x=c[0]+Math.cos(p.a)*p.r*1.4,y=c[1]+Math.sin(p.a)*p.r*.55;cx.fillStyle=p.z>.85?'#E8C27A':p.z>.6?'#FF8FB3':'rgba(247,232,236,.55)';cx.globalAlpha=.4+p.z*.6;cx.beginPath();cx.arc(x,y,.6+p.z*1.6,0,7);cx.fill()});cx.globalAlpha=1;requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  const go=()=>{if(g.classList.contains('gone'))return;g.classList.add('gone');body.style.overflow='';try{sessionStorage.setItem('fzc-gate','1')}catch(e){}setTimeout(()=>{run=false;g.remove()},950)};
+  $('#enter').onclick=go;g.addEventListener('click',go);addEventListener('keydown',go,{once:true});addEventListener('wheel',go,{once:true,passive:true});addEventListener('touchmove',go,{once:true,passive:true});setTimeout(go,6000)})();
+
+// ---------- lab: starfield ----------
+(()=>{const cv=$('#stars');if(!cv)return;const cx=cv.getContext('2d');let W,H,mx=0,my=0,vis=false;const S=[];
+  const rs=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};new ResizeObserver(rs).observe(cv);
+  for(let i=0;i<180;i++)S.push({x:Math.random(),y:Math.random(),z:Math.random(),t:Math.random()*6});
+  cv.parentElement.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+  new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(cv);
+  const loop=t=>{requestAnimationFrame(loop);if(!vis||document.hidden||!W)return;cx.clearRect(0,0,W,H);S.forEach(s=>{const x=(s.x*W+mx*s.z*40+W)%W,y=(s.y*H+my*s.z*30-t*.004*s.z*20%H+H)%H;cx.globalAlpha=(.25+.6*s.z)*(.6+.4*Math.sin(t*.002+s.t));cx.fillStyle=s.z>.9?'#E8C27A':'#F7E8EC';cx.beginPath();cx.arc(x,y,.4+s.z*1.1,0,7);cx.fill()});cx.globalAlpha=1};requestAnimationFrame(loop)})();
+
+// ---------- lab: project visuals ----------
+(()=>{const C={glow:'#FF8FB3',mag:'#E94B8A',gold:'#E8C27A',cyan:'#7FD8E6',txt:'#F7E8EC',mute:'rgba(185,154,166,.8)',line:'rgba(255,143,179,.14)'};
+  const glow=(cx,col,b)=>{cx.shadowColor=col;cx.shadowBlur=b};
+  const V={
+  signal(cx,W,H,t,st){if(!st.d){st.d=[];let v=.3;for(let i=0;i<40;i++){v+=(Math.random()-.38)*.06;v=Math.max(.15,Math.min(.85,v));st.d.push(v)}}
+    const n=st.d.length,cut=28,x=i=>20+i*(W-40)/(n-1),y=v=>H-20-v*(H-40);
+    cx.strokeStyle=C.line;cx.lineWidth=1;for(let g=1;g<5;g++){cx.beginPath();cx.moveTo(20,g*H/5);cx.lineTo(W-20,g*H/5);cx.stroke()}
+    const prog=Math.min(n-1,(t/45)%(n+14));
+    // cone
+    if(prog>cut){const e=Math.min(n-1,Math.floor(prog));cx.fillStyle='rgba(127,216,230,.10)';cx.beginPath();cx.moveTo(x(cut),y(st.d[cut]));for(let i=cut;i<=e;i++)cx.lineTo(x(i),y(st.d[i]+(i-cut)*.012));for(let i=e;i>=cut;i--)cx.lineTo(x(i),y(st.d[i]-(i-cut)*.012));cx.fill()}
+    glow(cx,C.glow,14);cx.strokeStyle=C.glow;cx.lineWidth=2;cx.beginPath();for(let i=0;i<=Math.min(prog,cut);i++){i?cx.lineTo(x(i),y(st.d[i])):cx.moveTo(x(i),y(st.d[i]))}cx.stroke();
+    if(prog>cut){glow(cx,C.cyan,14);cx.strokeStyle=C.cyan;cx.setLineDash([5,5]);cx.beginPath();for(let i=cut;i<=prog;i++){i===cut?cx.moveTo(x(i),y(st.d[i])):cx.lineTo(x(i),y(st.d[i]))}cx.stroke();cx.setLineDash([])}
+    for(let i=0;i<=prog;i+=4){cx.fillStyle=i>cut?C.cyan:C.glow;cx.beginPath();cx.arc(x(i),y(st.d[i]),2.6,0,7);cx.fill()}
+    cx.shadowBlur=0;const sx=x(prog);cx.strokeStyle='rgba(232,194,122,.5)';cx.beginPath();cx.moveTo(sx,10);cx.lineTo(sx,H-10);cx.stroke();
+    cx.fillStyle=C.mute;cx.font='10px Inter,sans-serif';cx.fillText('ACTUAL',22,16);cx.fillStyle=C.cyan;cx.fillText('FORECAST',x(cut)+6,16)},
+  orbit(cx,W,H,t){const c=[W/2,H/2],sc=Math.min(W,H)/2.4;
+    glow(cx,C.mag,40);const gr=cx.createRadialGradient(c[0]-6,c[1]-6,2,c[0],c[1],sc*.22);gr.addColorStop(0,'#FFC2D6');gr.addColorStop(1,C.mag);cx.fillStyle=gr;cx.beginPath();cx.arc(c[0],c[1],sc*.2,0,7);cx.fill();cx.shadowBlur=0;
+    const O=[{r:.45,s:1.6,col:C.cyan,n:'Min-Var'},{r:.7,s:1.1,col:C.gold,n:'Risk Parity'},{r:.95,s:.75,col:C.glow,n:'Momentum'},{r:.82,s:.9,col:'#C7B8FF',n:'Buy & Hold'}];
+    O.forEach((o,i)=>{cx.strokeStyle='rgba(247,232,236,.16)';cx.lineWidth=1;cx.beginPath();cx.ellipse(c[0],c[1],o.r*sc*1.5,o.r*sc*.62,-.2,0,7);cx.stroke();
+      const a=t*.0006*o.s+i*1.7,ca=Math.cos(-.2),sa=Math.sin(-.2),ex=Math.cos(a)*o.r*sc*1.5,ey=Math.sin(a)*o.r*sc*.62,x=c[0]+ex*ca-ey*sa,y=c[1]+ex*sa+ey*ca;
+      for(let k=1;k<14;k++){const b=a-k*.035,bx=Math.cos(b)*o.r*sc*1.5,by=Math.sin(b)*o.r*sc*.62;cx.globalAlpha=.5*(1-k/14);cx.fillStyle=o.col;cx.beginPath();cx.arc(c[0]+bx*ca-by*sa,c[1]+bx*sa+by*ca,2.2*(1-k/14)+.4,0,7);cx.fill()}
+      cx.globalAlpha=1;glow(cx,o.col,16);cx.fillStyle=o.col;cx.save();cx.translate(x,y);cx.rotate(a);cx.fillRect(-4.5,-4.5,9,9);cx.restore();cx.shadowBlur=0;cx.fillStyle=C.mute;cx.font='10px Inter,sans-serif';cx.fillText(o.n,x+9,y-7)})},
+  monte(cx,W,H,t,st){const mid=W*.68;if(!st.p||t-st.t0>9000){st.p=[];st.h=new Array(24).fill(0);st.t0=t;for(let i=0;i<60;i++){let v=0;const pts=[];for(let k=0;k<50;k++){v+=(Math.random()-.47)*.09;pts.push(v)}st.p.push(pts)}}
+    const el=(t-st.t0)/9000,show=Math.floor(el*80)+14,y0=H/2,x=k=>16+k*(mid-30)/49,y=v=>y0-v*H*.55;
+    cx.strokeStyle=C.line;cx.beginPath();cx.moveTo(mid,10);cx.lineTo(mid,H-10);cx.stroke();
+    st.p.slice(0,Math.min(60,show)).forEach((pts,i)=>{const fin=pts[49],bad=fin<-.35;cx.strokeStyle=bad?'rgba(233,75,138,.55)':'rgba(255,143,179,.22)';cx.lineWidth=bad?1.4:1;cx.beginPath();pts.forEach((v,k)=>k?cx.lineTo(x(k),y(v)):cx.moveTo(x(k),y(v)));cx.stroke();
+      const b=Math.max(0,Math.min(23,Math.floor((fin+1.2)/2.4*24)));if(!st.c)st.c=new Set();if(!st.c.has(i+'-'+st.t0)){st.c.add(i+'-'+st.t0);st.h[b]++}});
+    const mx=Math.max(1,...st.h),bh=(H-30)/24;st.h.forEach((c,i)=>{const w=c/mx*(W-mid-24),yy=H-15-(i+1)*bh;cx.fillStyle=i<6?C.mag:C.gold;cx.globalAlpha=i<6?.85:.55;cx.fillRect(mid+10,yy+1,w,bh-2)});cx.globalAlpha=1;
+    const vy=H-15-6*bh;glow(cx,C.mag,10);cx.strokeStyle=C.mag;cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(mid+6,vy);cx.lineTo(W-8,vy);cx.stroke();cx.setLineDash([]);cx.shadowBlur=0;
+    cx.fillStyle=C.mag;cx.font='10px Inter,sans-serif';cx.fillText('VaR 5%',W-54,vy-5);cx.fillStyle=C.mute;cx.fillText('NPV',mid+10,16);cx.fillText('7 RISK FACTORS · 60 PATHS',18,16)},
+  radar(cx,W,H,t,st){const c=[W/2,H/2+4],R=Math.min(W,H)*.44;if(!st.b){st.b=[];for(let i=0;i<16;i++)st.b.push({a:Math.random()*6.28,r:.2+Math.random()*.78,s:Math.random()})}
+    cx.strokeStyle='rgba(127,216,230,.18)';cx.lineWidth=1;[.25,.5,.75,1].forEach(k=>{cx.beginPath();cx.arc(c[0],c[1],R*k,0,7);cx.stroke()});for(let k=0;k<6;k++){const a=k*Math.PI/3;cx.beginPath();cx.moveTo(c[0],c[1]);cx.lineTo(c[0]+Math.cos(a)*R,c[1]+Math.sin(a)*R);cx.stroke()}
+    const sw=(t*.0012)%(Math.PI*2);const g=cx.createConicGradient?cx.createConicGradient(sw-0.9,c[0],c[1]):null;
+    if(g){g.addColorStop(0,'rgba(127,216,230,0)');g.addColorStop(.14,'rgba(127,216,230,.38)');g.addColorStop(.143,'rgba(127,216,230,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(c[0],c[1]);cx.arc(c[0],c[1],R,sw-0.9,sw);cx.closePath();cx.fill()}
+    glow(cx,C.cyan,12);cx.strokeStyle=C.cyan;cx.lineWidth=2;cx.beginPath();cx.moveTo(c[0],c[1]);cx.lineTo(c[0]+Math.cos(sw)*R,c[1]+Math.sin(sw)*R);cx.stroke();cx.shadowBlur=0;
+    st.b.forEach(b=>{let d=(sw-b.a)%(Math.PI*2);if(d<0)d+=Math.PI*2;const a=Math.max(0,1-d/3.5),col=b.s>.75?C.mag:b.s>.45?C.gold:C.cyan,x=c[0]+Math.cos(b.a)*b.r*R,y=c[1]+Math.sin(b.a)*b.r*R;
+      cx.globalAlpha=.15+a*.85;glow(cx,col,a*16);cx.fillStyle=col;cx.beginPath();cx.arc(x,y,2+b.s*3+a*2,0,7);cx.fill();if(a>.85&&b.s>.75){cx.strokeStyle=col;cx.beginPath();cx.arc(x,y,8+(1-a)*40,0,7);cx.stroke()}});cx.globalAlpha=1;cx.shadowBlur=0;
+    cx.font='10px Inter,sans-serif';[[C.cyan,'LOW'],[C.gold,'MEDIUM'],[C.mag,'HIGH']].forEach(([col,l],i)=>{cx.fillStyle=col;cx.fillRect(14,14+i*15,7,7);cx.fillStyle=C.mute;cx.fillText(l,26,21+i*15)})}
+  };
+  $$('canvas[data-viz]').forEach(cv=>{const cx=cv.getContext('2d'),st={},f=V[cv.dataset.viz];let W=0,H=0,vis=false,speed=1,tt=0,last=0;
+    const rs=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};new ResizeObserver(rs).observe(cv);
+    new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(cv);
+    const card=cv.closest('.lcard');card.addEventListener('pointerenter',()=>speed=2.2);card.addEventListener('pointerleave',()=>speed=1);
+    const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(50,now-(last||now));last=now;if(!vis||document.hidden||!W)return;tt+=dt*speed;cx.clearRect(0,0,W,H);f(cx,W,H,tt,st);cx.shadowBlur=0};
+    if(reduce){new ResizeObserver(()=>{if(W){cx.clearRect(0,0,W,H);f(cx,W,H,30000,st)}}).observe(cv)}else requestAnimationFrame(loop)})})();
 
 // draw-on-scroll for chart lines
 $$('svg').forEach(sv=>{const host=sv.closest('.rv');if(!host)sv.querySelectorAll('.draw').forEach(d=>d.classList.add('in'))});
