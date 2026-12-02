@@ -199,7 +199,7 @@ section{padding:clamp(64px,9vw,112px) 0}
 .gate button:hover{background:var(--ink);color:var(--on-ink)}
 .gate .skip{position:absolute;bottom:24px;left:0;right:0;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mauve)}
 @media (max-width:860px){.labGrid{grid-template-columns:1fr}}
-@media (max-width:560px){.labTitle .script{display:block;margin:6px 0 0}}
+@media (max-width:560px){.labTitle .script{display:block;margin:6px 0 0}.lcard canvas{aspect-ratio:4/3}.lcard{padding:18px 16px 14px}}
 /* skills */
 .skills{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
 .skills>div{padding:26px 22px 8px 0}
@@ -482,14 +482,14 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
         <div class="top"><span class="k rose">Lab 01 · FP&amp;A × AI</span><span class="k">Expleo Group</span></div>
         <h3>AI-driven <span class="it">FP&amp;A</span> Forecasting</h3>
         <p class="q"><span lang="en">Can AI make a monthly revenue forecast more reliable?</span><span lang="fr">L’IA peut-elle fiabiliser la prévision mensuelle du CA ?</span></p>
-        <canvas data-viz="signal" aria-label="Animated forecast signal (illustrative)" role="img"></canvas>
+        <canvas data-viz="signal" aria-label="Monthly revenue: actual and forecast with figures (illustrative)" role="img"></canvas>
         <div class="foot"><div class="tags2"><span>Python</span><span>XGBoost</span><span>Time series</span></div><a class="det" href="#project"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
       </article>
       <article class="lcard rv">
         <div class="top"><span class="k rose">Lab 02 · Portfolio</span><span class="k"><span lang="en">Personal</span><span lang="fr">Personnel</span></span></div>
         <h3>QuantInvest <span class="it">Pro</span></h3>
         <p class="q"><span lang="en">Which strategy fits this investor’s risk?</span><span lang="fr">Quelle stratégie pour quel profil de risque ?</span></p>
-        <canvas data-viz="orbit" aria-label="Animated orbit of investment strategies (illustrative)" role="img"></canvas>
+        <canvas data-viz="equity" aria-label="Animated equity curves of investment strategies with return, volatility and Sharpe (illustrative)" role="img"></canvas>
         <div class="foot"><div class="tags2"><span>Backtesting</span><span>Sharpe</span><span>Risk / Return</span></div><a class="det" href="#qip"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
       </article>
       <article class="lcard rv">
@@ -501,10 +501,10 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
       </article>
       <article class="lcard rv">
         <div class="top"><span class="k rose">Lab 04 · Credit risk</span><span class="k">EMSI</span></div>
-        <h3>Crédit Horizon <span class="it">radar</span></h3>
+        <h3>Crédit Horizon <span class="it">heat map</span></h3>
         <p class="q"><span lang="en">Where is the risk in a small-business loan book?</span><span lang="fr">Où se cache le risque d’un portefeuille de crédits TPE ?</span></p>
-        <canvas data-viz="radar" aria-label="Animated credit-risk radar (illustrative)" role="img"></canvas>
-        <div class="foot"><div class="tags2"><span>COSO</span><span>Heat map</span><span>RACI</span></div><a class="det" href="#credit"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
+        <canvas data-viz="heat" aria-label="Credit-risk heat map with loan counts and exposure (illustrative)" role="img"></canvas>
+        <div class="foot"><div class="tags2"><span>COSO</span><span>PD · Exposure</span><span>RACI</span></div><a class="det" href="#credit"><span lang="en">Project details +</span><span lang="fr">Détails du projet +</span></a></div>
       </article>
     </div>
     <p class="labNote"><span lang="en">Visuals are generated live in the browser from simulated data — illustrations of each method, not project results.</span><span lang="fr">Visuels générés en direct dans le navigateur à partir de données simulées — illustrations de chaque méthode, pas les résultats des projets.</span></p>
@@ -913,72 +913,114 @@ new Live($('#f1c'),{n:30,sp:1300,start:50,axis:false,ma:5});
 })();
 
 
-// ---------- intro gate ----------
+// ---------- shared helpers for finance visuals ----------
+const RNG=seed=>{let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const TX=(cx,str,x,y,col,al='left',sz=10,wt=400)=>{cx.font=`${wt} ${sz}px Inter,Helvetica Neue,sans-serif`;cx.textAlign=al;cx.fillStyle=col;cx.fillText(str,x,y);cx.textAlign='left'};
+const EASE=k=>1-Math.pow(1-Math.min(1,Math.max(0,k)),3);
+const CV=k=>getComputedStyle(root).getPropertyValue(k).trim();
+const fitCanvas=(cv,cx)=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);return [r.width,r.height]};
+
+// ---------- intro gate: market chart with figures ----------
 (()=>{const g=$('#gate');let seen=null;try{seen=sessionStorage.getItem('fzc-gate')}catch(e){}
   if(seen||reduce||location.hash){g.remove();return}
-  body.style.overflow='hidden';const cv=$('#gateC'),cx=cv.getContext('2d');let W,H,run=true;const P=[];
-  const rs=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};rs();addEventListener('resize',rs);
-  for(let i=0;i<140;i++)P.push({a:Math.random()*6.28,r:60+Math.random()*Math.max(innerWidth,innerHeight)*.55,s:(Math.random()*.6+.2)*(Math.random()<.5?-1:1)*.002,z:Math.random()});
-  const loop=t=>{if(!run)return;cx.clearRect(0,0,W,H);const c=[W/2,H/2];
-    const gc=k=>getComputedStyle(root).getPropertyValue(k).trim();cx.strokeStyle=gc('--line');cx.lineWidth=1;[160,260,380].forEach(r=>{cx.beginPath();cx.ellipse(c[0],c[1],r*1.6,r*.55,-.25,0,7);cx.stroke()});
-    P.forEach(p=>{p.a+=p.s;const x=c[0]+Math.cos(p.a)*p.r*1.4,y=c[1]+Math.sin(p.a)*p.r*.55;cx.fillStyle=p.z>.85?'#C9A66B':p.z>.6?gc('--rose-2'):gc('--mauve');cx.globalAlpha=.25+p.z*.45;cx.beginPath();cx.arc(x,y,.6+p.z*1.6,0,7);cx.fill()});cx.globalAlpha=1;requestAnimationFrame(loop)};requestAnimationFrame(loop);
-  const go=()=>{if(g.classList.contains('gone'))return;g.classList.add('gone');body.style.overflow='';try{sessionStorage.setItem('fzc-gate','1')}catch(e){}setTimeout(()=>{run=false;g.remove()},950)};
-  $('#enter').onclick=go;g.addEventListener('click',go);addEventListener('keydown',go,{once:true});addEventListener('wheel',go,{once:true,passive:true});addEventListener('touchmove',go,{once:true,passive:true});setTimeout(go,6000)})();
+  body.style.overflow='hidden';const cv=$('#gateC'),cx=cv.getContext('2d');let W,H,run=true;const rs=()=>{[W,H]=fitCanvas(cv,cx)};rs();addEventListener('resize',rs);
+  const r=RNG(7),N=120,D=[];let v=100;for(let i=0;i<N;i++){v*=1+(r()-.46)*.018;D.push(v)}const mn=Math.min(...D)*.985,mx=Math.max(...D)*1.01;
+  const t0=performance.now();
+  const loop=now=>{if(!run)return;const k=EASE((now-t0)/3200),n=Math.max(2,Math.floor(k*(N-1))+1);cx.clearRect(0,0,W,H);
+    const L=40,Rr=W-70,T=H*.18,B=H*.86,x=i=>L+i*(Rr-L)/(N-1),y=val=>B-(val-mn)/(mx-mn)*(B-T);
+    const line=CV('--line'),mut=CV('--mauve'),rose=CV('--rose-2'),ink=CV('--ink');cx.globalAlpha=.42;
+    cx.strokeStyle=line;cx.lineWidth=1;for(let q=0;q<=5;q++){const val=mn+(mx-mn)*q/5,yy=Math.round(y(val))+.5;cx.beginPath();cx.moveTo(L,yy);cx.lineTo(Rr,yy);cx.stroke();TX(cx,val.toFixed(2),Rr+8,yy+3,mut)}
+    for(let q=0;q<=6;q++){const xx=Math.round(L+q*(Rr-L)/6)+.5;cx.beginPath();cx.moveTo(xx,T);cx.lineTo(xx,B);cx.stroke();TX(cx,['JAN','MAR','MAY','JUL','SEP','NOV','DEC'][q],xx,B+16,mut,'center')}
+    const gr=cx.createLinearGradient(0,T,0,B);gr.addColorStop(0,rose+'55');gr.addColorStop(1,rose+'00');
+    cx.beginPath();cx.moveTo(x(0),B);for(let i=0;i<n;i++)cx.lineTo(x(i),y(D[i]));cx.lineTo(x(n-1),B);cx.closePath();cx.fillStyle=gr;cx.fill();
+    cx.beginPath();for(let i=0;i<n;i++)i?cx.lineTo(x(i),y(D[i])):cx.moveTo(x(i),y(D[i]));cx.strokeStyle=rose;cx.lineWidth=2;cx.stroke();
+    const lv=D[n-1],ly=y(lv),ch=(lv/D[0]-1)*100;cx.fillStyle=ink;cx.fillRect(Rr+2,ly-9,64,18);TX(cx,lv.toFixed(2),Rr+8,ly+4,CV('--on-ink'),'left',10,600);
+    cx.beginPath();cx.arc(x(n-1),ly,3.5,0,7);cx.fillStyle=ink;cx.fill();cx.globalAlpha=1;
+    TX(cx,'FZC · FINANCE & DATA',L,T-26,mut,'left',11,500);TX(cx,`${lv.toFixed(2)}   ${ch>=0?'▲ +':'▼ '}${ch.toFixed(2)}%`,L,T-8,ch>=0?rose:ink,'left',13,600);
+    requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  const go=()=>{if(g.classList.contains('gone'))return;g.classList.add('gone');body.style.overflow='';try{sessionStorage.setItem('fzc-gate','1')}catch(e){}setTimeout(()=>{run=false;g.remove()},1000)};
+  $('#enter').onclick=go;g.addEventListener('click',go);addEventListener('keydown',go,{once:true});addEventListener('wheel',go,{once:true,passive:true});addEventListener('touchmove',go,{once:true,passive:true});setTimeout(go,6500)})();
 
-// ---------- lab: starfield ----------
-(()=>{const cv=$('#stars');if(!cv)return;const cx=cv.getContext('2d');let W,H,mx=0,my=0,vis=false;const S=[];
-  const rs=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};new ResizeObserver(rs).observe(cv);
-  for(let i=0;i<180;i++)S.push({x:Math.random(),y:Math.random(),z:Math.random(),t:Math.random()*6});
-  cv.parentElement.addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+// ---------- lab background: faint chart grid with drifting figures ----------
+(()=>{const cv=$('#stars');if(!cv)return;const cx=cv.getContext('2d');let W=0,H=0,vis=false;new ResizeObserver(()=>{[W,H]=fitCanvas(cv,cx)}).observe(cv);
   new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(cv);
-  const loop=t=>{requestAnimationFrame(loop);if(!vis||document.hidden||!W)return;cx.clearRect(0,0,W,H);S.forEach(s=>{const x=(s.x*W+mx*s.z*40+W)%W,y=(s.y*H+my*s.z*30-t*.004*s.z*20%H+H)%H;cx.globalAlpha=(.25+.6*s.z)*(.6+.4*Math.sin(t*.002+s.t));cx.globalAlpha*=.55;cx.fillStyle=s.z>.9?'#C9A66B':s.z>.5?'#D98DA4':'#9DB7C9';cx.beginPath();cx.arc(x,y,.4+s.z*1.1,0,7);cx.fill()});cx.globalAlpha=1};requestAnimationFrame(loop)})();
+  const r=RNG(3),L=[];for(let i=0;i<3;i++){let v=50;const a=[];for(let k=0;k<90;k++){v+=(r()-.47)*3;a.push(v)}L.push(a)}
+  const NUM=[];for(let i=0;i<14;i++)NUM.push({x:r(),y:r(),s:(r()<.5?'+':'−')+(r()*4).toFixed(2)+'%',p:r()*6});
+  const loop=t=>{requestAnimationFrame(loop);if(!vis||document.hidden||!W)return;cx.clearRect(0,0,W,H);const line=CV('--line'),rose=CV('--rose-2'),blue='#9DB7C9',gold='#C9A66B';
+    cx.strokeStyle=line;cx.lineWidth=1;for(let x=0;x<W;x+=80){cx.beginPath();cx.moveTo(x+.5,0);cx.lineTo(x+.5,H);cx.stroke()}for(let y=0;y<H;y+=80){cx.beginPath();cx.moveTo(0,y+.5);cx.lineTo(W,y+.5);cx.stroke()}
+    L.forEach((a,li)=>{const off=(t*.008*(li+1))%(W/89);cx.beginPath();a.forEach((v,k)=>{const x=k*W/89-off,y=H*(.25+li*.25)+(v-50)*4;k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.strokeStyle=[rose,gold,blue][li];cx.globalAlpha=.22;cx.lineWidth=1.5;cx.stroke();cx.globalAlpha=1});
+    NUM.forEach(n=>{cx.globalAlpha=.25+.2*Math.sin(t*.001+n.p);TX(cx,n.s,n.x*W,n.y*H,n.s[0]==='+'?rose:CV('--mauve'),'left',11,500);cx.globalAlpha=1;});
+  };requestAnimationFrame(loop)})();
 
-// ---------- lab: project visuals ----------
-(()=>{const C={};const labEl=$('#lab');const pal=()=>{const g=k=>getComputedStyle(labEl).getPropertyValue(k).trim();Object.assign(C,{glow:g('--la'),mag:g('--ld'),gold:g('--lc'),cyan:g('--lb'),txt:g('--ink'),mute:g('--mauve'),line:g('--line'),bg:g('--bg')})};pal();
+// ---------- lab: project finance charts ----------
+(()=>{const C={};const labEl=$('#lab');const pal=()=>{const g=k=>getComputedStyle(labEl).getPropertyValue(k).trim();Object.assign(C,{rose:g('--la'),deep:g('--ld'),gold:g('--lc'),blue:g('--lb'),ink:g('--ink'),ink2:g('--ink-2'),mute:g('--mauve'),line:g('--line'),bg:g('--bg'),on:g('--on-ink')})};pal();
   new MutationObserver(pal).observe(root,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',pal);
-  const glow=(cx,col,b)=>{cx.shadowColor=col;cx.shadowBlur=b*.35};
+  const grid=(cx,L,T,Rr,B,ticks,fmt,side='left')=>{cx.strokeStyle=C.line;cx.lineWidth=1;ticks.forEach(([val,yy])=>{yy=Math.round(yy)+.5;cx.beginPath();cx.moveTo(L,yy);cx.lineTo(Rr,yy);cx.stroke();side==='left'?TX(cx,fmt(val),L-6,yy+3,C.mute,'right',9):TX(cx,fmt(val),Rr+6,yy+3,C.mute,'left',9)})};
+  const tag=(cx,str,x,y,bg,fg)=>{cx.font='600 9.5px Inter,sans-serif';const w=cx.measureText(str).width+10;cx.fillStyle=bg;cx.beginPath();cx.roundRect?cx.roundRect(x,y-9,w,16,3):cx.rect(x,y-9,w,16);cx.fill();TX(cx,str,x+5,y+2.5,fg,'left',9.5,600);return w};
   const V={
-  signal(cx,W,H,t,st){if(!st.d){st.d=[];let v=.3;for(let i=0;i<40;i++){v+=(Math.random()-.38)*.06;v=Math.max(.15,Math.min(.85,v));st.d.push(v)}}
-    const n=st.d.length,cut=28,x=i=>20+i*(W-40)/(n-1),y=v=>H-20-v*(H-40);
-    cx.strokeStyle=C.line;cx.lineWidth=1;for(let g=1;g<5;g++){cx.beginPath();cx.moveTo(20,g*H/5);cx.lineTo(W-20,g*H/5);cx.stroke()}
-    const prog=Math.min(n-1,(t/45)%(n+14));
-    // cone
-    if(prog>cut){const e=Math.min(n-1,Math.floor(prog));cx.globalAlpha=.16;cx.fillStyle=C.cyan;cx.beginPath();cx.moveTo(x(cut),y(st.d[cut]));for(let i=cut;i<=e;i++)cx.lineTo(x(i),y(st.d[i]+(i-cut)*.012));for(let i=e;i>=cut;i--)cx.lineTo(x(i),y(st.d[i]-(i-cut)*.012));cx.fill();cx.globalAlpha=1}
-    glow(cx,C.glow,14);cx.strokeStyle=C.glow;cx.lineWidth=2;cx.beginPath();for(let i=0;i<=Math.min(prog,cut);i++){i?cx.lineTo(x(i),y(st.d[i])):cx.moveTo(x(i),y(st.d[i]))}cx.stroke();
-    if(prog>cut){glow(cx,C.cyan,14);cx.strokeStyle=C.cyan;cx.setLineDash([5,5]);cx.beginPath();for(let i=cut;i<=prog;i++){i===cut?cx.moveTo(x(i),y(st.d[i])):cx.lineTo(x(i),y(st.d[i]))}cx.stroke();cx.setLineDash([])}
-    for(let i=0;i<=prog;i+=4){cx.fillStyle=i>cut?C.cyan:C.glow;cx.beginPath();cx.arc(x(i),y(st.d[i]),2.6,0,7);cx.fill()}
-    cx.shadowBlur=0;const sx=x(prog);cx.strokeStyle=C.gold;cx.globalAlpha=.6;cx.beginPath();cx.moveTo(sx,10);cx.lineTo(sx,H-10);cx.stroke();cx.globalAlpha=1;
-    cx.fillStyle=C.mute;cx.font='10px Inter,sans-serif';cx.fillText('ACTUAL',22,16);cx.fillStyle=C.cyan;cx.fillText('FORECAST',x(cut)+6,16)},
-  orbit(cx,W,H,t){const c=[W/2,H/2],sc=Math.min(W,H)/2.4;
-    glow(cx,C.mag,40);const gr=cx.createRadialGradient(c[0]-6,c[1]-6,2,c[0],c[1],sc*.22);gr.addColorStop(0,'#FFF3F6');gr.addColorStop(.55,C.glow);gr.addColorStop(1,C.mag);cx.fillStyle=gr;cx.beginPath();cx.arc(c[0],c[1],sc*.2,0,7);cx.fill();cx.shadowBlur=0;
-    const O=[{r:.45,s:1.6,col:C.cyan,n:'Min-Var'},{r:.7,s:1.1,col:C.gold,n:'Risk Parity'},{r:.95,s:.75,col:C.glow,n:'Momentum'},{r:.82,s:.9,col:C.mute,n:'Buy & Hold'}];
-    O.forEach((o,i)=>{cx.strokeStyle=C.line;cx.lineWidth=1;cx.beginPath();cx.ellipse(c[0],c[1],o.r*sc*1.5,o.r*sc*.62,-.2,0,7);cx.stroke();
-      const a=t*.0006*o.s+i*1.7,ca=Math.cos(-.2),sa=Math.sin(-.2),ex=Math.cos(a)*o.r*sc*1.5,ey=Math.sin(a)*o.r*sc*.62,x=c[0]+ex*ca-ey*sa,y=c[1]+ex*sa+ey*ca;
-      for(let k=1;k<14;k++){const b=a-k*.035,bx=Math.cos(b)*o.r*sc*1.5,by=Math.sin(b)*o.r*sc*.62;cx.globalAlpha=.5*(1-k/14);cx.fillStyle=o.col;cx.beginPath();cx.arc(c[0]+bx*ca-by*sa,c[1]+bx*sa+by*ca,2.2*(1-k/14)+.4,0,7);cx.fill()}
-      cx.globalAlpha=1;glow(cx,o.col,16);cx.fillStyle=o.col;cx.save();cx.translate(x,y);cx.rotate(a);cx.fillRect(-4.5,-4.5,9,9);cx.restore();cx.shadowBlur=0;cx.fillStyle=C.mute;cx.font='10px Inter,sans-serif';cx.fillText(o.n,x+9,y-7)})},
-  monte(cx,W,H,t,st){const mid=W*.68;if(!st.p||t-st.t0>9000){st.p=[];st.h=new Array(24).fill(0);st.t0=t;for(let i=0;i<60;i++){let v=0;const pts=[];for(let k=0;k<50;k++){v+=(Math.random()-.47)*.09;pts.push(v)}st.p.push(pts)}}
-    const el=(t-st.t0)/9000,show=Math.floor(el*80)+14,y0=H/2,x=k=>16+k*(mid-30)/49,y=v=>y0-v*H*.55;
+  // FP&A — monthly revenue, actual vs forecast, with figures
+  signal(cx,W,H,t,st){if(!st.d){const r=RNG(11);st.d=[];for(let i=0;i<36;i++)st.d.push(820+i*11+Math.sin(i/12*6.283)*55+(r()-.5)*40)}
+    const d=st.d,n=d.length,cut=28,L=40,Rr=W-12,T=30,B=H-20,mn=740,mx=1300,x=i=>L+i*(Rr-L)/(n-1),y=v=>B-(v-mn)/(mx-mn)*(B-T);
+    grid(cx,L,T,Rr,B,[800,950,1100,1250].map(v=>[v,y(v)]),v=>(v/1000).toFixed(2)+'M');
+    ['M1','M12','M24','M36'].forEach((m,q)=>TX(cx,m,x([0,11,23,35][q]),B+13,C.mute,'center',9));
+    const k=EASE((t%10000)/7000),head=k*(n-1),hi=Math.floor(head);
+    if(head>cut){cx.globalAlpha=.18;cx.fillStyle=C.blue;cx.beginPath();cx.moveTo(x(cut),y(d[cut]));for(let i=cut;i<=hi;i++)cx.lineTo(x(i),y(d[i]+(i-cut)*9));for(let i=hi;i>=cut;i--)cx.lineTo(x(i),y(d[i]-(i-cut)*9));cx.fill();cx.globalAlpha=1}
+    cx.lineWidth=2;cx.strokeStyle=C.rose;cx.beginPath();for(let i=0;i<=Math.min(hi,cut);i++)i?cx.lineTo(x(i),y(d[i])):cx.moveTo(x(i),y(d[i]));cx.stroke();
+    if(hi>cut){cx.strokeStyle=C.blue;cx.setLineDash([5,4]);cx.beginPath();for(let i=cut;i<=hi;i++)i===cut?cx.moveTo(x(i),y(d[i])):cx.lineTo(x(i),y(d[i]));cx.stroke();cx.setLineDash([])}
+    for(let i=0;i<=hi;i+=3){cx.fillStyle=i>cut?C.blue:C.rose;cx.beginPath();cx.arc(x(i),y(d[i]),2.2,0,7);cx.fill()}
+    const hv=d[hi];tag(cx,(hv/1000).toFixed(3)+'M',Math.min(x(hi)+6,Rr-60),y(hv)-10,hi>cut?C.blue:C.rose,'#fff');
+    TX(cx,'REVENUE · MONTHLY',L,14,C.mute,'left',9,500);
+    TX(cx,`ACTUAL ${(d[cut]/1000).toFixed(2)}M`,L+112,14,C.rose,'left',9,600);
+    if(hi>=n-1){{const g=(d[n-1]/d[cut]-1)*100;TX(cx,`M+8 ${(d[n-1]/1000).toFixed(2)}M ${g>=0?'▲ +':'▼ '}${g.toFixed(1)}%`,Rr,14,C.blue,'right',9,600)};TX(cx,'MAPE 6.8%',Rr,26,C.mute,'right',9,500)}},
+  // QuantInvest — equity curves of strategies with figures
+  equity(cx,W,H,t,st){if(!st.s){const r=RNG(21),S=[['Momentum',.011,.045,'rose'],['Risk Parity',.0075,.02,'gold'],['Min-Var',.0055,.013,'blue'],['Benchmark',.006,.032,'mute']];
+      st.s=S.map(([n,mu,sd,c])=>{let v=100;const a=[100];for(let i=0;i<60;i++){const z=(r()+r()+r()-1.5)*1.4;v*=1+mu+sd*z;a.push(v)}const rets=a.slice(1).map((v,i)=>v/a[i]-1),m=rets.reduce((x,y)=>x+y)/rets.length,sdv=Math.sqrt(rets.reduce((x,y)=>x+(y-m)**2,0)/rets.length);
+        return {n,c,a,vol:sdv*Math.sqrt(12)*100,sh:(m*12-.02)/(sdv*Math.sqrt(12))}})}
+    const all=st.s.flatMap(o=>o.a),mn=Math.min(...all)*.97,mx=Math.max(...all)*1.02,L=34,Rr=W-62,T=16,B=H-18,x=i=>L+i*(Rr-L)/60,y=v=>B-(v-mn)/(mx-mn)*(B-T);
+    grid(cx,L,T,Rr,B,[100,125,150,175,200].filter(v=>v>mn&&v<mx).map(v=>[v,y(v)]),v=>v.toFixed(0));
+    ['Y1','Y2','Y3','Y4','Y5'].forEach((m,q)=>TX(cx,m,x((q+1)*12),B+13,C.mute,'center',9));
+    const k=EASE((t%10000)/7200),hi=Math.max(1,Math.floor(k*60));
+    st.s.forEach(o=>{cx.strokeStyle=C[o.c];cx.lineWidth=o.n==='Benchmark'?1.3:2;if(o.n==='Benchmark')cx.setLineDash([4,4]);cx.beginPath();for(let i=0;i<=hi;i++)i?cx.lineTo(x(i),y(o.a[i])):cx.moveTo(x(i),y(o.a[i]));cx.stroke();cx.setLineDash([])});
+    // right-side value tags, de-overlapped
+    const tags=st.s.map(o=>({o,v:o.a[hi],y:y(o.a[hi])})).sort((a,b)=>a.y-b.y);for(let i=1;i<tags.length;i++)if(tags[i].y-tags[i-1].y<17)tags[i].y=tags[i-1].y+17;
+    tags.forEach(tg=>{cx.beginPath();cx.arc(x(hi),y(tg.v),2.6,0,7);cx.fillStyle=C[tg.o.c];cx.fill();tag(cx,tg.v.toFixed(1),Rr+4,tg.y,C[tg.o.c],'#fff')});
+    // legend table
+    const lx=L+8;let ly=T+10;cx.globalAlpha=.88;cx.fillStyle=C.bg;cx.fillRect(lx-6,T+1,196,st.s.length*13+16);cx.globalAlpha=1;
+    TX(cx,'STRATEGY',lx,ly,C.mute,'left',8,500);TX(cx,'RET',lx+118,ly,C.mute,'right',8,500);TX(cx,'VOL',lx+150,ly,C.mute,'right',8,500);TX(cx,'SHARPE',lx+186,ly,C.mute,'right',8,500);
+    st.s.forEach(o=>{ly+=13;const ret=(o.a[hi]/100-1)*100;cx.fillStyle=C[o.c];cx.fillRect(lx,ly-6,6,6);TX(cx,o.n,lx+10,ly,C.ink2,'left',9);TX(cx,(ret>=0?'+':'')+ret.toFixed(1)+'%',lx+118,ly,C.ink,'right',9,600);TX(cx,o.vol.toFixed(1)+'%',lx+150,ly,C.ink2,'right',9);TX(cx,o.sh.toFixed(2),lx+186,ly,C.ink,'right',9,600)})},
+  // Tanger II — Monte-Carlo NPV with percentiles
+  monte(cx,W,H,t,st){const mid=W*.64;if(!st.p||t-st.t0>10000){const r=RNG(Math.floor(t)+5);st.p=[];st.t0=t;for(let i=0;i<70;i++){let v=0;const pts=[0];for(let k=0;k<40;k++){v+=(r()+r()+r()-1.5)*.09+.004;pts.push(v)}st.p.push(pts)}}
+    const el=(t-st.t0)/10000,show=Math.min(70,Math.floor(el*110)+12),y0=H*.52,L=30,x=k=>L+k*(mid-L-10)/40,sc=H*.34,y=v=>y0-v*sc;
+    grid(cx,L,16,mid-10,H-14,[-1,-.5,0,.5,1].map(v=>[v,y(v)]),v=>(v*10>0?'+':'')+(v*10).toFixed(0)+'M');
     cx.strokeStyle=C.line;cx.beginPath();cx.moveTo(mid,10);cx.lineTo(mid,H-10);cx.stroke();
-    st.p.slice(0,Math.min(60,show)).forEach((pts,i)=>{const fin=pts[49],bad=fin<-.35;cx.strokeStyle=bad?C.mag:C.glow;cx.globalAlpha=bad?.55:.22;cx.lineWidth=bad?1.4:1;cx.beginPath();pts.forEach((v,k)=>k?cx.lineTo(x(k),y(v)):cx.moveTo(x(k),y(v)));cx.stroke();cx.globalAlpha=1;
-      const b=Math.max(0,Math.min(23,Math.floor((fin+1.2)/2.4*24)));if(!st.c)st.c=new Set();if(!st.c.has(i+'-'+st.t0)){st.c.add(i+'-'+st.t0);st.h[b]++}});
-    const mx=Math.max(1,...st.h),bh=(H-30)/24;st.h.forEach((c,i)=>{const w=c/mx*(W-mid-24),yy=H-15-(i+1)*bh;cx.fillStyle=i<6?C.mag:C.gold;cx.globalAlpha=i<6?.75:.45;cx.fillRect(mid+10,yy+1,w,bh-2)});cx.globalAlpha=1;
-    const vy=H-15-6*bh;glow(cx,C.mag,10);cx.strokeStyle=C.mag;cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(mid+6,vy);cx.lineTo(W-8,vy);cx.stroke();cx.setLineDash([]);cx.shadowBlur=0;
-    cx.fillStyle=C.mag;cx.font='10px Inter,sans-serif';cx.fillText('VaR 5%',W-54,vy-5);cx.fillStyle=C.mute;cx.fillText('NPV',mid+10,16);cx.fillText('7 RISK FACTORS · 60 PATHS',18,16)},
-  radar(cx,W,H,t,st){const c=[W/2,H/2+4],R=Math.min(W,H)*.44;if(!st.b){st.b=[];for(let i=0;i<16;i++)st.b.push({a:Math.random()*6.28,r:.2+Math.random()*.78,s:Math.random()})}
-    cx.strokeStyle=C.line;cx.lineWidth=1;[.25,.5,.75,1].forEach(k=>{cx.beginPath();cx.arc(c[0],c[1],R*k,0,7);cx.stroke()});for(let k=0;k<6;k++){const a=k*Math.PI/3;cx.beginPath();cx.moveTo(c[0],c[1]);cx.lineTo(c[0]+Math.cos(a)*R,c[1]+Math.sin(a)*R);cx.stroke()}
-    const sw=(t*.0012)%(Math.PI*2);const g=cx.createConicGradient?cx.createConicGradient(sw-0.9,c[0],c[1]):null;
-    if(g){const hx=C.cyan;g.addColorStop(0,hx+'00');g.addColorStop(.14,hx+'55');g.addColorStop(.143,hx+'00');cx.fillStyle=g;cx.beginPath();cx.moveTo(c[0],c[1]);cx.arc(c[0],c[1],R,sw-0.9,sw);cx.closePath();cx.fill()}
-    glow(cx,C.cyan,12);cx.strokeStyle=C.cyan;cx.lineWidth=2;cx.beginPath();cx.moveTo(c[0],c[1]);cx.lineTo(c[0]+Math.cos(sw)*R,c[1]+Math.sin(sw)*R);cx.stroke();cx.shadowBlur=0;
-    st.b.forEach(b=>{let d=(sw-b.a)%(Math.PI*2);if(d<0)d+=Math.PI*2;const a=Math.max(0,1-d/3.5),col=b.s>.75?C.mag:b.s>.45?C.gold:C.cyan,x=c[0]+Math.cos(b.a)*b.r*R,y=c[1]+Math.sin(b.a)*b.r*R;
-      cx.globalAlpha=.15+a*.85;glow(cx,col,a*16);cx.fillStyle=col;cx.beginPath();cx.arc(x,y,2+b.s*3+a*2,0,7);cx.fill();if(a>.85&&b.s>.75){cx.strokeStyle=col;cx.beginPath();cx.arc(x,y,8+(1-a)*40,0,7);cx.stroke()}});cx.globalAlpha=1;cx.shadowBlur=0;
-    cx.font='10px Inter,sans-serif';[[C.cyan,'LOW'],[C.gold,'MEDIUM'],[C.mag,'HIGH']].forEach(([col,l],i)=>{cx.fillStyle=col;cx.fillRect(14,14+i*15,7,7);cx.fillStyle=C.mute;cx.fillText(l,26,21+i*15)})}
+    const fin=[];st.p.slice(0,show).forEach(pts=>{const f=pts[40];fin.push(f);const bad=f<-.38;cx.strokeStyle=bad?C.deep:C.rose;cx.globalAlpha=bad?.6:.2;cx.lineWidth=bad?1.3:1;cx.beginPath();pts.forEach((v,k)=>k?cx.lineTo(x(k),y(v)):cx.moveTo(x(k),y(v)));cx.stroke()});cx.globalAlpha=1;
+    fin.sort((a,b)=>a-b);const q=p=>fin[Math.min(fin.length-1,Math.floor(p*(fin.length-1)))];
+    const bins=new Array(20).fill(0);fin.forEach(f=>{bins[Math.max(0,Math.min(19,Math.floor((f+1.4)/2.8*20)))]++});const bm=Math.max(...bins),bh=(H-30)/20;
+    bins.forEach((c,i)=>{const yy=y(-1.4+i*2.8/20)-bh;const w=c/bm*(W-mid-58);cx.fillStyle=(-1.4+(i+1)*2.8/20)<=q(.05)?C.deep:C.gold;cx.globalAlpha=.55;cx.fillRect(mid+6,yy+1,w,bh-2)});cx.globalAlpha=1;
+    [[.95,'P95',C.ink2],[.5,'P50',C.ink],[.05,'VaR 5%',C.deep]].forEach(([p,lab,col])=>{const v=q(p),yy=y(v);cx.strokeStyle=col;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(mid+4,yy);cx.lineTo(W-52,yy);cx.stroke();cx.setLineDash([]);TX(cx,lab,W-50,yy-2,col,'left',8.5,600);TX(cx,(v*10>0?'+':'')+(v*10).toFixed(1)+'M',W-50,yy+9,col,'left',8.5)});
+    TX(cx,`NPV (MAD) · ${show} SIMULATIONS · 7 RISK FACTORS`,L,10,C.mute,'left',8.5,500);TX(cx,`DSCR ≥ 1.20x`,mid-12,10,C.ink2,'right',8.5,600)},
+  // Crédit Horizon — 5×5 heat map with counts and exposure
+  heat(cx,W,H,t,st){if(!st.g){const r=RNG(33);st.g=[];for(let li=0;li<5;li++)for(let im=0;im<5;im++){const sc=(li+1)*(im+1);st.g.push({li,im,sc,n:Math.max(0,Math.round((14-sc*.45)*r()+ (sc>15?1:3))),ex:+(r()*2.2+.2).toFixed(1),pd:+(sc*.38+r()).toFixed(1)})}}
+    const sz=Math.min((H-34)/5,(W*.52-30)/5),gx=30,gy=14,lvl=sc=>sc>=15?'deep':sc>=8?'gold':'blue';
+    const k=Math.floor(t/1100)%25,cur=st.g[[24,19,23,13,18,22,8,14,17,21,3,9,12,16,20,2,7,11,15,1,6,10,4,5,0][k]];
+    st.g.forEach(c=>{const x=gx+c.li*sz,y=gy+(4-c.im)*sz;cx.fillStyle=C[lvl(c.sc)];cx.globalAlpha=.18+c.sc/25*.55;cx.fillRect(x+1.5,y+1.5,sz-3,sz-3);cx.globalAlpha=1;TX(cx,String(c.n),x+sz/2,y+sz/2+4,c.sc>=15?'#fff':C.ink,'center',Math.max(9,sz*.3),600);
+      if(c===cur){cx.strokeStyle=C.ink;cx.lineWidth=1.5;cx.strokeRect(x+1,y+1,sz-2,sz-2)}});
+    TX(cx,'LIKELIHOOD →',gx,gy+5*sz+13,C.mute,'left',8.5,500);cx.save();cx.translate(gx-10,gy+5*sz);cx.rotate(-Math.PI/2);TX(cx,'IMPACT →',0,0,C.mute,'left',8.5,500);cx.restore();
+    const px=gx+5*sz+18,pw=W-px-10;let py=gy+8;TX(cx,'SELECTED RISK',px,py,C.mute,'left',8.5,500);py+=17;
+    TX(cx,`R-${String(cur.li*5+cur.im+1).padStart(2,'0')} · ${cur.im+1} × ${cur.li+1}`,px,py,C.ink,'left',12,600);py+=15;
+    const lv=cur.sc>=15?'HIGH':cur.sc>=8?'MEDIUM':'LOW';tag(cx,`SCORE ${cur.sc} · ${lv}`,px,py,C[lvl(cur.sc)],'#fff');py+=19;
+    TX(cx,'Loans',px,py,C.ink2,'left',9.5);TX(cx,String(cur.n),px+pw,py,C.ink,'right',9.5,600);py+=14;
+    TX(cx,'Exposure',px,py,C.ink2,'left',9.5);TX(cx,cur.ex.toFixed(1)+'M MAD',px+pw,py,C.ink,'right',9.5,600);py+=14;
+    TX(cx,'PD (12m)',px,py,C.ink2,'left',9.5);TX(cx,cur.pd.toFixed(1)+'%',px+pw,py,C.ink,'right',9.5,600);py+=20;
+    const tot={blue:0,gold:0,deep:0};st.g.forEach(c=>tot[lvl(c.sc)]+=c.ex);const tm=Math.max(...Object.values(tot));
+    TX(cx,'EXPOSURE BY LEVEL',px,py,C.mute,'left',8.5,500);py+=8;
+    [['blue','Low'],['gold','Medium'],['deep','High']].forEach(([kk,l])=>{const w=(pw-60)*tot[kk]/tm*EASE((t%1100)/700+.5);cx.fillStyle=C[kk];cx.globalAlpha=.7;cx.fillRect(px,py,w,8);cx.globalAlpha=1;TX(cx,l,px,py+19,C.ink2,'left',8.5);TX(cx,tot[kk].toFixed(1)+'M',px+pw,py+8,C.ink,'right',9,600);py+=24})}
   };
   $$('canvas[data-viz]').forEach(cv=>{const cx=cv.getContext('2d'),st={},f=V[cv.dataset.viz];let W=0,H=0,vis=false,speed=1,tt=0,last=0;
-    const rs=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};new ResizeObserver(rs).observe(cv);
+    new ResizeObserver(()=>{[W,H]=fitCanvas(cv,cx);if(reduce&&W){cx.clearRect(0,0,W,H);f(cx,W,H,9000,st)}}).observe(cv);
     new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(cv);
-    const card=cv.closest('.lcard');card.addEventListener('pointerenter',()=>speed=2.2);card.addEventListener('pointerleave',()=>speed=1);
-    const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(50,now-(last||now));last=now;if(!vis||document.hidden||!W)return;tt+=dt*speed;cx.clearRect(0,0,W,H);f(cx,W,H,tt,st);cx.shadowBlur=0};
-    if(reduce){new ResizeObserver(()=>{if(W){cx.clearRect(0,0,W,H);f(cx,W,H,30000,st)}}).observe(cv)}else requestAnimationFrame(loop)})})();
+    const card=cv.closest('.lcard');card.addEventListener('pointerenter',()=>speed=1.8);card.addEventListener('pointerleave',()=>speed=1);
+    if(!reduce){const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(50,now-(last||now));last=now;if(!vis||document.hidden||!W)return;tt+=dt*speed;cx.clearRect(0,0,W,H);f(cx,W,H,tt,st)};requestAnimationFrame(loop)}})})();
 
 // draw-on-scroll for chart lines
 $$('svg').forEach(sv=>{const host=sv.closest('.rv');if(!host)sv.querySelectorAll('.draw').forEach(d=>d.classList.add('in'))});
