@@ -4,7 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 /* VOICE work, explication d'un projet académique à un jury ou un lecteur qui le découvre
-   IDEA une carte de navigation : le projet au centre, huit routes colorées, chaque arrêt documenté
+   IDEA une carte de navigation : le projet au centre, six routes colorées, chaque arrêt documenté
    PICTURE la carte mentale SVG, grande, avec le panneau de lecture fixé à droite
    COLOUR nuit violet-bleu, encre claire, une couleur vive par branche
    TYPE Outfit (titres) + Inter (texte) + JetBrains Mono (formules)
@@ -19,7 +19,7 @@ header.band{padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px)
 .ctx{color:var(--mute);font-size:15px;margin:0 0 6px}
 h1{font:700 clamp(34px,5vw,52px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 12px}
 .intro{max-width:78ch;color:#d6d3f5;margin:0;font-size:17px}
-.az{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
+.az{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
 .az button{width:100%;height:100%;text-align:left;background:color-mix(in srgb,var(--c) 14%,var(--bg2));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:12px;color:var(--ink);padding:12px 12px 14px;font:inherit;cursor:pointer;position:relative}
 .az button:hover,.az button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 30%,var(--bg2));border-color:var(--c)}
 .az .k{display:block;font:600 13px Outfit,sans-serif;color:var(--c);margin-bottom:2px}
@@ -80,7 +80,7 @@ footer{color:var(--mute);font-size:14px}
 .wip li::before{content:"◐";color:#facc15}
 .todo li::before{content:"○";color:var(--mute)}
 button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media(max-width:1180px){.az{grid-template-columns:repeat(4,minmax(0,1fr))}.az li:nth-child(4) button::after{content:none}}
+@media(max-width:1180px){.az{grid-template-columns:repeat(3,minmax(0,1fr))}.az li:nth-child(3) button::after{content:none}}
 @media(max-width:999px){.main{display:none}.list{display:block}}
 @media(max-width:520px){.az{grid-template-columns:repeat(2,minmax(0,1fr))}.az li:nth-child(2n) button::after{content:none}.az small{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -111,7 +111,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
         <li>Déposer la version définitive</li>
       </ul></div>
     </div>
-    <p class="meta" style="margin:10px 0 0">Pourcentage estimé par l'équipe. Les huit branches ci-dessous sont terminées ; elles résument tout le projet.</p>
+    <p class="meta" style="margin:10px 0 0">Pourcentage estimé par l'équipe. Les six branches ci-dessous sont terminées ; elles résument tout le projet.</p>
   </div>
 </div></section>
 
@@ -215,18 +215,6 @@ const B = [
   ["9. Recommander","Huit chaînes de recommandations, une par risque, qui vont jusqu'à l'action et à l'indicateur.","","Rapport, tableaux 5.6 à 5.13",R],
   ["10. Planifier et piloter","Un plan de dix actions en trois priorités sur douze semaines, avec huit indicateurs de pilotage.","","Rapport, section 5.5",R],
   ["11. Mesurer (facultatif)","Dans l'annexe G, calibrer PD et LGD sur des données publiques, calculer les pertes attendues, les provisions et un stress test.","PD = 1 − e^(−λ),  λ = défauts ÷ années d'exposition","Rapport, annexe G",R]]},
- {id:"ap",n:"Livrables",c:"#f472b6",az:"Les livrables",azs:"Rapport, annexes, soutenance",
-  x:"Ce qui est remis à l'encadrante et présenté au jury.",o:"Dossier du projet.",fi:R,L:[
-  ["Rapport final","87 pages : cinq chapitres et sept annexes.","","Rapport complet",R],
-  ["Chapitre 1 – Cadrage","Présentation du cas, dysfonctionnements, problématique et sous-questions.","","Chapitre 1",R],
-  ["Chapitre 2 – Concepts","Contrôle interne, risques financiers, COSO 2013, cadre réglementaire au conditionnel.","","Chapitre 2",R],
-  ["Chapitre 3 – Méthode","Démarche qualitative, hypothèses H1 à H6, échelles et seuils de cotation.","","Chapitre 3",R],
-  ["Chapitre 4 – Diagnostic","Risques, cartographie, acteurs, RACI et diagnostic COSO.","","Chapitre 4",R],
-  ["Chapitre 5 – Dispositif","Charte, contrôles, grille de vérification, recommandations, plan d'action et indicateurs.","","Chapitre 5",R],
-  ["Annexes A à G","A registre détaillé · B fiches des contrôles · C principes COSO · D conformité à la fiche · E limites · F lien avec les cours · G mesure facultative du risque de crédit.","","Annexes",R],
-  ["Version modèle EMSI","Le même rapport mis en forme selon le modèle de rédaction de l'école (84 pages).","","Rapport au modèle EMSI","Credit_Horizon_Rapport_Modele_EMSI.pdf"],
-  ["Support de soutenance","14 diapositives avec notes orales.","","Présentation","Crédit Horizon – Soutenance"],
-  ["Guide de soutenance","Préparation de l'oral et réponses aux questions probables du jury.","","Préparation de l'oral","Credit_Horizon_Guide_de_soutenance.docx"]]},
  {id:"re",n:"Résultats",c:"#facc15",az:"Les résultats",azs:"Chapitres 4 et 5 : risques et dispositif",
   x:"Ce que le projet établit : le diagnostic, le dispositif proposé et des ordres de grandeur indicatifs.",o:"Rapport, chapitres 4 et 5, annexe G, conclusion.",fi:R,L:[
   ["Huit risques","Quatre de crédit, deux de liquidité, deux opérationnels.","","Rapport, chapitre 4",R],
@@ -238,19 +226,7 @@ const B = [
   ["Plan d'action","Dix actions sur douze semaines, en trois priorités. La priorité 1 (semaines 1 à 3) vise R07, R01 et R08.","","Rapport, tableau 5.14",R],
   ["Repères SBA","478 641 prêts décaissés, 431 972 dénoués, 34 544 passés en perte. PD annuelle 1,35 %, LGD 61,2 %.","","Rapport, annexe G (G.3)",R],
   ["Portefeuille de 500 M MAD","Pertes attendues de 9,49 M MAD, provisions de 21,25 M MAD, portées à 37,81 M MAD en récession sévère. Ordres de grandeur indicatifs.","","Rapport, annexe G et conclusion",R],
-  ["Réponse à la problématique","La croissance reste possible dans un cadre qui la rend soutenable : le contrôle interne devient une condition de la croissance durable.","","Rapport, conclusion générale",R]]},
- {id:"ql",n:"Qualité et limites",c:"#f87171",az:"Le recul critique",azs:"Fiabilité et limites",
-  x:"Comment la fiabilité du travail a été vérifiée, et les limites à présenter honnêtement au jury.",o:"Rapport, annexes D et E, conclusion.",fi:R,L:[
-  ["Conformité à la fiche","Une check-list vérifie que chaque exigence de la fiche du projet est traitée.","","Rapport, annexe D",R],
-  ["Cohérence des tableaux","Cotes, responsables et contrôles vérifiés entre les chapitres 4 et 5 et les annexes ; trois erreurs corrigées.","","Rapport, chapitres 4, 5 et annexe A",R],
-  ["Faits et hypothèses séparés","Chaque information est signalée comme fait du cas, hypothèse de travail ou bonne pratique.","","Rapport, chapitre 3",R],
-  ["Contrôle croisé des données","Le taux de défaut a été recalculé de façon indépendante sur le fichier brut pour confirmer le résultat.","","Rapport, annexe G (G.3)",R],
-  ["Cas fictif","Le cas est court : toutes les informations ajoutées sont des hypothèses signalées.","","Rapport, conclusion",R],
-  ["Cotes non mesurées","Les cotes P et G sont des jugements argumentés, pas des mesures statistiques.","","Rapport, conclusion",R],
-  ["Statut juridique inconnu","L'application des textes de Bank Al-Maghrib et de l'AMMC dépend d'un statut non fourni.","","Rapport, chapitre 2 et annexe E",R],
-  ["Échéances indicatives","Les délais du plan d'action ne sont pas fondés sur des ressources connues.","","Rapport, annexe E",R],
-  ["Repère américain","Les données SBA donnent des ordres de grandeur, pas le portefeuille réel de Crédit Horizon.","","Rapport, annexe G (G.8)",R],
-  ["Perspectives","Qualifier le statut juridique, tester la grille sur de vrais dossiers, fixer des limites chiffrées avec la direction.","","Rapport, conclusion",R]]}
+  ["Réponse à la problématique","La croissance reste possible dans un cadre qui la rend soutenable : le contrôle interne devient une condition de la croissance durable.","","Rapport, conclusion générale",R]]}
 ];
 B.forEach(b => b.L = b.L.map(([t,x,f,o,fi]) => ({t,x,f,o,fi})));
 
@@ -264,17 +240,17 @@ const az = $("#az");
 B.forEach((b, i) => {
   const li = h("li"), bt = h("button");
   bt.type = "button"; bt.style.setProperty("--c", b.c); bt.setAttribute("aria-pressed", "false");
-  bt.append(h("span", "k", i === 0 ? "A · Étape 1" : i === B.length - 1 ? "Z · Étape 8" : "Étape " + (i + 1)), h("b", "", b.az), h("small", "", b.azs));
+  bt.append(h("span", "k", i === 0 ? "A · Étape 1" : i === B.length - 1 ? "Z · Étape " + B.length : "Étape " + (i + 1)), h("b", "", b.az), h("small", "", b.azs));
   bt.addEventListener("click", () => openBranch(i, true));
   li.append(bt); az.append(li);
 });
 
 /* Carte mentale */
 const W = 1040, CX = W / 2, BXL = 322, BXR = W - 322, LDL = 200, LDR = W - 200, STEP = 25, GAP = 34, TOP = 30;
-const left = B.slice(0, 4), right = B.slice(4);
+const left = B.slice(0, 3), right = B.slice(3);
 const sideH = s => s.reduce((a, b) => a + b.L.length * STEP, 0) + GAP * (s.length - 1);
 const H = Math.max(sideH(left), sideH(right)) + TOP * 2;
-const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Carte mentale : Crédit Horizon et ses huit branches" });
+const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Carte mentale : Crédit Horizon et ses six branches" });
 const gLinks = el("g", { fill: "none" }), gNodes = el("g");
 svg.append(gLinks, gNodes);
 const CY = H / 2, nodes = [];
@@ -324,7 +300,7 @@ function render(info) {
     panel.style.setProperty("--c", "#8b7bff");
     panel.append(h("span", "chip", "Nœud central"), h("h2", "", CENTER.t), h("p", "", CENTER.x), h("h3", "", "Phrase à dire au jury"), h("p", "jury", CENTER.jury), row("Où dans le rapport", CENTER.o), row("Document concerné", CENTER.fi, "file"));
     const k = h("div", "kids"); B.forEach((b, i) => { const bt = h("button", "", b.n); bt.type = "button"; bt.style.setProperty("--c", b.c); bt.onclick = () => openBranch(i); k.append(bt); });
-    panel.append(h("h3", "", "Les huit branches"), k); return;
+    panel.append(h("h3", "", "Les six branches"), k); return;
   }
   const b = B[info.b]; panel.style.setProperty("--c", b.c);
   if (info.l == null) {
