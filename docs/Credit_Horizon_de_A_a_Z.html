@@ -57,6 +57,13 @@ pre{background:#0b0a1c;border:1px solid var(--line);border-radius:10px;padding:1
 .list .lf h3{font:600 16px Outfit,sans-serif;margin:0 0 4px;color:var(--c)}
 .list .lf p{margin:0 0 8px;font-size:15px}
 .meta{font-size:14px;color:var(--mute)}
+.sec{font:600 22px Outfit,sans-serif;margin:0 0 10px}
+.ess{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:860px){.ess{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ess{grid-template-columns:1fr}}
+.ess>div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:12px 14px}
+.ess b{font:600 16px Outfit,sans-serif;color:var(--c)}
+.ess p{margin:4px 0 0;font-size:15px;line-height:1.45}
 footer{color:var(--mute);font-size:14px}
 .prog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
 .pg-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -82,7 +89,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
 <header class="band"><div class="wrap">
   <p class="ctx">EMSI Tanger · Génie Financier, 5e année · Module « Contrôle et gestion des risques financiers » · 2026-2027</p>
   <h1>Crédit Horizon de A à Z</h1>
-  <p class="intro">Un organisme fictif qui finance des très petites entreprises veut grandir vite sans perdre le contrôle de ses risques. Ce projet en fait le diagnostic, propose un dispositif de contrôle interne, puis le rend utilisable dans une plateforme web. Cliquez sur une étape ou sur un nœud de la carte pour tout comprendre.</p>
+  <p class="intro">Un organisme fictif qui finance des très petites entreprises veut grandir vite sans perdre le contrôle de ses risques. Ce projet en fait le diagnostic puis propose un dispositif de contrôle interne adapté. Cliquez sur une étape ou sur un nœud de la carte pour tout comprendre.</p>
 </div></header>
 
 <section class="band" aria-label="État d'avancement" style="padding-top:22px;padding-bottom:6px"><div class="wrap">
@@ -94,8 +101,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
         <li>Diagnostic : 8 risques cotés, cartographie, RACI, COSO</li>
         <li>Dispositif : charte, 8 contrôles, plan d'action</li>
         <li>Rapport final de 87 pages et version au modèle EMSI</li>
-        <li>Plateforme web et site autonome</li>
-        <li>Chaîne de données vérifiée (SBA 7(a))</li>
+        <li>Annexe G facultative : mesure du risque de crédit</li>
         <li>Support de soutenance de 14 diapositives</li>
       </ul></div>
       <div><h3>En cours</h3><ul class="wip"><li>Validation du rapport par l'encadrante</li></ul>
@@ -106,6 +112,18 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
       </ul></div>
     </div>
     <p class="meta" style="margin:10px 0 0">Pourcentage estimé par l'équipe. Les huit branches ci-dessous sont terminées ; elles résument tout le projet.</p>
+  </div>
+</div></section>
+
+<section class="band" aria-label="L'essentiel du projet" style="padding-top:14px;padding-bottom:6px"><div class="wrap">
+  <h2 class="sec">L'essentiel du projet en six points</h2>
+  <div class="ess">
+    <div style="--c:#a78bfa"><b>La question</b><p>Comment concilier croissance et maîtrise des risques grâce à un contrôle interne adapté ?</p></div>
+    <div style="--c:#f87171"><b>Le constat</b><p>8 risques, dont 2 critiques : R03 dégradation du portefeuille (20) et R07 décision hors délégation (16). Tout se joue à l'octroi.</p></div>
+    <div style="--c:#22d3ee"><b>Le diagnostic</b><p>RACI de 14 activités et COSO 2013 : l'environnement de contrôle et les activités de contrôle sont les plus faibles.</p></div>
+    <div style="--c:#34d399"><b>La réponse</b><p>Une charte d'appétence de 13 articles en 3 niveaux et 8 contrôles, dont 3 préventifs, qui couvrent tous les risques.</p></div>
+    <div style="--c:#facc15"><b>Le plan</b><p>10 actions sur 12 semaines en 3 priorités, suivies par 8 indicateurs de pilotage.</p></div>
+    <div style="--c:#60a5fa"><b>L'ouverture</b><p>Annexe G facultative : pertes attendues de 9,49 M MAD et provisions de 21,25 M MAD sur un portefeuille fictif de 500 M MAD.</p></div>
   </div>
 </div></section>
 
@@ -122,132 +140,117 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
   <div class="list" id="list"></div>
 </div></section>
 
-<footer class="band"><div class="wrap">Réalisé par Fatima Zahrae CHAKIB et Inass MOUICHOU · Encadrante : Mme Zineb ELMENZHI. Les contenus reprennent le rapport, le code et les données du dépôt du projet.</div></footer>
+<footer class="band"><div class="wrap">Réalisé par Fatima Zahrae CHAKIB et Inass MOUICHOU · Encadrante : Mme Zineb ELMENZHI. Les contenus reprennent le rapport académique du projet.</div></footer>
 
 <script>
 {
 const R = "Credit_Horizon_Rapport_Academique_final.pdf";
 const CENTER = {
   t: "Crédit Horizon",
-  x: "Projet académique sur un organisme fictif de financement des TPE. Le cas décrit cinq dysfonctionnements dans l'octroi de crédit. Le projet répond en trois temps : un diagnostic des risques, un dispositif de contrôle interne qualitatif (charte, rôles, contrôles, plan d'action), puis une plateforme web qui rend ce dispositif utilisable, complétée par une mesure chiffrée facultative du risque de crédit sur des données publiques vérifiées.",
-  jury: "Crédit Horizon montre qu'un organisme de financement des TPE peut concilier croissance et prudence en remplaçant des arbitrages implicites par des règles explicites : une charte d'appétence, des rôles séparés et des contrôles vérifiables, que notre plateforme rend applicables au quotidien.",
-  o: "Tout le dépôt du projet : rapport, plateforme web, site autonome et chaîne de données.",
-  fi: "credit-horizon/README.md"
+  x: "Projet académique sur un organisme fictif de financement des TPE. Le cas décrit cinq dysfonctionnements dans l'octroi de crédit. Le projet en fait le diagnostic (risques, acteurs, COSO), puis propose un dispositif de contrôle interne qualitatif : charte d'appétence, répartition des rôles, contrôles, recommandations et plan d'action. Une annexe facultative illustre la mesure chiffrée du risque de crédit.",
+  jury: "Crédit Horizon montre qu'un organisme de financement des TPE peut concilier croissance et prudence en remplaçant des arbitrages implicites par des règles explicites : une charte d'appétence, des rôles séparés et des contrôles vérifiables.",
+  o: "Rapport académique final : chapitres 1 à 5 et annexes A à G.",
+  fi: R
 };
 const B = [
- {id:"pb",n:"Problématique",c:"#a78bfa",az:"La question de départ",azs:"Le cas et ce qu'il faut résoudre",
-  x:"Le point de départ : un cas court, des dysfonctionnements constatés et une question à laquelle tout le projet répond.",o:"Rapport, chapitre 1 et méthodologie (chapitre 3).",fi:R,L:[
+ {id:"pb",n:"Problématique",c:"#a78bfa",az:"Cadrage du cas",azs:"Chapitre 1 : le cas, les dysfonctionnements, la question",
+  x:"Le point de départ : un cas court, des dysfonctionnements constatés et une question à laquelle tout le projet répond.",o:"Rapport, introduction et chapitre 1.",fi:R,L:[
   ["Le cas Crédit Horizon","Organisme fictif qui finance des très petites entreprises (TPE) et souhaite accélérer sa croissance. Le cas est volontairement court : tout ce qui n'est pas écrit est traité comme une hypothèse.","","Rapport, chapitre 1",R],
   ["Cinq dysfonctionnements","D1 dossiers aux pièces incomplètes ; D2 décisions selon des critères non harmonisés ; D3 suivi des anomalies insuffisamment formalisé ; D4 objectifs de volume en tension avec la qualité ; D5 informations incohérentes et autorisations imprécises.","","Rapport, chapitre 1",R],
-  ["Conflit d'objectifs","Chaque fonction a un objectif légitime mais différent : la fonction commerciale vise le volume, la fonction risques la qualité, la finance la liquidité, la direction générale arbitre. Sans règle, le volume l'emporte.","","Rapport, chapitres 1 et 4",R],
-  ["Question centrale","Comment Crédit Horizon peut-il concilier la croissance de son activité et la maîtrise de ses risques grâce à un dispositif de contrôle interne adapté ?","","Rapport, introduction et chapitre 1",R],
+  ["Conflit d'objectifs","Chaque fonction a un objectif légitime mais différent : la fonction commerciale vise le volume, la fonction risques la qualité, la finance la liquidité, la direction générale arbitre. Sans règle, le volume l'emporte.","","Rapport, chapitre 4 (tableau 4.4)",R],
+  ["Question centrale","Comment Crédit Horizon peut-il concilier la croissance de son activité et la maîtrise de ses risques grâce à un dispositif de contrôle interne adapté ?","","Rapport, introduction",R],
   ["Thèse défendue","Remplacer des arbitrages implicites par des règles explicites : une charte d'appétence, une répartition claire des rôles (RACI) et des contrôles vérifiables. Le contrôle interne devient une condition de la croissance durable, pas un frein.","","Rapport, conclusion générale",R],
-  ["Hypothèses H1 à H6","Informations ajoutées car absentes du cas, toujours signalées. Exemples : H1 quatre fonctions distinctes existent ; H2 le statut juridique est inconnu, donc les textes de Bank Al-Maghrib ne sont pas présumés applicables ; H6 aucune donnée chiffrée sur le portefeuille, les cotes P et G sont qualitatives.","","Rapport, chapitre 3 (tableau des hypothèses)",R],
-  ["Références","Référentiel COSO 2013 (contrôle interne), cours du module, textes de Bank Al-Maghrib et de l'AMMC présentés au conditionnel selon le statut possible de l'organisme.","","Rapport, chapitre 2 et annexe E",R],
-  ["Périmètre qualitatif","La fiche du projet demande une charte sans modèle PD/LGD : les chapitres 1 à 5 restent qualitatifs. La mesure chiffrée est placée dans l'annexe G, facultative.","","Rapport, chapitre 5 et annexe G",R],
-  ["Lien avec le cours","Une annexe met chaque partie du rapport en correspondance avec les notions du module.","","Rapport, annexe F",R]]},
- {id:"nm",n:"Notions métier",c:"#60a5fa",az:"Les notions",azs:"Le vocabulaire du risque",
-  x:"Les concepts de finance et de contrôle interne qu'il faut connaître pour lire le projet, expliqués simplement.",o:"Rapport, chapitre 2 ; module Cours et révision du site.",fi:"credit-horizon-site/src/logic/course.ts",L:[
+  ["Hypothèses H1 à H6","Informations ajoutées car absentes du cas, toujours signalées. H1 quatre fonctions distinctes ; H2 statut juridique inconnu ; H3 une instance de décision existe ou peut être créée ; H4 une fonction de contrôle interne indépendante existe ou peut être créée ; H5 objectifs suivis par le volume ; H6 aucune donnée chiffrée, cotes qualitatives.","","Rapport, chapitre 3",R],
+  ["Périmètre qualitatif","La fiche du projet demande une charte sans modèle PD/LGD : les chapitres 1 à 5 restent qualitatifs. La mesure chiffrée est placée dans l'annexe G, facultative.","","Rapport, annexe G (G.1)",R]]},
+ {id:"nm",n:"Notions clés",c:"#60a5fa",az:"Les concepts",azs:"Chapitre 2 : les notions du module",
+  x:"Les concepts du module qu'il faut connaître pour lire le projet, expliqués simplement.",o:"Rapport, chapitre 2 et annexe F (correspondance avec les cours).",fi:R,L:[
   ["Risque de crédit","Le risque qu'un emprunteur ne rembourse pas tout ou partie de son prêt. Dans le projet : R01 à R04.","","Rapport, chapitres 2 et 4",R],
   ["Risque de liquidité","Le risque de ne pas avoir assez de trésorerie au bon moment, par exemple si les décaissements vont plus vite que les ressources. Dans le projet : R05 et R06.","","Rapport, chapitres 2 et 4",R],
   ["Risque opérationnel","Le risque de perte lié à une défaillance des processus, des personnes ou des systèmes : décision hors délégation (R07), anomalies non remontées (R08).","","Rapport, chapitres 2 et 4",R],
-  ["Criticité P × G","On note la probabilité (P) et la gravité (G) de 1 à 5. Leur produit donne la criticité, de 1 à 25, puis un niveau.","Criticité = P × G\n1–4 Faible · 5–9 Modéré · 10–15 Élevé · 16–25 Critique","Rapport, section 3.4 ; plateforme","credit-horizon/src/lib/scoring.ts"],
-  ["Contrôle interne (COSO 2013)","Un dispositif qui donne une assurance raisonnable que l'organisme atteint ses objectifs. Le COSO 2013 l'organise en 5 composantes et 17 principes.","5 composantes : environnement de contrôle, évaluation des risques, activités de contrôle, information et communication, pilotage","Rapport, chapitre 2 et annexe C",R],
-  ["Appétence au risque","Le niveau de risque qu'un organisme accepte de prendre pour atteindre ses objectifs. Ici, une charte de treize articles en trois niveaux : accepté sous contrôle, autorisation renforcée, inacceptable.","","Rapport, chapitre 5",R],
-  ["Matrice RACI","Un tableau qui dit, pour chaque activité, qui Réalise (R), qui est Responsable final (A), qui est Consulté (C) et qui est Informé (I).","Règle : un seul A par activité","Rapport, chapitre 4",R],
+  ["Criticité P × G","On note la probabilité (P) et la gravité (G) de 1 à 5. Leur produit donne la criticité, de 1 à 25, puis un niveau.","Criticité = P × G\n1–4 Faible · 5–9 Modéré · 10–15 Élevé · 16–25 Critique","Rapport, section 3.4 (tableaux 3.1 à 3.3)",R],
+  ["Contrôle interne (COSO 2013)","Un dispositif qui donne une assurance raisonnable que l'organisme atteint ses objectifs. Le COSO 2013 l'organise en 5 composantes et 17 principes.","Environnement de contrôle · Évaluation des risques · Activités de contrôle · Information et communication · Pilotage","Rapport, chapitre 2 et annexe C",R],
+  ["Appétence au risque","Le niveau de risque qu'un organisme accepte de prendre pour atteindre ses objectifs, fixé par la direction.","","Rapport, chapitre 5 (5.1)",R],
+  ["Matrice RACI","Un tableau qui dit, pour chaque activité, qui Réalise (R), qui est Responsable final (A), qui est Consulté (C) et qui est Informé (I).","Règle : un seul A par activité","Rapport, chapitre 4 (tableau 4.5)",R],
   ["Séparation des fonctions","Une même personne ne doit pas à la fois constituer un dossier, l'analyser et l'autoriser. C'est le contrôle C03.","","Rapport, chapitres 4 et 5",R],
-  ["Préventif, détectif, correctif","Un contrôle préventif agit avant la décision, un détectif repère un problème après coup, un correctif le répare.","","Rapport, chapitre 5",R],
-  ["Perte attendue (EL)","La perte moyenne qu'on peut prévoir sur un crédit. Elle combine la probabilité de défaut (PD), la part perdue en cas de défaut (LGD) et le montant exposé (EAD).","EL = PD × LGD × EAD","Rapport, annexe G ; site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
-  ["Provisions et stades","Selon IFRS 9, l'encours est classé en 3 stades : sain (perte sur 12 mois), dégradé (perte sur toute la durée) et en défaut.","Provision = E1 × PD × LGD + E2 × PD(durée) × LGD + E3 × LGD\nPD(durée) = 1 − (1 − PD)^années","Site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
-  ["Stress test","On simule un scénario défavorable (PD multipliée, LGD augmentée, choc sur un secteur, défaut d'une grosse contrepartie) pour voir de combien les provisions augmentent.","","Rapport, annexe G ; site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
-  ["Concentration","Mesure si le portefeuille dépend trop de quelques secteurs. L'indice HHI additionne le carré des parts de chaque secteur : plus il est élevé, plus le portefeuille est concentré.","HHI = Σ (part du secteur)²","Site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"]]},
- {id:"ou",n:"Outils",c:"#22d3ee",az:"Les outils",azs:"Ce qui a servi à construire",
-  x:"Chaque outil et son rôle précis dans ce projet.",o:"Fichiers package.json et requirements.txt.",fi:"credit-horizon/package.json",L:[
-  ["Next.js 15","Le cadre qui sert à la fois les pages de la plateforme et ses routes d'API (le serveur).","npm run dev → http://localhost:3000","Plateforme web","credit-horizon/src/app/"],
-  ["React 19","Construit l'interface en composants réutilisables (tableaux, formulaires, carte thermique).","","Plateforme web","credit-horizon/src/components/"],
-  ["TypeScript","JavaScript avec des types : il détecte les erreurs avant l'exécution. Utilisé dans les deux versions de la plateforme.","npm run typecheck","Tout le code applicatif","credit-horizon/tsconfig.json"],
-  ["Tailwind CSS","Donne le style de l'interface avec des classes courtes, sans fichiers CSS volumineux.","","Plateforme web","credit-horizon/tailwind.config.ts"],
-  ["Recharts","Dessine les graphiques du tableau de bord.","","Dashboard exécutif","credit-horizon/src/app/(app)/dashboard/page.tsx"],
-  ["PostgreSQL et PGlite","La base de données. En ligne : PostgreSQL (Supabase). En local : PGlite, un PostgreSQL embarqué qui enregistre dans ./.data, sans rien installer.","","Couche d'accès aux données","credit-horizon/src/lib/db.ts"],
-  ["bcryptjs et jose","bcryptjs chiffre les mots de passe ; jose signe la session (jeton JWT) gardée dans un cookie protégé.","","Connexion et sessions","credit-horizon/src/lib/auth.ts"],
-  ["Zod","Vérifie que les données envoyées au serveur ont la bonne forme avant tout enregistrement.","","Routes d'API","credit-horizon/src/lib/entities.ts"],
-  ["Vercel AI SDK","Relie le Risk Advisor à un modèle d'IA via la passerelle Vercel AI Gateway ou une clé Anthropic. Les clés restent côté serveur.","AI_MODEL=anthropic/claude-sonnet-4.5","Risk Advisor","credit-horizon/src/lib/ai.ts"],
-  ["jsPDF et ExcelJS","Produisent les exports : rapports PDF et classeurs Excel à plusieurs onglets.","","Rapports et exports","credit-horizon/src/lib/exports.ts"],
-  ["esbuild","Assemble le site autonome en un seul fichier HTML qui s'ouvre sans serveur.","node build.mjs","Site autonome","credit-horizon-site/build.mjs"],
-  ["Python et pandas","Téléchargent, nettoient et agrègent les données publiques de prêts (pandas 2.2.3, openpyxl pour le dictionnaire Excel).","python run.py","Chaîne de données","data-pipeline/requirements.txt"],
-  ["Power BI","Peut lire les tableaux agrégés produits par la chaîne de données (fichiers CSV).","Get Data → Text/CSV → data/marts/*.csv","Chaîne de données","data-pipeline/data/marts/"]]},
- {id:"do",n:"Données et connexion",c:"#34d399",az:"Les données",azs:"D'où viennent les chiffres",
-  x:"Deux sortes de données : celles du rapport (risques, contrôles, COSO…) et une source publique externe de prêts réels, nettoyée et vérifiée, utilisée comme repère.",o:"Données de démarrage de la plateforme et dossier data-pipeline.",fi:"data-pipeline/README.md",L:[
-  ["Données du rapport","Les risques R01 à R08, les contrôles C01 à C08, le diagnostic COSO, la matrice RACI, la charte et le plan d'action sont repris du rapport et chargés au premier démarrage.","","Plateforme, données de démarrage","credit-horizon/src/lib/seed-data.ts"],
-  ["Données de démonstration","Les dossiers TPE, les anomalies et les historiques de cotation sont fictifs et marqués « Démo ».","","Plateforme, données de démarrage","credit-horizon/src/lib/seed-dossiers.ts"],
-  ["Source publique SBA 7(a)","Fichier officiel de l'administration américaine des petites entreprises (SBA) : un prêt par ligne, avec son issue réelle. Domaine public. Utilisé comme repère externe, jamais comme portefeuille de Crédit Horizon.","https://data.sba.gov/dataset/7a-504-foia\nidentifiant SBA-OHA-2016-08-001\nfichier FOIA_7a_FY2010_FY2019","Chaîne de données, étape 0","data-pipeline/README.md"],
-  ["Pourquoi 2010–2019","Les prêts accordés entre 2010 et 2019 sont pour la plupart arrivés à échéance : leur issue (remboursé ou perdu) est connue. Les cohortes récentes sous-estimeraient les défauts.","","Chaîne de données","data-pipeline/README.md"],
-  ["Téléchargement prouvé","Le fichier est téléchargé depuis l'URL officielle, sa taille est vérifiée, puis son empreinte SHA-256 est enregistrée dans un manifeste. Même empreinte = mêmes octets.","sha256sum fichier.csv  (Windows : Get-FileHash)","Étape 1 : ingest.py","data-pipeline/pipeline/ingest.py"],
-  ["Profilage","Toutes les colonnes sont lues comme du texte pour ne rien convertir en silence. On a trouvé 1 136 doublons, des codes écrits « P I F » au lieu de « PIF », des montants stockés en texte et des données personnelles.","pd.read_csv(..., dtype=str)","Étape 2","data-pipeline/reports/data_quality_report.md"],
-  ["Nettoyage en 9 règles","Règles numérotées appliquées dans l'ordre et comptées : espaces, doublons, codes, montants, dates, garantie, cohérence des statuts, retrait des données personnelles, champs dérivés.","","Étape 3 : clean.py","data-pipeline/pipeline/clean.py"],
-  ["Rejets tracés","Aucune ligne n'est supprimée en silence : chaque rejet est gardé avec la règle qui l'a écarté.","data/clean/rejected_rows.csv.gz","Étape 3","data-pipeline/pipeline/clean.py"],
-  ["Mesures définies une fois","Prêts résolus = remboursés + passés en perte. Taux de défaut = prêts en perte ÷ prêts résolus. Taux de perte = montant perdu ÷ montant accordé.","","Étape 4","data-pipeline/README.md"],
-  ["Tables agrégées","La plateforme ne lit jamais le gros fichier : elle lit de petites tables par cohorte, secteur, taille, durée, garantie. Un taux calculé sur moins de 100 prêts est affiché « n.s. ».","data/marts/sba_marts.json (38 Ko)","Étape 5 : marts.py","data-pipeline/pipeline/marts.py"],
-  ["Branchement à la plateforme","Le fichier agrégé est importé dans le moteur de risque de crédit, puis le site est reconstruit.","import marts from \"../../../data-pipeline/data/marts/sba_marts.json\"","Site autonome, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
-  ["Base de l'application","Avec DATABASE_URL, connexion à PostgreSQL (Supabase, pooler transactionnel). Sans elle, base PGlite locale. Le même SQL paramétré sert dans les deux cas.","DATABASE_URL=  (vide → PGlite dans ./.data)","Couche d'accès","credit-horizon/src/lib/db.ts"],
-  ["Parcours d'une requête","Le navigateur appelle une route d'API ; le serveur vérifie la session et le droit du rôle, valide les données, exécute le SQL, inscrit l'action au journal d'audit et renvoie la réponse.","","Routes d'API","credit-horizon/src/app/api/"]]},
- {id:"fi",n:"Fonctionnement interne",c:"#fb923c",az:"Le moteur",azs:"Les calculs et les règles",
-  x:"Ce que fait la plateforme en coulisse : cotations, analyse des dossiers, droits, calculs de pertes et assistant.",o:"Dossiers src/lib et src/logic.",fi:"credit-horizon/src/lib/",L:[
-  ["Cotation d'un risque","P et G sont bornés entre 1 et 5, multipliés, puis traduits en niveau.","computeScore(p, g) = clamp(p) × clamp(g)\nlevelFromScore : ≥16 Critique, ≥10 Élevé, ≥5 Modéré","Registre et cartographie","credit-horizon/src/lib/scoring.ts"],
-  ["Zone d'appétence","Le niveau d'un risque le place dans la charte : critique = inacceptable, élevé = autorisation renforcée, sinon acceptable.","appetiteFromLevel(level)","Page Appétence","credit-horizon/src/lib/scoring.ts"],
-  ["Complétude d'un dossier","Le moteur compare les pièces exigées pour ce type de crédit avec les pièces cochées et calcule un taux.","taux = pièces présentes ÷ pièces exigées × 100","Dossiers TPE (contrôle C01)","credit-horizon/src/lib/dossier-analysis.ts"],
-  ["Incohérences","Repère par exemple un écart de plus de 20 % entre le chiffre d'affaires déclaré et celui des relevés bancaires.","écart = |CA − CA bancaire| ÷ CA","Dossiers TPE","credit-horizon/src/lib/dossier-analysis.ts"],
-  ["Points de vigilance","Des seuils indicatifs, à valider par la direction, déclenchent des alertes : montant > 50 % du CA, remboursements > 30 % du CA, endettement > 3 fois les fonds propres, entreprise de moins de 2 ans.","DEMO_THRESHOLDS","Dossiers TPE","credit-horizon/src/lib/dossier-analysis.ts"],
-  ["Échéance mensuelle","Estimation de la mensualité avec un taux indicatif de 8 % par an.","m = montant × r ÷ (1 − (1 + r)^−n),  r = 8 % ÷ 12","Dossiers TPE","credit-horizon/src/lib/dossier-analysis.ts"],
-  ["Aucune décision d'octroi","Le moteur produit une aide à l'analyse. L'avis revient à la fonction risques, la décision à l'instance délégataire (contrôle C02).","","Dossiers TPE","credit-horizon/src/lib/dossier-analysis.ts"],
-  ["Droits par rôle","Cinq rôles (administrateur, directeur, analyste, commercial, contrôleur). La matrice traduit la séparation des tâches : le commercial constitue les dossiers mais ne modifie ni le registre ni les contrôles.","can(role, \"risks.write\")","Toutes les routes d'API","credit-horizon/src/lib/permissions.ts"],
-  ["PD et LGD ajustées","On part de la PD annuelle de référence et on la multiplie par des facteurs relatifs (secteur, part garantie, durée). Même logique pour la LGD.","PD = PD réf. × f(secteur) × f(garantie) × f(durée), plafonnée à 95 %","Site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
-  ["Provisions et stress","Pour chaque segment, l'encours est réparti en stades 1, 2 et 3 puis provisionné ; un scénario de stress modifie PD, LGD ou un secteur.","","Site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
-  ["Risk Advisor","Un assistant qui lit les données de la plateforme et répond au format risque → lacune COSO → action → responsable → indicateur. Sans clé d'IA, un moteur d'analyse local répond à partir des mêmes données.","","Page Risk Advisor","credit-horizon/src/lib/offline-advisor.ts"],
-  ["Escalade des anomalies","Chaque anomalie a un responsable, une échéance et un niveau d'escalade N1 à N3 ; les anomalies en retard sont signalées.","","Page Suivi","credit-horizon/src/app/(app)/suivi/page.tsx"]]},
- {id:"ap",n:"Le livrable",c:"#f472b6",az:"Les livrables",azs:"Rapport et plateforme",
-  x:"Ce qui est remis : un rapport académique, un support de soutenance et une plateforme en deux versions (application web et site autonome).",o:"Racine du dépôt et dossiers credit-horizon / credit-horizon-site.",fi:"credit_horizon_site.html",L:[
-  ["Rapport et soutenance","Rapport de 87 pages (5 chapitres, annexes A à G), une version au modèle EMSI, un support de 14 diapositives et un guide de soutenance.","","Racine du dépôt",R],
-  ["Application web","Version complète avec connexion, base de données et rôles. Se lance en local.","cd credit-horizon && npm install && npm run dev","Dossier credit-horizon","credit-horizon/README.md"],
-  ["Site autonome","Toute la plateforme dans un seul fichier HTML, sans serveur ; les modifications restent dans le navigateur.","","Racine du dépôt","credit_horizon_site.html"],
-  ["Dashboard exécutif","Indicateurs clés, répartition des risques par catégorie et par niveau, évolution des scores, top 5, actions en attente.","","Module 1","credit-horizon/src/app/(app)/dashboard/page.tsx"],
-  ["Registre et cartographie","Ajout, modification, recherche des risques ; score calculé automatiquement ; matrice thermique 5 × 5.","","Modules 2 et 3","credit-horizon/src/app/(app)/risques/page.tsx"],
-  ["Dossiers TPE","Formulaire complet, grille de vérification C01, complétude, incohérences, vigilance, déclaration d'anomalie en un clic.","","Module 4","credit-horizon/src/app/(app)/dossiers/page.tsx"],
-  ["COSO et contrôles","Les 17 principes avec constats et recommandations ; fiches C01 à C08 et matrice de couverture.","","Modules 5 et 6","credit-horizon/src/app/(app)/controles/page.tsx"],
-  ["RACI et appétence","14 activités × 6 acteurs avec contrôle automatique de la séparation des tâches ; charte en 3 niveaux et escalade.","","Modules 7 et 8","credit-horizon/src/app/(app)/gouvernance/page.tsx"],
-  ["Suivi et plan d'action","Plan d'action P1 à P3, chaînes de recommandations, registre des anomalies.","","Page Suivi","credit-horizon/src/app/(app)/suivi/page.tsx"],
-  ["Risk Advisor","Assistant d'analyse avec 12 analyses prêtes à l'emploi.","","Module 9","credit-horizon/src/app/(app)/assistant/page.tsx"],
-  ["Rapports et exports","PDF (rapport complet, synthèse, COSO, cartographie, plan d'action), Excel multi-onglets, CSV.","","Module 10","credit-horizon/src/lib/exports.ts"],
-  ["Portefeuille et risque de crédit","Pages propres au site autonome : le portefeuille de référence SBA et le calcul des pertes, provisions et stress.","","Site autonome","credit-horizon-site/src/main.ts"],
-  ["Cours et révision","Notions des deux cours appliquées au projet, quiz et exercices corrigés.","","Site autonome","credit-horizon-site/src/logic/course.ts"]]},
- {id:"re",n:"Résultats",c:"#facc15",az:"Les résultats",azs:"Les chiffres clés",
-  x:"Ce que le projet établit : le diagnostic, le dispositif proposé et les ordres de grandeur issus des données publiques.",o:"Rapport (chapitres 4 et 5, annexe G) et chaîne de données.",fi:R,L:[
+  ["Préventif, détectif, correctif","Un contrôle préventif agit avant la décision, un détectif repère un problème après coup, un correctif le répare.","","Rapport, tableau 5.4",R],
+  ["Risque inhérent et résiduel","Le risque inhérent existe avant tout contrôle ; le risque résiduel reste après les contrôles. Les contrôles préventifs réduisent surtout la probabilité.","","Rapport, annexe G (G.7)",R],
+  ["Perte attendue (EL)","La perte moyenne qu'on peut prévoir sur un crédit, couverte par les provisions. La perte inattendue, en cas de crise, est absorbée par les fonds propres.","EL = PD × LGD × EAD","Rapport, annexe G (G.2)",R],
+  ["Provisions IFRS 9","L'encours est classé en 3 stades : stade 1 pertes à 12 mois, stade 2 (dégradation) pertes sur la durée de vie, stade 3 (défaut) LGD × encours.","PD cumulée = 1 − (1 − PD)^durée","Rapport, annexe G (G.2)",R],
+  ["Stress test","On simule un scénario défavorable, comme une récession sévère, pour voir de combien les provisions augmentent.","","Rapport, annexe G (G.5)",R]]},
+ {id:"ou",n:"Outils d'analyse",c:"#22d3ee",az:"Les outils d'analyse",azs:"Chapitre 3 : échelles, grilles, matrices",
+  x:"Les instruments construits dans le rapport pour analyser le cas et proposer le dispositif.",o:"Rapport, chapitres 3 à 5.",fi:R,L:[
+  ["Échelles P et G","Deux échelles de 1 à 5, chacune avec une définition par niveau, pour coter de façon argumentée.","P : très improbable → quasi certain\nG : mineure → critique","Rapport, tableaux 3.1 et 3.2",R],
+  ["Registre des risques","Pour chaque risque : catégorie, cotation P et G, criticité et responsable.","","Rapport, tableau 4.2 et annexe A",R],
+  ["Cause et conséquence","Chaque risque est décrit par sa cause, l'événement redouté et sa conséquence.","","Rapport, tableau 4.1",R],
+  ["Cartographie P × G","Une matrice 5 × 5 qui place chaque risque selon sa probabilité et sa gravité, du vert (faible) au rouge (critique).","","Rapport, section 4.2",R],
+  ["Matrice des conflits","Objectifs, intérêts et conflits des quatre fonctions.","","Rapport, tableau 4.4",R],
+  ["Matrice RACI","Quatorze activités, de la réception de la demande à la révision des procédures, avec un seul responsable final par activité.","","Rapport, tableaux 4.5 et 4.6",R],
+  ["Diagnostic COSO","Constats et faiblesses par composante, puis appréciation des 17 principes.","","Rapport, tableau 4.7 et annexe C",R],
+  ["Charte d'appétence","Treize articles qualitatifs, trois niveaux : accepté sous contrôle, autorisation renforcée, inacceptable.","","Rapport, section 5.1 et tableau 5.1",R],
+  ["Fiches de contrôle","Pour chaque contrôle C01 à C08 : objectif, risque couvert, nature, responsable, fréquence, preuve.","","Rapport, tableau 5.2 et annexe B",R],
+  ["Matrice de couverture","Croise les huit risques et les huit contrôles pour vérifier qu'aucun risque n'est oublié.","","Rapport, tableau 5.3",R],
+  ["Grille de vérification","Liste des pièces et vérifications exigées avant l'avis des risques et avant la décision.","","Rapport, tableau 5.5",R],
+  ["Matrice de traçabilité","Relie chaque fait du cas au risque, au contrôle, à l'action et à l'indicateur de pilotage.","Fait du cas → risque → contrôle → action → indicateur","Rapport, tableau 5.17",R]]},
+ {id:"do",n:"Sources et données",c:"#34d399",az:"Les sources",azs:"Cas, COSO, textes, données publiques",
+  x:"Le projet s'appuie sur le cas, sur des références reconnues et, pour l'annexe facultative, sur une source publique de prêts réels, préparée et vérifiée.",o:"Rapport, chapitres 1 à 3, annexes E et G.",fi:R,L:[
+  ["Le cas initial","Seule source de faits sur Crédit Horizon. Le rapport distingue toujours les faits du cas, les hypothèses de travail et les bonnes pratiques proposées.","","Rapport, chapitre 3",R],
+  ["Référentiel COSO 2013","Cadre de référence du contrôle interne utilisé pour le diagnostic.","","Rapport, chapitre 2",R],
+  ["Textes réglementaires","Textes de Bank Al-Maghrib et de l'AMMC présentés au conditionnel, selon le statut possible de l'organisme. Certains n'ont été lus que par leur intitulé et leur date.","","Rapport, tableau 2.4 et annexe E",R],
+  ["Cours du module","Les notions des cours de contrôle interne et de gestion des risques financiers, reliées à chaque partie du rapport.","","Rapport, annexe F",R],
+  ["Données publiques SBA 7(a)","Prêts garantis aux petites entreprises par la Small Business Administration américaine, cohortes 2010–2019, situation au 30/09/2026, licence publique. Utilisées comme repère externe, jamais comme données de Crédit Horizon.","","Rapport, annexe G (G.3)",R],
+  ["Pourquoi 2010–2019","Ces prêts sont pour la plupart arrivés à échéance : leur issue (remboursé ou perdu) est connue.","","Rapport, annexe G (G.3)",R],
+  ["Préparation en six étapes","Acquisition avec empreinte du fichier, profilage, nettoyage en neuf règles, suppression des données personnelles, agrégation, contrôle croisé.","","Rapport, annexe G (G.3)",R],
+  ["Réconciliation","Lignes brutes = lignes retenues + lignes rejetées. 1 136 doublons et 10 prêts incohérents écartés, chacun avec sa règle.","545 751 = 544 605 + 1 146","Rapport, annexe G (G.3)",R],
+  ["Portefeuille fictif","Un portefeuille de 500 M MAD construit pour la démonstration : il ne contient aucune donnée réelle de Crédit Horizon.","","Rapport, annexe G (G.4)",R]]},
+ {id:"fi",n:"Démarche",c:"#fb923c",az:"La démarche",azs:"Du constat au plan d'action",
+  x:"L'enchaînement logique suivi du constat jusqu'au plan d'action : chaque étape s'appuie sur la précédente.",o:"Rapport, chapitre 3 (méthodologie) puis chapitres 4 et 5.",fi:R,L:[
+  ["1. Identifier les risques","Partir des cinq dysfonctionnements pour identifier huit risques, décrits par cause, événement et conséquence.","D1…D5 → R01…R08","Rapport, section 4.1",R],
+  ["2. Coter et justifier","Coter P et G pour chaque risque et justifier chaque note par des faits du cas.","","Rapport, tableau 4.3",R],
+  ["3. Hiérarchiser","Placer les risques sur la cartographie pour faire ressortir les priorités.","","Rapport, section 4.2",R],
+  ["4. Analyser les acteurs","Comprendre les objectifs et les conflits des quatre fonctions.","","Rapport, section 4.3",R],
+  ["5. Répartir les rôles","Construire la matrice RACI et séparer constitution, analyse et autorisation.","","Rapport, section 4.4",R],
+  ["6. Diagnostiquer avec COSO","Évaluer les cinq composantes et les 17 principes à partir des seuls faits du cas.","","Rapport, section 4.5 et annexe C",R],
+  ["7. Fixer l'appétence","Rédiger la charte qui dit ce qui est accepté, accepté sous conditions ou refusé.","","Rapport, section 5.1",R],
+  ["8. Concevoir les contrôles","Définir huit contrôles et vérifier que chaque risque est couvert.","","Rapport, section 5.2",R],
+  ["9. Recommander","Huit chaînes de recommandations, une par risque, qui vont jusqu'à l'action et à l'indicateur.","","Rapport, tableaux 5.6 à 5.13",R],
+  ["10. Planifier et piloter","Un plan de dix actions en trois priorités sur douze semaines, avec huit indicateurs de pilotage.","","Rapport, section 5.5",R],
+  ["11. Mesurer (facultatif)","Dans l'annexe G, calibrer PD et LGD sur des données publiques, calculer les pertes attendues, les provisions et un stress test.","PD = 1 − e^(−λ),  λ = défauts ÷ années d'exposition","Rapport, annexe G",R]]},
+ {id:"ap",n:"Livrables",c:"#f472b6",az:"Les livrables",azs:"Rapport, annexes, soutenance",
+  x:"Ce qui est remis à l'encadrante et présenté au jury.",o:"Dossier du projet.",fi:R,L:[
+  ["Rapport final","87 pages : cinq chapitres et sept annexes.","","Rapport complet",R],
+  ["Chapitre 1 – Cadrage","Présentation du cas, dysfonctionnements, problématique et sous-questions.","","Chapitre 1",R],
+  ["Chapitre 2 – Concepts","Contrôle interne, risques financiers, COSO 2013, cadre réglementaire au conditionnel.","","Chapitre 2",R],
+  ["Chapitre 3 – Méthode","Démarche qualitative, hypothèses H1 à H6, échelles et seuils de cotation.","","Chapitre 3",R],
+  ["Chapitre 4 – Diagnostic","Risques, cartographie, acteurs, RACI et diagnostic COSO.","","Chapitre 4",R],
+  ["Chapitre 5 – Dispositif","Charte, contrôles, grille de vérification, recommandations, plan d'action et indicateurs.","","Chapitre 5",R],
+  ["Annexes A à G","A registre détaillé · B fiches des contrôles · C principes COSO · D conformité à la fiche · E limites · F lien avec les cours · G mesure facultative du risque de crédit.","","Annexes",R],
+  ["Version modèle EMSI","Le même rapport mis en forme selon le modèle de rédaction de l'école (84 pages).","","Rapport au modèle EMSI","Credit_Horizon_Rapport_Modele_EMSI.pdf"],
+  ["Support de soutenance","14 diapositives avec notes orales.","","Présentation","Crédit Horizon – Soutenance"],
+  ["Guide de soutenance","Préparation de l'oral et réponses aux questions probables du jury.","","Préparation de l'oral","Credit_Horizon_Guide_de_soutenance.docx"]]},
+ {id:"re",n:"Résultats",c:"#facc15",az:"Les résultats",azs:"Chapitres 4 et 5 : risques et dispositif",
+  x:"Ce que le projet établit : le diagnostic, le dispositif proposé et des ordres de grandeur indicatifs.",o:"Rapport, chapitres 4 et 5, annexe G, conclusion.",fi:R,L:[
   ["Huit risques","Quatre de crédit, deux de liquidité, deux opérationnels.","","Rapport, chapitre 4",R],
   ["Deux risques critiques","R03 dégradation du portefeuille sous pression des volumes (criticité 20) et R07 décision hors délégation (16). Les plus graves naissent au moment de l'octroi.","R03 = 4 × 5 = 20 · R07 = 4 × 4 = 16","Rapport, chapitre 4",R],
-  ["Cinq risques élevés, un modéré","R01 (15), R02, R05 et R08 (12), R06 (10) sont élevés ; R04 (9) est modéré. Aucun n'est faible.","","Rapport, chapitre 4",R],
-  ["Diagnostic COSO","L'environnement de contrôle et les activités de contrôle sont les composantes les plus faibles ; le pilotage reste surtout réactif.","","Rapport, chapitre 4 et annexe C",R],
-  ["Dispositif proposé","Charte de 13 articles, matrice RACI de 14 activités, 8 contrôles dont 3 préventifs, plan de 10 actions sur 12 semaines avec 8 indicateurs.","","Rapport, chapitre 5",R],
-  ["Couverture des risques","Chaque risque est couvert par au moins un contrôle ; R03 par quatre. R04 et R06 ne reposent que sur C05 : point de vigilance.","","Rapport, chapitre 5",R],
-  ["Volume de prêts SBA","478 641 prêts financés sur 2010–2019, dont 431 972 dont l'issue est connue (données au 30 septembre 2026).","","Tables agrégées","data-pipeline/data/marts/sba_marts.json"],
-  ["Taux de défaut 8,0 %","34 544 prêts passés en perte sur 431 972 prêts résolus.","34 544 ÷ 431 972 ≈ 8,0 %","Tables agrégées","data-pipeline/data/marts/sba_marts.json"],
-  ["Taux de perte 3,6 %","Montant perdu rapporté au montant accordé sur les prêts résolus.","","Tables agrégées","data-pipeline/data/marts/sba_marts.json"],
-  ["PD 1,35 % et LGD 61,2 %","PD annuelle de référence et part perdue en cas de défaut, calibrées sur ces données et utilisées comme repères.","","Moteur de risque de crédit","credit-horizon-site/src/logic/credit.ts"],
-  ["Délai avant défaut","Médiane de 56,4 mois entre l'accord et le défaut : les pertes apparaissent tard, d'où l'intérêt des contrôles à l'octroi.","","Tables agrégées","data-pipeline/data/marts/sba_marts.json"],
-  ["Portefeuille fictif de 500 M MAD","Pertes attendues de 9,49 M MAD, provisions de 21,25 M MAD, portées à 37,81 M MAD en récession sévère. Ordres de grandeur indicatifs.","","Rapport, annexe G",R]]},
- {id:"ql",n:"Qualité et limites",c:"#f87171",az:"Le recul critique",azs:"Ce qui est fiable, ce qui ne l'est pas",
-  x:"Comment on s'assure que les résultats sont justes, et les limites à présenter honnêtement au jury.",o:"Dossiers de tests, rapport (conclusion) et rapport de qualité des données.",fi:"credit-horizon/tests/core.test.mjs",L:[
-  ["Tests de la plateforme","Cinq tests automatiques : seuils de criticité, cotations R01–R08 conformes au rapport, dossier complet transmissible sans décision d'octroi, dossier incomplet bloqué, calcul de l'échéance.","npm test · npm run typecheck · npm run build","Plateforme web","credit-horizon/tests/core.test.mjs"],
-  ["Tests des données","Six contrôles automatiques : réconciliation, totaux, taux entre 0 et 1, absence de données personnelles, empreinte SHA-256 conforme.","python -m unittest discover -s tests -t .","Chaîne de données","data-pipeline/tests/"],
-  ["Réconciliation","Lignes brutes = lignes propres + lignes rejetées.","545 751 = 544 605 + 1 146","Chaîne de données, étape 6","data-pipeline/README.md"],
-  ["Recomptage indépendant","Le taux de défaut recalculé directement sur le fichier brut donne 7,999 % contre 7,997 % : l'écart vient exactement des 10 lignes rejetées par la règle de cohérence des statuts.","","Chaîne de données, étape 6","data-pipeline/README.md"],
-  ["Traçabilité","Éditeur, URL, date, empreinte, réconciliation et rejets sont affichés dans l'onglet « Source et méthode » ; chaque action dans la plateforme est inscrite au journal d'audit.","","Site autonome et plateforme","data-pipeline/data/raw/MANIFEST.json"],
+  ["Cinq élevés, un modéré","R01 (15), R02, R05 et R08 (12), R06 (10) sont élevés ; R04 (9) est modéré. Aucun n'est faible.","","Rapport, chapitre 4",R],
+  ["Diagnostic COSO","L'environnement de contrôle et les activités de contrôle sont les plus faibles ; le pilotage reste surtout réactif.","","Rapport, chapitre 4 et annexe C",R],
+  ["Charte et RACI","Charte de 13 articles en trois niveaux ; RACI de 14 activités avec une seule responsabilité finale par activité.","","Rapport, chapitres 4 et 5",R],
+  ["Huit contrôles","Trois préventifs. Chaque risque est couvert ; R03 par quatre contrôles. R04 et R06 ne reposent que sur C05 : point de vigilance.","","Rapport, chapitre 5",R],
+  ["Plan d'action","Dix actions sur douze semaines, en trois priorités. La priorité 1 (semaines 1 à 3) vise R07, R01 et R08.","","Rapport, tableau 5.14",R],
+  ["Repères SBA","478 641 prêts décaissés, 431 972 dénoués, 34 544 passés en perte. PD annuelle 1,35 %, LGD 61,2 %.","","Rapport, annexe G (G.3)",R],
+  ["Portefeuille de 500 M MAD","Pertes attendues de 9,49 M MAD, provisions de 21,25 M MAD, portées à 37,81 M MAD en récession sévère. Ordres de grandeur indicatifs.","","Rapport, annexe G et conclusion",R],
+  ["Réponse à la problématique","La croissance reste possible dans un cadre qui la rend soutenable : le contrôle interne devient une condition de la croissance durable.","","Rapport, conclusion générale",R]]},
+ {id:"ql",n:"Qualité et limites",c:"#f87171",az:"Le recul critique",azs:"Fiabilité et limites",
+  x:"Comment la fiabilité du travail a été vérifiée, et les limites à présenter honnêtement au jury.",o:"Rapport, annexes D et E, conclusion.",fi:R,L:[
+  ["Conformité à la fiche","Une check-list vérifie que chaque exigence de la fiche du projet est traitée.","","Rapport, annexe D",R],
+  ["Cohérence des tableaux","Cotes, responsables et contrôles vérifiés entre les chapitres 4 et 5 et les annexes ; trois erreurs corrigées.","","Rapport, chapitres 4, 5 et annexe A",R],
+  ["Faits et hypothèses séparés","Chaque information est signalée comme fait du cas, hypothèse de travail ou bonne pratique.","","Rapport, chapitre 3",R],
+  ["Contrôle croisé des données","Le taux de défaut a été recalculé de façon indépendante sur le fichier brut pour confirmer le résultat.","","Rapport, annexe G (G.3)",R],
   ["Cas fictif","Le cas est court : toutes les informations ajoutées sont des hypothèses signalées.","","Rapport, conclusion",R],
   ["Cotes non mesurées","Les cotes P et G sont des jugements argumentés, pas des mesures statistiques.","","Rapport, conclusion",R],
-  ["Textes réglementaires","L'application des textes de Bank Al-Maghrib et de l'AMMC dépend d'un statut juridique non fourni ; ils sont présentés au conditionnel.","","Rapport, chapitre 2",R],
-  ["Repère américain","Les données SBA décrivent des prêts aux petites entreprises aux États-Unis. Elles donnent des ordres de grandeur, pas le portefeuille réel de Crédit Horizon.","","Chaîne de données ; annexe G","data-pipeline/README.md"],
-  ["Seuils indicatifs","Les seuils d'analyse des dossiers ne viennent pas du cas : ils sont paramétrables et doivent être validés par la direction.","","Dossiers TPE","credit-horizon/src/lib/dossier-analysis.ts"],
-  ["Base éphémère en ligne","Déployée sans DATABASE_URL, la base embarquée est réinitialisée à chaque redémarrage : réservé à une démonstration.","","Déploiement","credit-horizon/README.md"],
-  ["L'IA ne décide pas","Le Risk Advisor aide à l'analyse ; il ne prend jamais de décision d'octroi.","","Risk Advisor","credit-horizon/README.md"]]}
+  ["Statut juridique inconnu","L'application des textes de Bank Al-Maghrib et de l'AMMC dépend d'un statut non fourni.","","Rapport, chapitre 2 et annexe E",R],
+  ["Échéances indicatives","Les délais du plan d'action ne sont pas fondés sur des ressources connues.","","Rapport, annexe E",R],
+  ["Repère américain","Les données SBA donnent des ordres de grandeur, pas le portefeuille réel de Crédit Horizon.","","Rapport, annexe G (G.8)",R],
+  ["Perspectives","Qualifier le statut juridique, tester la grille sur de vrais dossiers, fixer des limites chiffrées avec la direction.","","Rapport, conclusion",R]]}
 ];
 B.forEach(b => b.L = b.L.map(([t,x,f,o,fi]) => ({t,x,f,o,fi})));
 
@@ -319,20 +322,20 @@ function render(info) {
   panel.replaceChildren();
   if (info.center) {
     panel.style.setProperty("--c", "#8b7bff");
-    panel.append(h("span", "chip", "Nœud central"), h("h2", "", CENTER.t), h("p", "", CENTER.x), h("h3", "", "Phrase à dire au jury"), h("p", "jury", CENTER.jury), row("Où dans le projet", CENTER.o), row("Fichier concerné", CENTER.fi, "file"));
+    panel.append(h("span", "chip", "Nœud central"), h("h2", "", CENTER.t), h("p", "", CENTER.x), h("h3", "", "Phrase à dire au jury"), h("p", "jury", CENTER.jury), row("Où dans le rapport", CENTER.o), row("Document concerné", CENTER.fi, "file"));
     const k = h("div", "kids"); B.forEach((b, i) => { const bt = h("button", "", b.n); bt.type = "button"; bt.style.setProperty("--c", b.c); bt.onclick = () => openBranch(i); k.append(bt); });
     panel.append(h("h3", "", "Les huit branches"), k); return;
   }
   const b = B[info.b]; panel.style.setProperty("--c", b.c);
   if (info.l == null) {
-    panel.append(h("span", "chip", "Branche " + (info.b + 1) + " sur 8"), h("h2", "", b.n), h("p", "", b.x), row("Où dans le projet", b.o), row("Fichier concerné", b.fi, "file"));
+    panel.append(h("span", "chip", "Branche " + (info.b + 1) + " sur 8"), h("h2", "", b.n), h("p", "", b.x), row("Où dans le rapport", b.o), row("Document concerné", b.fi, "file"));
     const k = h("div", "kids"); b.L.forEach((lf, j) => { const bt = h("button", "", lf.t); bt.type = "button"; bt.onclick = () => select({ b: info.b, l: j }); k.append(bt); });
     panel.append(h("h3", "", b.L.length + " notions dans cette branche"), k); return;
   }
   const lf = b.L[info.l];
   panel.append(h("span", "chip", b.n), h("h2", "", lf.t), h("p", "", lf.x));
   if (lf.f) { panel.append(h("h3", "", "Formule ou extrait utile")); panel.append(h("pre", "", lf.f)); }
-  panel.append(row("Où dans le projet", lf.o), row("Fichier concerné", lf.fi, "file"));
+  panel.append(row("Où dans le rapport", lf.o), row("Document concerné", lf.fi, "file"));
   const bk = h("div", "kids"), bb = h("button", "", "← Revenir à « " + b.n + " »"); bb.type = "button"; bb.onclick = () => select({ b: info.b }); bk.append(bb); panel.append(bk);
 }
 function select(info) {
@@ -347,12 +350,12 @@ function select(info) {
 const list = $("#list");
 const centerBox = h("details"); centerBox.style.setProperty("--c", "#8b7bff"); centerBox.open = true;
 centerBox.append(h("summary", "", "Le projet en bref"));
-const cb = h("div", "bd"); cb.append(h("p", "", CENTER.x), h("p", "jury", CENTER.jury), h("p", "meta", "Fichier concerné : " + CENTER.fi)); centerBox.append(cb); list.append(centerBox);
+const cb = h("div", "bd"); cb.append(h("p", "", CENTER.x), h("p", "jury", CENTER.jury), h("p", "meta", "Document concerné : " + CENTER.fi)); centerBox.append(cb); list.append(centerBox);
 B.forEach((b, i) => {
   const d = h("details"); d.id = "br-" + b.id; d.style.setProperty("--c", b.c);
   d.append(h("summary", "", (i + 1) + ". " + b.n));
   const bd = h("div", "bd"); bd.append(h("p", "", b.x));
-  b.L.forEach(lf => { const x = h("div", "lf"); x.append(h("h3", "", lf.t), h("p", "", lf.x)); if (lf.f) x.append(h("pre", "", lf.f)); x.append(h("p", "meta", "Où : " + lf.o), h("p", "meta file", lf.fi)); bd.append(x); });
+  b.L.forEach(lf => { const x = h("div", "lf"); x.append(h("h3", "", lf.t), h("p", "", lf.x)); if (lf.f) x.append(h("pre", "", lf.f)); x.append(h("p", "meta", "Où dans le rapport : " + lf.o), h("p", "meta file", lf.fi)); bd.append(x); });
   d.append(bd); list.append(d);
 });
 
