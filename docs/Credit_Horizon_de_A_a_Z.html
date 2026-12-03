@@ -6,23 +6,23 @@
 /* VOICE work, explication d'un projet académique à un jury ou un lecteur qui le découvre
    IDEA une carte de navigation : le projet au centre, six routes colorées, chaque arrêt documenté
    PICTURE la carte mentale SVG, grande, avec le panneau de lecture fixé à droite
-   COLOUR nuit violet-bleu, encre claire, une couleur vive par branche
+   COLOUR rose poudre clair (lisible au vidéoprojecteur), encre prune, une teinte poudrée par branche
    TYPE Outfit (titres) + Inter (texte) + JetBrains Mono (formules)
    LAYOUT laptop : en-tête, frise A→Z pleine largeur, carte + panneau ; téléphone : frise puis liste dépliable */
-:root{color-scheme:dark;--bg:#0d0b1f;--bg2:#141233;--card:#1a1840;--line:#302d63;--ink:#eceafd;--mute:#a9a5d1;--accent:#8b7bff}
+:root{color-scheme:light;--bg:#fbf0f2;--bg2:#f5e1e6;--card:#fffafb;--line:#ecc9d2;--ink:#3d2531;--mute:#7d5a68;--accent:#c76b86}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
-body{margin:0;background:radial-gradient(1200px 700px at 15% -10%,#3a1f7a 0%,transparent 60%),radial-gradient(1000px 600px at 100% 0%,#173a7a 0%,transparent 55%),linear-gradient(180deg,#120f2b,var(--bg) 40%);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:radial-gradient(1200px 700px at 15% -10%,#f6d3dc 0%,transparent 60%),linear-gradient(180deg,#f9e6eb,var(--bg) 40%);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1440px;margin:0 auto}
 header.band{padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px));padding-bottom:8px}
 .ctx{color:var(--mute);font-size:15px;margin:0 0 6px}
 h1{font:700 clamp(34px,5vw,52px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 12px}
-.intro{max-width:78ch;color:#d6d3f5;margin:0;font-size:17px}
+.intro{max-width:78ch;color:#5a3b49;margin:0;font-size:17px}
 .az{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
 .az button{width:100%;height:100%;text-align:left;background:color-mix(in srgb,var(--c) 14%,var(--bg2));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:12px;color:var(--ink);padding:12px 12px 14px;font:inherit;cursor:pointer;position:relative}
 .az button:hover,.az button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 30%,var(--bg2));border-color:var(--c)}
-.az .k{display:block;font:600 13px Outfit,sans-serif;color:var(--c);margin-bottom:2px}
+.az .k{display:block;font:600 13px Outfit,sans-serif;color:color-mix(in srgb,var(--c) 55%,#3d2531);margin-bottom:2px}
 .az b{display:block;font:600 15px/1.25 Outfit,sans-serif}
 .az small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:4px}
 .az li:not(:last-child) button::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:13px;z-index:2}
@@ -30,19 +30,19 @@ h1{font:700 clamp(34px,5vw,52px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;ma
 .main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
 .map{background:color-mix(in srgb,var(--bg2) 70%,transparent);border:1px solid var(--line);border-radius:16px;padding:8px}
 .map svg{display:block;width:100%;height:auto}
-.map svg text{paint-order:stroke;stroke:#100e27;stroke-width:4px;stroke-linejoin:round}
+.map svg text{paint-order:stroke;stroke:#fdf5f7;stroke-width:4px;stroke-linejoin:round}
 .node{cursor:pointer;outline:none}
-.node:focus-visible .hit,.node:hover .hit{stroke:#fff;stroke-width:2}
+.node:focus-visible .hit,.node:hover .hit{stroke:#3d2531;stroke-width:2}
 .leaf .hit{fill:transparent;stroke:transparent}
-.node.sel .hit{stroke:#fff;stroke-width:2.5}
+.node.sel .hit{stroke:#3d2531;stroke-width:2.5}
 .dim{opacity:.22;transition:opacity .2s}
 .panel{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;max-height:calc(100vh - 32px);overflow:auto}
-.chip{display:inline-block;font:600 13px Outfit,sans-serif;color:var(--bg);background:var(--c);border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.chip{display:inline-block;font:600 13px Outfit,sans-serif;color:#3d2531;background:var(--c);border-radius:999px;padding:2px 10px;margin-bottom:10px}
 .panel h2{font:600 26px/1.15 Outfit,sans-serif;margin:0 0 10px;letter-spacing:-.01em}
 .panel p{margin:0 0 12px}
 .panel h3{font:600 14px Outfit,sans-serif;color:var(--mute);margin:16px 0 4px}
-pre{background:#0b0a1c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.5 "JetBrains Mono",monospace;color:#cfe3ff;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
-.file{font:13px "JetBrains Mono",monospace;color:#cfe3ff;overflow-wrap:anywhere}
+pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.5 "JetBrains Mono",monospace;color:#5a3b49;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+.file{font:13px "JetBrains Mono",monospace;color:#5a3b49;overflow-wrap:anywhere}
 .jury{border-left:3px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:0 8px 8px 0}
 .kids{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .kids button{font:13px Inter,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:8px;padding:5px 9px;cursor:pointer}
@@ -54,7 +54,7 @@ pre{background:#0b0a1c;border:1px solid var(--line);border-radius:10px;padding:1
 .list details[open]>summary::after{content:"−"}
 .list .bd{padding:0 16px 14px}
 .list .lf{border-top:1px solid var(--line);padding:12px 0 2px}
-.list .lf h3{font:600 16px Outfit,sans-serif;margin:0 0 4px;color:var(--c)}
+.list .lf h3{font:600 16px Outfit,sans-serif;margin:0 0 4px;color:color-mix(in srgb,var(--c) 55%,#3d2531)}
 .list .lf p{margin:0 0 8px;font-size:15px}
 .meta{font-size:14px;color:var(--mute)}
 .sec{font:600 22px Outfit,sans-serif;margin:0 0 10px}
@@ -62,24 +62,24 @@ pre{background:#0b0a1c;border:1px solid var(--line);border-radius:10px;padding:1
 @media(max-width:860px){.ess{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.ess{grid-template-columns:1fr}}
 .ess>div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:12px 14px}
-.ess b{font:600 16px Outfit,sans-serif;color:var(--c)}
+.ess b{font:600 16px Outfit,sans-serif;color:color-mix(in srgb,var(--c) 55%,#3d2531)}
 .ess p{margin:4px 0 0;font-size:15px;line-height:1.45}
 footer{color:var(--mute);font-size:14px}
 .prog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
 .pg-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .pg-head h2{font:600 22px Outfit,sans-serif;margin:0}
-.pg-head b{font:700 30px Outfit,sans-serif;color:#b9adff;white-space:nowrap}
-.bar{height:12px;border-radius:6px;background:#2a2758;margin:10px 0 14px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#8b7bff,#4f8cff);border-radius:6px}
+.pg-head b{font:700 30px Outfit,sans-serif;color:#b0536f;white-space:nowrap}
+.bar{height:12px;border-radius:6px;background:#f0d5dc;margin:10px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e7a3b6,#c76b86);border-radius:6px}
 .pg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px}
 .pg-cols h3{font:600 15px Outfit,sans-serif;color:var(--mute);margin:4px 0 4px}
 .pg-cols ul{list-style:none;margin:0 0 8px;padding:0}
 .pg-cols li{padding:3px 0 3px 26px;position:relative;font-size:15px}
 .pg-cols li::before{position:absolute;left:0;top:3px;width:18px;text-align:center;font-weight:700}
-.done li::before{content:"✓";color:#34d399}
-.wip li::before{content:"◐";color:#facc15}
+.done li::before{content:"✓";color:#5e8a6a}
+.wip li::before{content:"◐";color:#c08a3e}
 .todo li::before{content:"○";color:var(--mute)}
-button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button:focus-visible,summary:focus-visible{outline:2px solid #3d2531;outline-offset:2px}
 @media(max-width:1180px){.az{grid-template-columns:repeat(3,minmax(0,1fr))}.az li:nth-child(3) button::after{content:none}}
 @media(max-width:999px){.main{display:none}.list{display:block}}
 @media(max-width:520px){.az{grid-template-columns:repeat(2,minmax(0,1fr))}.az li:nth-child(2n) button::after{content:none}.az small{display:none}}
@@ -118,12 +118,12 @@ button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset
 <section class="band" aria-label="L'essentiel du projet" style="padding-top:14px;padding-bottom:6px"><div class="wrap">
   <h2 class="sec">L'essentiel du projet en six points</h2>
   <div class="ess">
-    <div style="--c:#a78bfa"><b>La question</b><p>Comment concilier croissance et maîtrise des risques grâce à un contrôle interne adapté ?</p></div>
-    <div style="--c:#f87171"><b>Le constat</b><p>8 risques, dont 2 critiques : R03 dégradation du portefeuille (20) et R07 décision hors délégation (16). Tout se joue à l'octroi.</p></div>
-    <div style="--c:#22d3ee"><b>Le diagnostic</b><p>RACI de 14 activités et COSO 2013 : l'environnement de contrôle et les activités de contrôle sont les plus faibles.</p></div>
-    <div style="--c:#34d399"><b>La réponse</b><p>Une charte d'appétence de 13 articles en 3 niveaux et 8 contrôles, dont 3 préventifs, qui couvrent tous les risques.</p></div>
-    <div style="--c:#facc15"><b>Le plan</b><p>10 actions sur 12 semaines en 3 priorités, suivies par 8 indicateurs de pilotage.</p></div>
-    <div style="--c:#60a5fa"><b>L'ouverture</b><p>Annexe G facultative : pertes attendues de 9,49 M MAD et provisions de 21,25 M MAD sur un portefeuille fictif de 500 M MAD.</p></div>
+    <div style="--c:#d98aa5"><b>La question</b><p>Comment concilier croissance et maîtrise des risques grâce à un contrôle interne adapté ?</p></div>
+    <div style="--c:#e39a9a"><b>Le constat</b><p>8 risques, dont 2 critiques : R03 dégradation du portefeuille (20) et R07 décision hors délégation (16). Tout se joue à l'octroi.</p></div>
+    <div style="--c:#9fb3d6"><b>Le diagnostic</b><p>RACI de 14 activités et COSO 2013 : l'environnement de contrôle et les activités de contrôle sont les plus faibles.</p></div>
+    <div style="--c:#a9c4ad"><b>La réponse</b><p>Une charte d'appétence de 13 articles en 3 niveaux et 8 contrôles, dont 3 préventifs, qui couvrent tous les risques.</p></div>
+    <div style="--c:#e3c78f"><b>Le plan</b><p>10 actions sur 12 semaines en 3 priorités, suivies par 8 indicateurs de pilotage.</p></div>
+    <div style="--c:#b99ac9"><b>L'ouverture</b><p>Annexe G facultative : pertes attendues de 9,49 M MAD et provisions de 21,25 M MAD sur un portefeuille fictif de 500 M MAD.</p></div>
   </div>
 </div></section>
 
@@ -153,7 +153,7 @@ const CENTER = {
   fi: R
 };
 const B = [
- {id:"pb",n:"Problématique",c:"#a78bfa",az:"Cadrage du cas",azs:"Chapitre 1 : le cas, les dysfonctionnements, la question",
+ {id:"pb",n:"Problématique",c:"#d98aa5",az:"Cadrage du cas",azs:"Chapitre 1 : le cas, les dysfonctionnements, la question",
   x:"Le point de départ : un cas court, des dysfonctionnements constatés et une question à laquelle tout le projet répond.",o:"Rapport, introduction et chapitre 1.",fi:R,L:[
   ["Le cas Crédit Horizon","Organisme fictif qui finance des très petites entreprises (TPE) et souhaite accélérer sa croissance. Le cas est volontairement court : tout ce qui n'est pas écrit est traité comme une hypothèse.","","Rapport, chapitre 1",R],
   ["Cinq dysfonctionnements","D1 dossiers aux pièces incomplètes ; D2 décisions selon des critères non harmonisés ; D3 suivi des anomalies insuffisamment formalisé ; D4 objectifs de volume en tension avec la qualité ; D5 informations incohérentes et autorisations imprécises.","","Rapport, chapitre 1",R],
@@ -162,7 +162,7 @@ const B = [
   ["Thèse défendue","Remplacer des arbitrages implicites par des règles explicites : une charte d'appétence, une répartition claire des rôles (RACI) et des contrôles vérifiables. Le contrôle interne devient une condition de la croissance durable, pas un frein.","","Rapport, conclusion générale",R],
   ["Hypothèses H1 à H6","Informations ajoutées car absentes du cas, toujours signalées. H1 quatre fonctions distinctes ; H2 statut juridique inconnu ; H3 une instance de décision existe ou peut être créée ; H4 une fonction de contrôle interne indépendante existe ou peut être créée ; H5 objectifs suivis par le volume ; H6 aucune donnée chiffrée, cotes qualitatives.","","Rapport, chapitre 3",R],
   ["Périmètre qualitatif","La fiche du projet demande une charte sans modèle PD/LGD : les chapitres 1 à 5 restent qualitatifs. La mesure chiffrée est placée dans l'annexe G, facultative.","","Rapport, annexe G (G.1)",R]]},
- {id:"nm",n:"Notions clés",c:"#60a5fa",az:"Les concepts",azs:"Chapitre 2 : les notions du module",
+ {id:"nm",n:"Notions clés",c:"#b99ac9",az:"Les concepts",azs:"Chapitre 2 : les notions du module",
   x:"Les concepts du module qu'il faut connaître pour lire le projet, expliqués simplement.",o:"Rapport, chapitre 2 et annexe F (correspondance avec les cours).",fi:R,L:[
   ["Risque de crédit","Le risque qu'un emprunteur ne rembourse pas tout ou partie de son prêt. Dans le projet : R01 à R04.","","Rapport, chapitres 2 et 4",R],
   ["Risque de liquidité","Le risque de ne pas avoir assez de trésorerie au bon moment, par exemple si les décaissements vont plus vite que les ressources. Dans le projet : R05 et R06.","","Rapport, chapitres 2 et 4",R],
@@ -177,7 +177,7 @@ const B = [
   ["Perte attendue (EL)","La perte moyenne qu'on peut prévoir sur un crédit, couverte par les provisions. La perte inattendue, en cas de crise, est absorbée par les fonds propres.","EL = PD × LGD × EAD","Rapport, annexe G (G.2)",R],
   ["Provisions IFRS 9","L'encours est classé en 3 stades : stade 1 pertes à 12 mois, stade 2 (dégradation) pertes sur la durée de vie, stade 3 (défaut) LGD × encours.","PD cumulée = 1 − (1 − PD)^durée","Rapport, annexe G (G.2)",R],
   ["Stress test","On simule un scénario défavorable, comme une récession sévère, pour voir de combien les provisions augmentent.","","Rapport, annexe G (G.5)",R]]},
- {id:"ou",n:"Outils d'analyse",c:"#22d3ee",az:"Les outils d'analyse",azs:"Chapitre 3 : échelles, grilles, matrices",
+ {id:"ou",n:"Outils d'analyse",c:"#9fb3d6",az:"Les outils d'analyse",azs:"Chapitre 3 : échelles, grilles, matrices",
   x:"Les instruments construits dans le rapport pour analyser le cas et proposer le dispositif.",o:"Rapport, chapitres 3 à 5.",fi:R,L:[
   ["Échelles P et G","Deux échelles de 1 à 5, chacune avec une définition par niveau, pour coter de façon argumentée.","P : très improbable → quasi certain\nG : mineure → critique","Rapport, tableaux 3.1 et 3.2",R],
   ["Registre des risques","Pour chaque risque : catégorie, cotation P et G, criticité et responsable.","","Rapport, tableau 4.2 et annexe A",R],
@@ -191,7 +191,7 @@ const B = [
   ["Matrice de couverture","Croise les huit risques et les huit contrôles pour vérifier qu'aucun risque n'est oublié.","","Rapport, tableau 5.3",R],
   ["Grille de vérification","Liste des pièces et vérifications exigées avant l'avis des risques et avant la décision.","","Rapport, tableau 5.5",R],
   ["Matrice de traçabilité","Relie chaque fait du cas au risque, au contrôle, à l'action et à l'indicateur de pilotage.","Fait du cas → risque → contrôle → action → indicateur","Rapport, tableau 5.17",R]]},
- {id:"do",n:"Sources et données",c:"#34d399",az:"Les sources",azs:"Cas, COSO, textes, données publiques",
+ {id:"do",n:"Sources et données",c:"#a9c4ad",az:"Les sources",azs:"Cas, COSO, textes, données publiques",
   x:"Le projet s'appuie sur le cas, sur des références reconnues et, pour l'annexe facultative, sur une source publique de prêts réels, préparée et vérifiée.",o:"Rapport, chapitres 1 à 3, annexes E et G.",fi:R,L:[
   ["Le cas initial","Seule source de faits sur Crédit Horizon. Le rapport distingue toujours les faits du cas, les hypothèses de travail et les bonnes pratiques proposées.","","Rapport, chapitre 3",R],
   ["Référentiel COSO 2013","Cadre de référence du contrôle interne utilisé pour le diagnostic.","","Rapport, chapitre 2",R],
@@ -202,7 +202,7 @@ const B = [
   ["Préparation en six étapes","Acquisition avec empreinte du fichier, profilage, nettoyage en neuf règles, suppression des données personnelles, agrégation, contrôle croisé.","","Rapport, annexe G (G.3)",R],
   ["Réconciliation","Lignes brutes = lignes retenues + lignes rejetées. 1 136 doublons et 10 prêts incohérents écartés, chacun avec sa règle.","545 751 = 544 605 + 1 146","Rapport, annexe G (G.3)",R],
   ["Portefeuille fictif","Un portefeuille de 500 M MAD construit pour la démonstration : il ne contient aucune donnée réelle de Crédit Horizon.","","Rapport, annexe G (G.4)",R]]},
- {id:"fi",n:"Démarche",c:"#fb923c",az:"La démarche",azs:"Du constat au plan d'action",
+ {id:"fi",n:"Démarche",c:"#e6b09a",az:"La démarche",azs:"Du constat au plan d'action",
   x:"L'enchaînement logique suivi du constat jusqu'au plan d'action : chaque étape s'appuie sur la précédente.",o:"Rapport, chapitre 3 (méthodologie) puis chapitres 4 et 5.",fi:R,L:[
   ["1. Identifier les risques","Partir des cinq dysfonctionnements pour identifier huit risques, décrits par cause, événement et conséquence.","D1…D5 → R01…R08","Rapport, section 4.1",R],
   ["2. Coter et justifier","Coter P et G pour chaque risque et justifier chaque note par des faits du cas.","","Rapport, tableau 4.3",R],
@@ -215,7 +215,7 @@ const B = [
   ["9. Recommander","Huit chaînes de recommandations, une par risque, qui vont jusqu'à l'action et à l'indicateur.","","Rapport, tableaux 5.6 à 5.13",R],
   ["10. Planifier et piloter","Un plan de dix actions en trois priorités sur douze semaines, avec huit indicateurs de pilotage.","","Rapport, section 5.5",R],
   ["11. Mesurer (facultatif)","Dans l'annexe G, calibrer PD et LGD sur des données publiques, calculer les pertes attendues, les provisions et un stress test.","PD = 1 − e^(−λ),  λ = défauts ÷ années d'exposition","Rapport, annexe G",R]]},
- {id:"re",n:"Résultats",c:"#facc15",az:"Les résultats",azs:"Chapitres 4 et 5 : risques et dispositif",
+ {id:"re",n:"Résultats",c:"#e3c78f",az:"Les résultats",azs:"Chapitres 4 et 5 : risques et dispositif",
   x:"Ce que le projet établit : le diagnostic, le dispositif proposé et des ordres de grandeur indicatifs.",o:"Rapport, chapitres 4 et 5, annexe G, conclusion.",fi:R,L:[
   ["Huit risques","Quatre de crédit, deux de liquidité, deux opérationnels.","","Rapport, chapitre 4",R],
   ["Deux risques critiques","R03 dégradation du portefeuille sous pression des volumes (criticité 20) et R07 décision hors délégation (16). Les plus graves naissent au moment de l'octroi.","R03 = 4 × 5 = 20 · R07 = 4 × 4 = 16","Rapport, chapitre 4",R],
@@ -271,23 +271,23 @@ function layout(side, isLeft) {
       const tw = Math.min(200, lf.t.length * 7.4 + 14);
       g.append(el("rect", { class: "hit", x: isLeft ? lx - tw - 8 : lx - 4, y: ly - 11, width: tw + 12, height: 22, rx: 6 }));
       g.append(el("circle", { cx: lx, cy: ly, r: 4, fill: b.c }));
-      g.append(el("text", { x: isLeft ? lx - 10 : lx + 10, y: ly + 4.5, "text-anchor": isLeft ? "end" : "start", fill: "#e4e1fb", "font-size": 13.5 }, lf.t));
+      g.append(el("text", { x: isLeft ? lx - 10 : lx + 10, y: ly + 4.5, "text-anchor": isLeft ? "end" : "start", fill: "#3d2531", "font-size": 13.5 }, lf.t));
       grp.append(g);
     });
     const bg = mkNode(el("g", { "data-b": bi }), { b: bi }, `Branche ${b.n}`);
     bg.append(el("rect", { class: "hit", x: bx - 94, y: by - 19, width: 188, height: 38, rx: 19, fill: b.c, stroke: "transparent" }));
-    bg.append(el("text", { x: bx, y: by + 5, "text-anchor": "middle", fill: "#0d0b1f", "font-size": 15, "font-weight": 600, "font-family": "Outfit,sans-serif", style: "stroke:none" }, b.n));
+    bg.append(el("text", { x: bx, y: by + 5, "text-anchor": "middle", fill: "#3d2531", "font-size": 15, "font-weight": 600, "font-family": "Outfit,sans-serif", style: "stroke:none" }, b.n));
     grp.append(bg); gNodes.append(grp);
     y += n * STEP + GAP;
   });
 }
 layout(left, true); layout(right, false);
 const cg = mkNode(el("g"), { center: true }, "Centre : Crédit Horizon");
-const grad = el("defs"); grad.innerHTML = '<radialGradient id="cgr" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#3b5bdb"/></radialGradient>';
+const grad = el("defs"); grad.innerHTML = '<radialGradient id="cgr" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#e7a3b6"/><stop offset="1" stop-color="#b0536f"/></radialGradient>';
 svg.prepend(grad);
-cg.append(el("rect", { class: "hit", x: CX - 80, y: CY - 44, width: 160, height: 88, rx: 44, fill: "url(#cgr)", stroke: "#c9c2ff", "stroke-width": 1.5 }));
+cg.append(el("rect", { class: "hit", x: CX - 80, y: CY - 44, width: 160, height: 88, rx: 44, fill: "url(#cgr)", stroke: "#f6d3dc", "stroke-width": 1.5 }));
 cg.append(el("text", { x: CX, y: CY - 2, "text-anchor": "middle", fill: "#fff", "font-size": 21, "font-weight": 700, "font-family": "Outfit,sans-serif", style: "stroke:none" }, "Crédit Horizon"));
-cg.append(el("text", { x: CX, y: CY + 20, "text-anchor": "middle", fill: "#e8e4ff", "font-size": 12.5, style: "stroke:none" }, "le projet de A à Z"));
+cg.append(el("text", { x: CX, y: CY + 20, "text-anchor": "middle", fill: "#fdeef2", "font-size": 12.5, style: "stroke:none" }, "le projet de A à Z"));
 gNodes.append(cg);
 $("#map").append(svg);
 
@@ -297,21 +297,20 @@ function row(title, val, cls) { const f = document.createDocumentFragment(); f.a
 function render(info) {
   panel.replaceChildren();
   if (info.center) {
-    panel.style.setProperty("--c", "#8b7bff");
-    panel.append(h("span", "chip", "Nœud central"), h("h2", "", CENTER.t), h("p", "", CENTER.x), h("h3", "", "Phrase à dire au jury"), h("p", "jury", CENTER.jury), row("Où dans le rapport", CENTER.o), row("Document concerné", CENTER.fi, "file"));
+    panel.style.setProperty("--c", "#c76b86");
+    panel.append(h("span", "chip", "Nœud central"), h("h2", "", CENTER.t), h("p", "", CENTER.x));
     const k = h("div", "kids"); B.forEach((b, i) => { const bt = h("button", "", b.n); bt.type = "button"; bt.style.setProperty("--c", b.c); bt.onclick = () => openBranch(i); k.append(bt); });
     panel.append(h("h3", "", "Les six branches"), k); return;
   }
   const b = B[info.b]; panel.style.setProperty("--c", b.c);
   if (info.l == null) {
-    panel.append(h("span", "chip", "Branche " + (info.b + 1) + " sur 8"), h("h2", "", b.n), h("p", "", b.x), row("Où dans le rapport", b.o), row("Document concerné", b.fi, "file"));
+    panel.append(h("span", "chip", "Branche " + (info.b + 1) + " sur " + B.length), h("h2", "", b.n), h("p", "", b.x));
     const k = h("div", "kids"); b.L.forEach((lf, j) => { const bt = h("button", "", lf.t); bt.type = "button"; bt.onclick = () => select({ b: info.b, l: j }); k.append(bt); });
     panel.append(h("h3", "", b.L.length + " notions dans cette branche"), k); return;
   }
   const lf = b.L[info.l];
   panel.append(h("span", "chip", b.n), h("h2", "", lf.t), h("p", "", lf.x));
   if (lf.f) { panel.append(h("h3", "", "Formule ou extrait utile")); panel.append(h("pre", "", lf.f)); }
-  panel.append(row("Où dans le rapport", lf.o), row("Document concerné", lf.fi, "file"));
   const bk = h("div", "kids"), bb = h("button", "", "← Revenir à « " + b.n + " »"); bb.type = "button"; bb.onclick = () => select({ b: info.b }); bk.append(bb); panel.append(bk);
 }
 function select(info) {
@@ -324,14 +323,14 @@ function select(info) {
 
 /* Liste dépliable (téléphone et petites largeurs) */
 const list = $("#list");
-const centerBox = h("details"); centerBox.style.setProperty("--c", "#8b7bff"); centerBox.open = true;
+const centerBox = h("details"); centerBox.style.setProperty("--c", "#c76b86"); centerBox.open = true;
 centerBox.append(h("summary", "", "Le projet en bref"));
-const cb = h("div", "bd"); cb.append(h("p", "", CENTER.x), h("p", "jury", CENTER.jury), h("p", "meta", "Document concerné : " + CENTER.fi)); centerBox.append(cb); list.append(centerBox);
+const cb = h("div", "bd"); cb.append(h("p", "", CENTER.x)); centerBox.append(cb); list.append(centerBox);
 B.forEach((b, i) => {
   const d = h("details"); d.id = "br-" + b.id; d.style.setProperty("--c", b.c);
   d.append(h("summary", "", (i + 1) + ". " + b.n));
   const bd = h("div", "bd"); bd.append(h("p", "", b.x));
-  b.L.forEach(lf => { const x = h("div", "lf"); x.append(h("h3", "", lf.t), h("p", "", lf.x)); if (lf.f) x.append(h("pre", "", lf.f)); x.append(h("p", "meta", "Où dans le rapport : " + lf.o), h("p", "meta file", lf.fi)); bd.append(x); });
+  b.L.forEach(lf => { const x = h("div", "lf"); x.append(h("h3", "", lf.t), h("p", "", lf.x)); if (lf.f) x.append(h("pre", "", lf.f)); bd.append(x); });
   d.append(bd); list.append(d);
 });
 
