@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Settings, UserPlus, Pencil, Trash2, RefreshCw, Database, Cpu, KeyRound, History } from "lucide-react";
 import { api, useApi, useUser, fmtDateTime } from "@/lib/client";
 import { can, ROLES, ROLE_LABEL } from "@/lib/permissions";
+import AnimatedOverview from "@/components/AnimatedOverview";
 import { PageHeader, Card, Spinner, ErrorBox, Badge, DemoBadge, Toast, Modal, Field, ReadOnlyNotice } from "@/components/ui";
 
 export default function AdminPage() {
@@ -48,6 +49,8 @@ export default function AdminPage() {
         <Status icon={<Cpu className="h-5 w-5" />} label="IA générative" value={health ? (health.ai.provider === "offline" ? "Non configurée – mode hors ligne" : `${health.ai.provider === "gateway" ? "AI Gateway" : "Anthropic"} · ${health.ai.model}`) : "…"} ok={health?.ai?.provider !== "offline"} />
         <Status icon={<KeyRound className="h-5 w-5" />} label="Secret de session" value={health ? (health.authSecret ? "AUTH_SECRET configuré" : "Secret de développement (à configurer)") : "…"} ok={health?.authSecret} />
       </div>
+
+      <AnimatedOverview />
 
       {isAdmin && (
         <Card
