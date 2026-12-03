@@ -10,6 +10,10 @@ import { PageHeader, Card, Kpi, LevelBadge, Spinner, ErrorBox, Badge, statusTone
 import { LEVELS, LEVEL_STYLE, levelFromScore } from "@/lib/scoring";
 import { CATEGORY_COLORS, SERIES } from "@/lib/chart-colors";
 import HeatMap from "@/components/HeatMap";
+import Term from "@/components/Term";
+import Replay from "@/components/Replay";
+import RiskChoice from "@/components/RiskChoice";
+import { CATEGORY_TERM } from "@/lib/glossary";
 
 const MONTHS_FR = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
@@ -65,17 +69,17 @@ export default function Dashboard() {
       />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi label="Risques recensés" value={k.total} hint={`Score moyen ${k.avgScore.toFixed(1)} / 25`} icon={<LayoutDashboard className="h-5 w-5" />} />
-        <Kpi label="Risques critiques" value={k.critical} hint={`${k.high} risques élevés`} icon={<AlertOctagon className="h-5 w-5" />} tone="red" />
-        <Kpi label="Contrôles opérationnels" value={`${k.operationalControls}/${k.totalControls}`} hint={`${k.coveredRisks}/${k.total} risques couverts`} icon={<ShieldCheck className="h-5 w-5" />} tone="emerald" />
-        <Kpi label="Actions en attente" value={k.pendingActions} hint={`Avancement moyen ${k.actionProgress} %`} icon={<ListTodo className="h-5 w-5" />} tone="amber" />
-        <Kpi label="Anomalies ouvertes" value={k.openAnomalies} hint={`${k.overdueAnomalies} en retard`} icon={<Bug className="h-5 w-5" />} tone={k.overdueAnomalies ? "red" : "slate"} />
-        <Kpi label="Maturité COSO" value={`${k.avgMaturity.toFixed(1)}/5`} hint={`${k.deficientPrinciples}/17 principes déficients`} icon={<Landmark className="h-5 w-5" />} tone="slate" />
+        <Kpi label={<Term k="risque">Risques recensés</Term>} value={k.total} hint={`Score moyen ${k.avgScore.toFixed(1)} / 25`} icon={<LayoutDashboard className="h-5 w-5" />} />
+        <Kpi label={<Term k="criticite">Risques critiques</Term>} value={k.critical} hint={`${k.high} risques élevés`} icon={<AlertOctagon className="h-5 w-5" />} tone="red" />
+        <Kpi label={<Term k="controle">Contrôles opérationnels</Term>} value={`${k.operationalControls}/${k.totalControls}`} hint={`${k.coveredRisks}/${k.total} risques couverts`} icon={<ShieldCheck className="h-5 w-5" />} tone="emerald" />
+        <Kpi label={<Term k="plan_action">Actions en attente</Term>} value={k.pendingActions} hint={`Avancement moyen ${k.actionProgress} %`} icon={<ListTodo className="h-5 w-5" />} tone="amber" />
+        <Kpi label={<Term k="anomalie">Anomalies ouvertes</Term>} value={k.openAnomalies} hint={`${k.overdueAnomalies} en retard`} icon={<Bug className="h-5 w-5" />} tone={k.overdueAnomalies ? "red" : "slate"} />
+        <Kpi label={<>Maturité <Term k="coso">COSO</Term></>} value={`${k.avgMaturity.toFixed(1)}/5`} hint={`${k.deficientPrinciples}/17 principes déficients`} icon={<Landmark className="h-5 w-5" />} tone="slate" />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card title="Répartition des risques par catégorie" subtitle="Nombre de risques au registre">
-          <div className="h-56">
+        <Card title={<>Répartition des <Term k="risque">risques</Term> par catégorie</>} subtitle="Nombre de risques au registre">
+          <Replay className="h-56">
             <ResponsiveContainer>
               <PieChart>
                 <Pie data={derived.catData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2} stroke="#fff" strokeWidth={2} label={({ value }) => value}>
@@ -87,11 +91,11 @@ export default function Dashboard() {
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
-          </div>
+          </Replay>
         </Card>
 
-        <Card title="Répartition par niveau de criticité" subtitle="Seuils : 1–4 Faible · 5–9 Modéré · 10–15 Élevé · 16–25 Critique">
-          <div className="h-56">
+        <Card title={<>Répartition par niveau de <Term k="criticite">criticité</Term></>} subtitle="Seuils : 1–4 Faible · 5–9 Modéré · 10–15 Élevé · 16–25 Critique">
+          <Replay className="h-56">
             <ResponsiveContainer>
               <BarChart data={derived.levelData} margin={{ top: 18, right: 8, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
@@ -106,11 +110,11 @@ export default function Dashboard() {
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
-          </div>
+          </Replay>
         </Card>
 
-        <Card title="Évolution des risques" subtitle="Dernière cotation P × G connue en fin de mois (historique de démonstration + modifications réelles)">
-          <div className="h-56">
+        <Card title={<>Évolution des <Term k="risque">risques</Term></>} subtitle="Dernière cotation P × G connue en fin de mois (historique de démonstration + modifications réelles)">
+          <Replay className="h-56">
             <ResponsiveContainer>
               <LineChart data={derived.evo} margin={{ top: 8, right: 12, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
@@ -122,7 +126,7 @@ export default function Dashboard() {
                 <Line type="monotone" dataKey="Score moyen" stroke={SERIES.primary} strokeWidth={2} dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
-          </div>
+          </Replay>
         </Card>
       </div>
 
@@ -135,9 +139,9 @@ export default function Dashboard() {
                   <th>#</th>
                   <th>Risque</th>
                   <th>Catégorie</th>
-                  <th className="text-center">P</th>
-                  <th className="text-center">G</th>
-                  <th>Criticité</th>
+                  <th className="text-center"><Term k="probabilite">P</Term></th>
+                  <th className="text-center"><Term k="gravite">G</Term></th>
+                  <th><Term k="criticite">Criticité</Term></th>
                   <th>Responsable</th>
                 </tr>
               </thead>
@@ -153,7 +157,7 @@ export default function Dashboard() {
                     <td>
                       <span className="inline-flex items-center gap-1.5 text-xs">
                         <span className="h-2 w-2 rounded-full" style={{ background: CATEGORY_COLORS[r.category] }} />
-                        {r.category}
+                        <Term k={CATEGORY_TERM[r.category] ?? "risque"}>{r.category}</Term>
                       </span>
                     </td>
                     <td className="text-center">{r.probability}</td>
@@ -168,13 +172,15 @@ export default function Dashboard() {
             </table>
           </div>
         </Card>
-        <Card className="xl:col-span-2" title="Cartographie synthétique" actions={<Link href="/cartographie" className="text-xs font-semibold text-brand-700 hover:underline">Ouvrir →</Link>}>
-          <HeatMap risks={data.risks} compact />
+        <Card className="xl:col-span-2" title={<><Term k="cartographie">Cartographie</Term> synthétique</>} actions={<Link href="/cartographie" className="text-xs font-semibold text-brand-700 hover:underline">Ouvrir →</Link>}>
+          <Replay><HeatMap risks={data.risks} compact /></Replay>
         </Card>
       </div>
 
+      <RiskChoice risks={data.risks} />
+
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card title="Indicateurs de contrôle interne" subtitle="Calculés à partir des fiches de contrôle, du registre des anomalies et du diagnostic COSO">
+        <Card title={<>Indicateurs de <Term k="controle_interne">contrôle interne</Term></>} subtitle="Calculés à partir des fiches de contrôle, du registre des anomalies et du diagnostic COSO">
           <div className="space-y-3 text-sm">
             <Indicator label="Couverture des risques par au moins un contrôle" value={Math.round((k.coveredRisks / Math.max(1, k.total)) * 100)} />
             <Indicator label="Contrôles opérationnels ou efficaces" value={Math.round((k.operationalControls / Math.max(1, k.totalControls)) * 100)} />
@@ -193,7 +199,7 @@ export default function Dashboard() {
             </Link>
           </div>
         </Card>
-        <Card title="Actions correctives en attente" actions={<Link href="/suivi" className="text-xs font-semibold text-brand-700 hover:underline">Plan d'action →</Link>}>
+        <Card title={<>Actions correctives en attente (<Term k="plan_action">plan d'action</Term>)</>} actions={<Link href="/suivi" className="text-xs font-semibold text-brand-700 hover:underline">Plan d'action →</Link>}>
           <ul className="divide-y divide-slate-100">
             {derived.pending.map((a: any) => (
               <li key={a.id} className="flex items-center gap-3 py-2.5">

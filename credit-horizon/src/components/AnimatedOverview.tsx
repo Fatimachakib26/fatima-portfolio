@@ -8,6 +8,8 @@ import { Play } from "lucide-react";
 import { useApi } from "@/lib/client";
 import { Card, Spinner, ErrorBox } from "@/components/ui";
 import { LEVEL_STYLE } from "@/lib/scoring";
+import Replay from "@/components/Replay";
+import Term from "@/components/Term";
 
 /* Vue d'ensemble animée : COSO, risques et contrôles, calculée sur les données en base.
    Les graphiques s'animent à l'ouverture ; « Rejouer l'animation » les relance (utile en présentation). */
@@ -69,7 +71,7 @@ export default function AnimatedOverview() {
       actions={<button className="btn-ghost" onClick={() => setRun((r) => r + 1)}><Play className="h-4 w-4" /> Rejouer l'animation</button>}
     >
       <div key={run} className="grid gap-4 lg:grid-cols-2">
-        <Panel title="COSO 2013 : maturité par composante" note="Échelle 1 (initiale) à 5 (optimisée).">
+        <Panel title={<><Term k="coso">COSO 2013</Term> : <Term k="maturite">maturité</Term> par composante</>} note="Échelle 1 (initiale) à 5 (optimisée).">
           <ResponsiveContainer>
             <RadarChart data={d.radar} outerRadius="70%">
               <PolarGrid stroke="#e2e8f0" />
@@ -81,7 +83,7 @@ export default function AnimatedOverview() {
           </ResponsiveContainer>
         </Panel>
 
-        <Panel title={`COSO 2013 : les ${d.nPrin} principes par composante`} note="Faiblesses constatées dans le cas, ou hypothèses restant à vérifier.">
+        <Panel title={<><Term k="coso">COSO 2013</Term> : les {d.nPrin} principes par composante</>} note="Faiblesses constatées dans le cas, ou hypothèses restant à vérifier.">
           <ResponsiveContainer>
             <BarChart data={d.cosoBars} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
@@ -96,7 +98,7 @@ export default function AnimatedOverview() {
           </ResponsiveContainer>
         </Panel>
 
-        <Panel title="Criticité des risques (P × G, sur 25)" note="Couleur = niveau : critique, élevé, modéré, faible.">
+        <Panel title={<><Term k="criticite">Criticité</Term> des risques (P × G, sur 25)</>} note="Couleur = niveau : critique, élevé, modéré, faible.">
           <ResponsiveContainer>
             <BarChart data={d.riskBars} margin={{ top: 20, right: 8, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
@@ -112,7 +114,7 @@ export default function AnimatedOverview() {
         </Panel>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Panel title={`Les ${d.nCtrl} contrôles par nature`}>
+          <Panel title={<>Les {d.nCtrl} <Term k="controle">contrôles</Term> par nature</>}>
             <ResponsiveContainer>
               <PieChart>
                 <Pie data={d.ctrlPie} dataKey="value" nameKey="name" innerRadius="48%" outerRadius="78%" paddingAngle={2} {...anim(2)} animationDuration={1300} label={{ fontSize: 12, fill: "#334155" }} labelLine={false}>
@@ -142,12 +144,12 @@ export default function AnimatedOverview() {
   );
 }
 
-function Panel({ title, note, children }: { title: string; note?: string; children: React.ReactElement }) {
+function Panel({ title, note, children }: { title: React.ReactNode; note?: string; children: React.ReactElement }) {
   return (
     <div className="animate-[fadeUp_.6s_ease-out_both] rounded-xl border border-slate-200 p-3">
       <div className="text-sm font-semibold text-slate-800">{title}</div>
       {note && <div className="text-xs text-slate-500">{note}</div>}
-      <div className="mt-2 h-60">{children}</div>
+      <Replay className="mt-2 h-60">{children}</Replay>
     </div>
   );
 }

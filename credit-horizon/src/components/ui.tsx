@@ -35,7 +35,7 @@ export function Card({ title, subtitle, children, className = "", actions }: { t
   );
 }
 
-export function Kpi({ label, value, hint, icon, tone = "brand" }: { label: string; value: ReactNode; hint?: string; icon?: ReactNode; tone?: "brand" | "red" | "amber" | "emerald" | "slate" }) {
+export function Kpi({ label, value, hint, icon, tone = "brand" }: { label: ReactNode; value: ReactNode; hint?: string; icon?: ReactNode; tone?: "brand" | "red" | "amber" | "emerald" | "slate" }) {
   const tones = {
     brand: "bg-brand-50 text-brand-700",
     red: "bg-red-50 text-red-600",
