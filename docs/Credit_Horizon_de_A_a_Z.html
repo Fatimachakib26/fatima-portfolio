@@ -118,6 +118,35 @@ i.crit,.cl.crit{background:#e48896}i.high,.cl.high{background:#f0b892}i.mod,.cl.
 .cc .col.warn{background:#e9d38c;border:1.5px dashed #b0536f}
 .cc .v{font:600 13px Outfit,sans-serif}
 .cc .cd{font-size:12.5px;color:var(--mute)}
+/* animations des graphiques : état final par défaut, départ seulement si .anim */
+.anim [data-anim]{cursor:pointer}
+.anim [data-anim] .stk,.anim [data-anim] .nat,.anim [data-anim] .tr i,.anim [data-anim] .bar i{transform:scaleX(0);transform-origin:left center}
+.anim [data-anim] .cc .col{transform:scaleY(0);transform-origin:bottom}
+.anim [data-anim] .cl,.anim [data-anim] .lvls>div{opacity:0;transform:scale(.7)}
+.anim [data-anim] .lvls>div{transform:translateX(-14px)}
+.anim [data-anim] .stk i,.anim [data-anim] .nat i,.anim [data-anim] .cc .v,.anim [data-anim] .lv,.anim [data-anim] .leg{opacity:0}
+.anim [data-anim].in .stk,.anim [data-anim].in .nat,.anim [data-anim].in .tr i,.anim [data-anim].in .bar i,.anim [data-anim].in .cc .col{transform:none;transition:transform .9s cubic-bezier(.2,.75,.2,1) var(--d,0s)}
+.anim [data-anim].in .cl,.anim [data-anim].in .lvls>div{opacity:1;transform:none;transition:opacity .45s ease var(--d,0s),transform .45s cubic-bezier(.3,1.4,.5,1) var(--d,0s)}
+.anim [data-anim].in .stk i,.anim [data-anim].in .nat i,.anim [data-anim].in .cc .v,.anim [data-anim].in .lv,.anim [data-anim].in .leg{opacity:1;transition:opacity .4s ease calc(var(--d,0s) + .7s)}
+.anim [data-anim].in .cl.crit:not(:empty){animation:pulse 1.2s ease calc(var(--d,0s) + .5s) 2}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(199,107,134,0)}50%{box-shadow:0 0 0 6px rgba(199,107,134,.35)}}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pick button{font:600 14px Outfit,sans-serif;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:6px 12px;cursor:pointer}
+.pick button[aria-selected=true]{background:#b0536f;border-color:#b0536f;color:#fff}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;animation:fadeIn .35s ease both}
+@media(max-width:860px){.why{grid-template-columns:1fr}}
+.why .hd{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.why .hd b{font:600 19px Outfit,sans-serif}
+.why .bx{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.why .bx h3{font:600 12.5px Outfit,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 4px}
+.why .bx p{margin:0;font-size:15px;line-height:1.5}
+.tag{font:600 12.5px Outfit,sans-serif;border-radius:999px;padding:2px 9px;background:var(--bg2);color:#3d2531}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* termes financiers cliquables */
+.term{all:unset;cursor:help;border-bottom:1.5px dotted currentColor}
+.term:hover,.term:focus-visible{color:#b0536f}
+.tip{position:fixed;z-index:60;width:min(290px,calc(100vw - 16px));background:#fffafb;border:1px solid #e7a3b6;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(61,37,49,.18);font:14px/1.5 Inter,sans-serif;color:#3d2531;animation:fadeIn .18s ease both}
+.tip b{display:block;font:600 14px Outfit,sans-serif;color:#b0536f;margin-bottom:2px}
 .ess{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:860px){.ess{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.ess{grid-template-columns:1fr}}
@@ -153,7 +182,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #3d2531;outline-off
 </div></header>
 
 <section class="band" aria-label="État d'avancement" style="padding-top:22px;padding-bottom:6px"><div class="wrap">
-  <div class="prog">
+  <div class="prog" data-anim>
     <div class="pg-head"><h2>État d'avancement au 3 décembre 2026</h2><b>≈ 90 %</b></div>
     <div class="bar" role="img" aria-label="Avancement estimé à 90 pour cent"><i style="width:90%"></i></div>
     <div class="pg-cols">
@@ -189,7 +218,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #3d2531;outline-off
 
 <section class="band" aria-label="Risques et dispositif" style="padding-top:20px;padding-bottom:6px"><div class="wrap">
   <div class="duo">
-    <div class="card">
+    <div class="card" data-anim title="Cliquer pour rejouer l'animation">
       <h2 class="sec">Les huit risques identifiés <span class="u">criticité sur 25</span></h2>
       <div class="rbars" role="list" aria-label="Criticité des huit risques, sur 25">
         <div class="rb"><span class="cd">R03</span><span class="nm">Dégradation du portefeuille sous la pression des volumes<small>Crédit · P 4 × G 5</small></span><span class="tr"><i class="crit" style="width:80%"></i></span><span class="lv crit">Critique · 20</span></div>
@@ -203,7 +232,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid #3d2531;outline-off
       </div>
       <p class="meta" style="margin:8px 0 0">Criticité = probabilité × gravité, chacune notée de 1 à 5. Les risques les plus graves naissent au moment de l'octroi.</p>
     </div>
-    <div class="card">
+    <div class="card" data-anim title="Cliquer pour rejouer l'animation">
       <h2 class="sec">La charte : trois niveaux</h2>
       <div class="lvls">
         <div style="--c:#a9c4ad"><b>Accepté sous contrôle</b><p>Dossier complet, cohérent, analysé de façon indépendante et décidé dans la délégation.</p></div>
@@ -215,13 +244,22 @@ button:focus-visible,summary:focus-visible{outline:2px solid #3d2531;outline-off
   </div>
 </div></section>
 
+<section class="band" aria-label="Pourquoi ces risques" style="padding-top:20px;padding-bottom:6px"><div class="wrap">
+  <div class="card">
+    <h2 class="sec">Pourquoi ces risques ? <span class="u">choisissez un risque</span></h2>
+    <p class="meta" style="margin:0 0 10px">Chaque risque est déduit d'un dysfonctionnement du cas ; chaque note de probabilité et de gravité est justifiée par un fait du cas ou par une hypothèse signalée.</p>
+    <div class="pick" id="pick" role="tablist" aria-label="Choix du risque"></div>
+    <div class="why" id="why" aria-live="polite"></div>
+  </div>
+</div></section>
+
 <section class="band" aria-label="Le diagnostic en graphiques" style="padding-top:20px;padding-bottom:6px"><div class="wrap">
   <h2 class="sec">Le diagnostic en graphiques</h2>
   <div class="charts">
-    <div class="card"><h3 class="ct">COSO 2013 : les 17 principes par composante</h3><div class="coso" role="img" aria-label="COSO : sur 17 principes, 7 faiblesses constatées, 2 constats avec hypothèse, 8 hypothèses à vérifier"><div class="cs"><span class="nm">Environnement de contrôle<small>P1 à P5 · 5 principes</small></span><span class="stk" style="width:100%"><i class="sc" style="flex:1">1</i><i class="sm" style="flex:1">1</i><i class="sh" style="flex:3">3</i></span></div><div class="cs"><span class="nm">Évaluation des risques<small>P6 à P9 · 4 principes</small></span><span class="stk" style="width:80%"><i class="sc" style="flex:2">2</i><i class="sh" style="flex:2">2</i></span></div><div class="cs"><span class="nm">Activités de contrôle<small>P10 à P12 · 3 principes</small></span><span class="stk" style="width:60%"><i class="sc" style="flex:2">2</i><i class="sh" style="flex:1">1</i></span></div><div class="cs"><span class="nm">Information et communication<small>P13 à P15 · 3 principes</small></span><span class="stk" style="width:60%"><i class="sc" style="flex:1">1</i><i class="sh" style="flex:2">2</i></span></div><div class="cs"><span class="nm">Pilotage<small>P16 et P17 · 2 principes</small></span><span class="stk" style="width:40%"><i class="sc" style="flex:1">1</i><i class="sm" style="flex:1">1</i></span></div></div><div class="leg"><span><i class="sc"></i>Faiblesse constatée dans le cas (7)</span><span><i class="sm"></i>Constat + hypothèse (2)</span><span><i class="sh"></i>À vérifier (8)</span></div><p class="meta">Les faiblesses certaines touchent surtout l'environnement de contrôle (rôles imprécis) et les activités de contrôle (pièces incomplètes, critères non harmonisés). Appréciation provisoire, fondée sur les seuls faits du cas.</p></div>
-    <div class="card"><h3 class="ct">Cartographie des risques</h3><div class="cwrap"><span class="ay">Gravité</span><div><div class="carto" role="img" aria-label="Cartographie : R03 et R07 en zone critique, R01, R02, R05, R06 et R08 en zone élevée, R04 en zone modérée"><span class="ax">5</span><span class="cl mod" title="P 1 × G 5 = 5"></span><span class="cl high" title="P 2 × G 5 = 10">R06</span><span class="cl high" title="P 3 × G 5 = 15"></span><span class="cl crit" title="P 4 × G 5 = 20">R03</span><span class="cl crit" title="P 5 × G 5 = 25"></span><span class="ax">4</span><span class="cl low" title="P 1 × G 4 = 4"></span><span class="cl mod" title="P 2 × G 4 = 8"></span><span class="cl high" title="P 3 × G 4 = 12">R05</span><span class="cl crit" title="P 4 × G 4 = 16">R07</span><span class="cl crit" title="P 5 × G 4 = 20"></span><span class="ax">3</span><span class="cl low" title="P 1 × G 3 = 3"></span><span class="cl mod" title="P 2 × G 3 = 6"></span><span class="cl mod" title="P 3 × G 3 = 9">R04</span><span class="cl high" title="P 4 × G 3 = 12">R02 R08</span><span class="cl high" title="P 5 × G 3 = 15">R01</span><span class="ax">2</span><span class="cl low" title="P 1 × G 2 = 2"></span><span class="cl low" title="P 2 × G 2 = 4"></span><span class="cl mod" title="P 3 × G 2 = 6"></span><span class="cl mod" title="P 4 × G 2 = 8"></span><span class="cl high" title="P 5 × G 2 = 10"></span><span class="ax">1</span><span class="cl low" title="P 1 × G 1 = 1"></span><span class="cl low" title="P 2 × G 1 = 2"></span><span class="cl low" title="P 3 × G 1 = 3"></span><span class="cl low" title="P 4 × G 1 = 4"></span><span class="cl mod" title="P 5 × G 1 = 5"></span><span class="ax"></span><span class="ax">1</span><span class="ax">2</span><span class="ax">3</span><span class="ax">4</span><span class="ax">5</span></div><p class="axl">Probabilité</p></div></div><p class="meta">Deux risques critiques (R03, R07) : tout se joue au moment de l'octroi.</p></div>
-    <div class="card"><h3 class="ct">Les 8 contrôles par nature</h3><div class="nat" role="img" aria-label="8 contrôles : 3 préventifs, 3 détectifs, 2 détectifs et correctifs"><i class="np" style="flex:3">3</i><i class="nd" style="flex:3">3</i><i class="nc" style="flex:2">2</i></div><div class="leg"><span><i class="np"></i>Préventifs : C01, C02, C03</span><span><i class="nd"></i>Détectifs : C05, C07, C08</span><span><i class="nc"></i>Détectifs et correctifs : C04, C06</span></div><p class="meta">Les préventifs agissent avant la décision de crédit ; les détectifs repèrent les problèmes après coup.</p></div>
-    <div class="card"><h3 class="ct">Nombre de contrôles par risque</h3><div class="cov" role="img" aria-label="Nombre de contrôles par risque : R03 quatre, R08 trois, R01 R02 R05 R07 deux, R04 et R06 un seul"><div class="cc"><span class="v">2</span><span class="col" style="height:52px"></span><span class="cd">R01</span></div><div class="cc"><span class="v">2</span><span class="col" style="height:52px"></span><span class="cd">R02</span></div><div class="cc"><span class="v">4</span><span class="col" style="height:104px"></span><span class="cd">R03</span></div><div class="cc"><span class="v">1</span><span class="col warn" style="height:26px"></span><span class="cd">R04</span></div><div class="cc"><span class="v">2</span><span class="col" style="height:52px"></span><span class="cd">R05</span></div><div class="cc"><span class="v">1</span><span class="col warn" style="height:26px"></span><span class="cd">R06</span></div><div class="cc"><span class="v">2</span><span class="col" style="height:52px"></span><span class="cd">R07</span></div><div class="cc"><span class="v">3</span><span class="col" style="height:78px"></span><span class="cd">R08</span></div></div><p class="meta">Tous les risques sont couverts. R04 et R06 ne reposent que sur C05 : point de vigilance.</p></div>
+    <div class="card" data-anim title="Cliquer pour rejouer l'animation"><h3 class="ct">COSO 2013 : les 17 principes par composante</h3><div class="coso" role="img" aria-label="COSO : sur 17 principes, 7 faiblesses constatées, 2 constats avec hypothèse, 8 hypothèses à vérifier"><div class="cs"><span class="nm">Environnement de contrôle<small>P1 à P5 · 5 principes</small></span><span class="stk" style="width:100%"><i class="sc" style="flex:1">1</i><i class="sm" style="flex:1">1</i><i class="sh" style="flex:3">3</i></span></div><div class="cs"><span class="nm">Évaluation des risques<small>P6 à P9 · 4 principes</small></span><span class="stk" style="width:80%"><i class="sc" style="flex:2">2</i><i class="sh" style="flex:2">2</i></span></div><div class="cs"><span class="nm">Activités de contrôle<small>P10 à P12 · 3 principes</small></span><span class="stk" style="width:60%"><i class="sc" style="flex:2">2</i><i class="sh" style="flex:1">1</i></span></div><div class="cs"><span class="nm">Information et communication<small>P13 à P15 · 3 principes</small></span><span class="stk" style="width:60%"><i class="sc" style="flex:1">1</i><i class="sh" style="flex:2">2</i></span></div><div class="cs"><span class="nm">Pilotage<small>P16 et P17 · 2 principes</small></span><span class="stk" style="width:40%"><i class="sc" style="flex:1">1</i><i class="sm" style="flex:1">1</i></span></div></div><div class="leg"><span><i class="sc"></i>Faiblesse constatée dans le cas (7)</span><span><i class="sm"></i>Constat + hypothèse (2)</span><span><i class="sh"></i>À vérifier (8)</span></div><p class="meta">Les faiblesses certaines touchent surtout l'environnement de contrôle (rôles imprécis) et les activités de contrôle (pièces incomplètes, critères non harmonisés). Appréciation provisoire, fondée sur les seuls faits du cas.</p></div>
+    <div class="card" data-anim title="Cliquer pour rejouer l'animation"><h3 class="ct">Cartographie des risques</h3><div class="cwrap"><span class="ay">Gravité</span><div><div class="carto" role="img" aria-label="Cartographie : R03 et R07 en zone critique, R01, R02, R05, R06 et R08 en zone élevée, R04 en zone modérée"><span class="ax">5</span><span class="cl mod" title="P 1 × G 5 = 5"></span><span class="cl high" title="P 2 × G 5 = 10">R06</span><span class="cl high" title="P 3 × G 5 = 15"></span><span class="cl crit" title="P 4 × G 5 = 20">R03</span><span class="cl crit" title="P 5 × G 5 = 25"></span><span class="ax">4</span><span class="cl low" title="P 1 × G 4 = 4"></span><span class="cl mod" title="P 2 × G 4 = 8"></span><span class="cl high" title="P 3 × G 4 = 12">R05</span><span class="cl crit" title="P 4 × G 4 = 16">R07</span><span class="cl crit" title="P 5 × G 4 = 20"></span><span class="ax">3</span><span class="cl low" title="P 1 × G 3 = 3"></span><span class="cl mod" title="P 2 × G 3 = 6"></span><span class="cl mod" title="P 3 × G 3 = 9">R04</span><span class="cl high" title="P 4 × G 3 = 12">R02 R08</span><span class="cl high" title="P 5 × G 3 = 15">R01</span><span class="ax">2</span><span class="cl low" title="P 1 × G 2 = 2"></span><span class="cl low" title="P 2 × G 2 = 4"></span><span class="cl mod" title="P 3 × G 2 = 6"></span><span class="cl mod" title="P 4 × G 2 = 8"></span><span class="cl high" title="P 5 × G 2 = 10"></span><span class="ax">1</span><span class="cl low" title="P 1 × G 1 = 1"></span><span class="cl low" title="P 2 × G 1 = 2"></span><span class="cl low" title="P 3 × G 1 = 3"></span><span class="cl low" title="P 4 × G 1 = 4"></span><span class="cl mod" title="P 5 × G 1 = 5"></span><span class="ax"></span><span class="ax">1</span><span class="ax">2</span><span class="ax">3</span><span class="ax">4</span><span class="ax">5</span></div><p class="axl">Probabilité</p></div></div><p class="meta">Deux risques critiques (R03, R07) : tout se joue au moment de l'octroi.</p></div>
+    <div class="card" data-anim title="Cliquer pour rejouer l'animation"><h3 class="ct">Les 8 contrôles par nature</h3><div class="nat" role="img" aria-label="8 contrôles : 3 préventifs, 3 détectifs, 2 détectifs et correctifs"><i class="np" style="flex:3">3</i><i class="nd" style="flex:3">3</i><i class="nc" style="flex:2">2</i></div><div class="leg"><span><i class="np"></i>Préventifs : C01, C02, C03</span><span><i class="nd"></i>Détectifs : C05, C07, C08</span><span><i class="nc"></i>Détectifs et correctifs : C04, C06</span></div><p class="meta">Les préventifs agissent avant la décision de crédit ; les détectifs repèrent les problèmes après coup.</p></div>
+    <div class="card" data-anim title="Cliquer pour rejouer l'animation"><h3 class="ct">Nombre de contrôles par risque</h3><div class="cov" role="img" aria-label="Nombre de contrôles par risque : R03 quatre, R08 trois, R01 R02 R05 R07 deux, R04 et R06 un seul"><div class="cc"><span class="v">2</span><span class="col" style="height:52px"></span><span class="cd">R01</span></div><div class="cc"><span class="v">2</span><span class="col" style="height:52px"></span><span class="cd">R02</span></div><div class="cc"><span class="v">4</span><span class="col" style="height:104px"></span><span class="cd">R03</span></div><div class="cc"><span class="v">1</span><span class="col warn" style="height:26px"></span><span class="cd">R04</span></div><div class="cc"><span class="v">2</span><span class="col" style="height:52px"></span><span class="cd">R05</span></div><div class="cc"><span class="v">1</span><span class="col warn" style="height:26px"></span><span class="cd">R06</span></div><div class="cc"><span class="v">2</span><span class="col" style="height:52px"></span><span class="cd">R07</span></div><div class="cc"><span class="v">3</span><span class="col" style="height:78px"></span><span class="cd">R08</span></div></div><p class="meta">Tous les risques sont couverts. R04 et R06 ne reposent que sur C05 : point de vigilance.</p></div>
   </div>
 </div></section>
 
@@ -426,6 +464,78 @@ function openBranch(i, scroll) {
   select({ b: i });
   if (scroll) $("#map").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+/* Pourquoi ces risques : choix d'un risque */
+const RISKS = [{"id": "R01", "title": "Octroi sur dossier incomplet ou incohérent", "category": "Crédit", "event": "Un crédit est autorisé et décaissé alors que des pièces obligatoires manquent ou que les informations du dossier se contredisent (identité, activité, revenus, garanties).", "causes": "Directes : pièces incomplètes (fait du cas) ; informations incohérentes (fait du cas). Indirectes : pression sur les délais ; absence de liste de pièces obligatoires opposable (hypothèse à vérifier).", "justification": "P=5 : le défaut de complétude figure parmi les faits du cas, il est donc déjà observé. G=3 : impact limité par dossier mais cumulatif ; il devient plus lourd si les dossiers concernés sont de montant élevé (à vérifier).", "recommendation": "Checklist obligatoire des pièces ; blocage du dossier tant qu'une pièce obligatoire manque ; conservation de la preuve du contrôle (C01).", "basis": "Fait du cas"}, {"id": "R02", "title": "Décisions d'octroi selon des critères non harmonisés", "category": "Crédit", "event": "Des dossiers comparables reçoivent des décisions différentes selon le décideur ou l'agence, sans grille commune d'acceptation.", "causes": "Directes : critères non harmonisés (fait du cas). Indirectes : politique de crédit non formalisée ou non diffusée ; absence de comité de crédit structuré (hypothèse à vérifier).", "justification": "P=4 : l'hétérogénéité est un fait du cas, mais sa fréquence exacte est inconnue. G=3 : effet progressif sur la qualité du portefeuille, sans choc immédiat.", "recommendation": "Grille d'analyse commune et critères documentés ; revue indépendante des décisions dérogatoires (C02, C06).", "basis": "Fait du cas"}, {"id": "R03", "title": "Dégradation du portefeuille sous pression des volumes", "category": "Crédit", "event": "Des objectifs de production fondés sur le volume conduisent à accepter des dossiers plus risqués ; la qualité du portefeuille se dégrade avec un décalage dans le temps.", "causes": "Directes : objectifs de volumes en tension avec la qualité (fait du cas). Indirectes : rémunération ou évaluation des commerciaux sans composante qualité (hypothèse à vérifier) ; croissance sans suivi de la répartition des expositions (hypothèse à vérifier) ; arbitrage direction non formalisé.", "justification": "P=4 : la tension volume/qualité est un fait du cas et les incitations jouent dans le sens du volume. G=5 : atteinte potentielle à la viabilité de la stratégie de croissance et à la liquidité par effet de cascade.", "recommendation": "Intégrer un critère de qualité aux objectifs commerciaux ; revue trimestrielle ; suivi de la concentration (C06, C07).", "basis": "Fait du cas"}, {"id": "R04", "title": "Retards de remboursement détectés tardivement", "category": "Crédit", "event": "Des échéances impayées ne sont pas repérées ou escaladées à temps ; le traitement amiable intervient trop tard.", "causes": "Directes : suivi des anomalies insuffisamment formalisé (fait du cas), pouvant retarder la détection des échéances impayées. Indirectes : absence de calendrier d'alertes ; responsabilités de relance mal réparties (hypothèses à vérifier).", "justification": "P=3 : le cas établit un suivi des anomalies insuffisamment formalisé, indice indirect de faiblesse du suivi, sans préciser que des retards ont déjà été détectés tardivement. G=3 : impact croissant avec la durée du retard.", "recommendation": "État périodique des échéances et retards ; chaque alerte attribuée à un responsable et suivie jusqu'à résolution (C05).", "basis": "Hypothèse signalée"}, {"id": "R05", "title": "Tension de trésorerie liée à l'accélération des décaissements", "category": "Liquidité", "event": "La cadence des décaissements dépasse les encaissements et les ressources disponibles, sans anticipation par la fonction finance.", "causes": "Directes : volonté d'accélérer les décisions pour augmenter les volumes (fait du cas). Indirectes : absence de lien entre plan de production et plan de trésorerie (hypothèse à vérifier).", "justification": "P=3 : la croissance recherchée accroît l'exposition mais aucune donnée de trésorerie n'est fournie. G=4 : une rupture de liquidité affecte l'ensemble de l'activité.", "recommendation": "Prévision glissante de trésorerie ; seuil d'escalade interne validé par la direction après analyse des flux (C05, C08).", "basis": "Hypothèse signalée"}, {"id": "R06", "title": "Inadéquation entre échéances des crédits et ressources", "category": "Liquidité", "event": "Les crédits accordés ont des échéances plus longues que les ressources mobilisées, créant un besoin de refinancement récurrent.", "causes": "Directes : développement du financement sans cadrage des ressources (hypothèse à vérifier). Indirectes : concentration des sources de refinancement (hypothèse à vérifier).", "justification": "P=2 : situation non établie par le cas, retenue comme risque structurel de la croissance. G=5 : une impasse de refinancement pourrait interrompre l'activité.", "recommendation": "Tableau périodique des échéances des crédits et des ressources mobilisées ; identification des écarts de maturité et des sources de refinancement concentrées ; écarts significatifs soumis à la direction (C05).", "basis": "Hypothèse signalée"}, {"id": "R07", "title": "Décision hors délégation ou contournement du circuit d'autorisation", "category": "Opérationnel", "event": "Un crédit est autorisé par une personne ou une instance non habilitée, ou le même collaborateur constitue, analyse et valide un dossier.", "causes": "Directes : responsabilités d'autorisation imprécises (fait du cas). Indirectes : absence de matrice de délégation signée ; conflit d'intérêts lié aux objectifs commerciaux.", "justification": "P=4 : l'imprécision des responsabilités est un fait du cas. G=4 : le contournement atteint à la fois le risque de crédit, la conformité et la réputation.", "recommendation": "Matrice des délégations signée ; contrôle de l'habilitation avant validation ; interdiction de décaisser sans décision valide (C02, C03).", "basis": "Fait du cas"}, {"id": "R08", "title": "Anomalies non remontées et données du dossier de mauvaise qualité", "category": "Opérationnel", "event": "Des anomalies relevées sur les dossiers ne sont ni tracées ni escaladées ; les mêmes erreurs se répètent.", "causes": "Directes : suivi des anomalies insuffisamment formalisé et informations incohérentes (faits du cas). Indirectes : absence d'outil de registre ; absence de culture de remontée (hypothèse à vérifier).", "justification": "P=4 : la formalisation insuffisante est un fait du cas. G=3 : pas de perte directe, mais effet multiplicateur sur les autres risques.", "recommendation": "Registre central des anomalies avec cause, criticité, responsable, échéance, preuve et validation de clôture ; contrôle du reporting avant diffusion (C04, C08).", "basis": "Fait du cas"}];
+const LV = { R01:"Élevé · 15", R02:"Élevé · 12", R03:"Critique · 20", R04:"Modéré · 9", R05:"Élevé · 12", R06:"Élevé · 10", R07:"Critique · 16", R08:"Élevé · 12" };
+const pick = $("#pick"), why = $("#why");
+function showRisk(id) {
+  const x = RISKS.find(r => r.id === id);
+  pick.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.id === id)));
+  why.replaceChildren(); why.style.animation = "none"; void why.offsetWidth; why.style.animation = "";
+  const hd = h("div", "hd"); hd.append(h("b", "", x.id + " · " + x.title), h("span", "tag", x.category), h("span", "tag", LV[x.id]), h("span", "tag", x.basis));
+  why.append(hd);
+  [["D'où vient ce risque", x.causes], ["Pourquoi ces notes P et G", x.justification], ["Ce qui peut arriver", x.event]].forEach(([t, v]) => { const b = h("div", "bx"); b.append(h("h3", "", t), h("p", "", v)); why.append(b); });
+  const rp = h("div", "bx"); rp.style.gridColumn = "1/-1"; rp.append(h("h3", "", "Réponse prévue"), h("p", "", x.recommendation)); why.append(rp);
+  wrapTerms(why);
+}
+RISKS.forEach(x => { const b = h("button", "", x.id); b.type = "button"; b.dataset.id = x.id; b.setAttribute("role", "tab"); b.onclick = () => showRisk(x.id); pick.append(b); });
+
+/* Termes financiers : un clic affiche une définition d'une phrase */
+const GLOSS = {"COSO 2013": "Référentiel international du contrôle interne qui l'organise en 5 composantes et 17 principes.", "criticité": "Produit de la probabilité par la gravité (P × G, de 1 à 25) qui classe un risque en faible, modéré, élevé ou critique.", "probabilité": "Chance, notée de 1 à 5, que le risque se réalise sur la période étudiée.", "gravité": "Ampleur, notée de 1 à 5, des conséquences si le risque se réalise.", "contrôle interne": "Dispositif qui donne une assurance raisonnable que l'organisme atteint ses objectifs en maîtrisant ses risques.", "charte d'appétence": "Document qui fixe le niveau de risque que l'organisme accepte, accepte sous conditions ou refuse.", "appétence": "Niveau de risque qu'un organisme accepte de prendre pour atteindre ses objectifs, fixé par la direction.", "RACI": "Tableau qui indique pour chaque activité qui réalise, qui est responsable final, qui est consulté et qui est informé.", "cartographie": "Matrice qui place chaque risque selon sa probabilité et sa gravité pour faire ressortir les priorités.", "préventifs": "Contrôles qui agissent avant la décision pour empêcher le risque de se produire.", "détectifs": "Contrôles qui repèrent un problème après coup pour pouvoir le corriger.", "délégation": "Pouvoir de décision confié à une personne ou une instance, dans des limites fixées par écrit.", "TPE": "Très petite entreprise : moins de 10 salariés et un chiffre d'affaires limité.", "pertes attendues": "Perte moyenne prévisible sur un portefeuille de crédits : EL = PD × LGD × EAD.", "provisions": "Montants mis de côté pour couvrir les pertes probables sur les crédits, selon la norme IFRS 9.", "IFRS 9": "Norme comptable qui impose de provisionner les crédits selon leur dégradation, en trois stades.", "PD": "Probabilité de défaut : chance qu'un emprunteur ne rembourse pas sur une période donnée.", "LGD": "Perte en cas de défaut : part du montant prêté qui est perdue quand l'emprunteur fait défaut.", "stress test": "Simulation d'un scénario défavorable, comme une récession, pour mesurer la hausse des pertes.", "liquidité": "Capacité à disposer de trésorerie au bon moment pour faire face à ses engagements.", "risque de crédit": "Risque qu'un emprunteur ne rembourse pas tout ou partie de son prêt.", "dysfonctionnements": "Problèmes constatés dans le cas (D1 à D5) dont le projet déduit les risques.", "séparation des fonctions": "Une même personne ne doit pas à la fois constituer, analyser et autoriser un dossier."};
+const keys = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
+const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const RX = new RegExp("(^|[^\\p{L}])(" + keys.map(esc).join("|") + ")(?![\\p{L}])", "iu");
+function wrapTerms(root) {
+  const seen = new Set();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest(".term,button,script,style,svg,pre,.tip") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    let n = node, m;
+    while (n && (m = RX.exec(n.nodeValue))) {
+      const word = m[2], key = keys.find(k => k.toLowerCase() === word.toLowerCase());
+      if (seen.has(key)) { const rest = n.splitText(m.index + m[0].length); n = rest; continue; }
+      seen.add(key);
+      const start = m.index + m[1].length, after = n.splitText(start); const rest = after.splitText(word.length);
+      const b = document.createElement("button"); b.type = "button"; b.className = "term"; b.textContent = word; b.dataset.k = key;
+      after.replaceWith(b); n = rest;
+    }
+  });
+}
+let tip = null;
+document.addEventListener("click", e => {
+  const t = e.target.closest(".term");
+  if (tip) { tip.remove(); tip = null; }
+  if (!t) return;
+  e.stopPropagation();
+  tip = h("div", "tip"); tip.setAttribute("role", "tooltip"); tip.append(h("b", "", t.dataset.k.charAt(0).toUpperCase() + t.dataset.k.slice(1)), document.createTextNode(GLOSS[t.dataset.k]));
+  document.body.append(tip);
+  const r = t.getBoundingClientRect(), w = tip.offsetWidth, hh = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+  tip.style.top = (r.bottom + hh + 12 > innerHeight ? r.top - hh - 6 : r.bottom + 6) + "px";
+}, true);
+addEventListener("keydown", e => { if (e.key === "Escape" && tip) { tip.remove(); tip = null; } });
+addEventListener("scroll", () => { if (tip) { tip.remove(); tip = null; } }, { passive: true });
+document.querySelectorAll(".intro,.story p,.duo .meta,.lvls p,.charts .meta,.list .bd").forEach(wrapTerms);
+const _render = render; render = info => { _render(info); wrapTerms(panel); };
+showRisk("R03");
 select({ center: true });
+
+
+/* Animations des graphiques : lancées à l'apparition, rejouées au clic */
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+  document.body.classList.add("anim");
+  const stag = (sel, root, step) => root.querySelectorAll(sel).forEach((e, i) => e.style.setProperty("--d", (i * step).toFixed(2) + "s"));
+  document.querySelectorAll("[data-anim]").forEach(c => {
+    stag(".stk", c, .15); stag(".nat", c, 0); stag(".rb", c, .09); stag(".cc", c, .1); stag(".lvls>div", c, .2);
+    c.querySelectorAll(".rb").forEach(rb => { const d = rb.style.getPropertyValue("--d"); rb.querySelectorAll(".tr i,.lv").forEach(e => e.style.setProperty("--d", d)); });
+    c.querySelectorAll(".cc").forEach(cc => { const d = cc.style.getPropertyValue("--d"); cc.querySelectorAll(".col,.v").forEach(e => e.style.setProperty("--d", d)); });
+    c.querySelectorAll(".stk").forEach(st => { const d = st.style.getPropertyValue("--d"); st.querySelectorAll("i").forEach(e => e.style.setProperty("--d", d)); });
+    c.querySelectorAll(".cl").forEach((e, i) => e.style.setProperty("--d", ((i % 5 + Math.floor(i / 5)) * .07).toFixed(2) + "s"));
+    c.addEventListener("click", e => { if (e.target.closest("button,a")) return; c.classList.remove("in"); void c.offsetWidth; c.classList.add("in"); });
+  });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .35 });
+  document.querySelectorAll("[data-anim]").forEach(c => io.observe(c));
+}
 }
 </script>
