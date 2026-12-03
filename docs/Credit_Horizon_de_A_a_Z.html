@@ -1,0 +1,366 @@
+<title>Crédit Horizon de A à Z</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, explication d'un projet académique à un jury ou un lecteur qui le découvre
+   IDEA une carte de navigation : le projet au centre, huit routes colorées, chaque arrêt documenté
+   PICTURE la carte mentale SVG, grande, avec le panneau de lecture fixé à droite
+   COLOUR nuit violet-bleu, encre claire, une couleur vive par branche
+   TYPE Outfit (titres) + Inter (texte) + JetBrains Mono (formules)
+   LAYOUT laptop : en-tête, frise A→Z pleine largeur, carte + panneau ; téléphone : frise puis liste dépliable */
+:root{color-scheme:dark;--bg:#0d0b1f;--bg2:#141233;--card:#1a1840;--line:#302d63;--ink:#eceafd;--mute:#a9a5d1;--accent:#8b7bff}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(1200px 700px at 15% -10%,#3a1f7a 0%,transparent 60%),radial-gradient(1000px 600px at 100% 0%,#173a7a 0%,transparent 55%),linear-gradient(180deg,#120f2b,var(--bg) 40%);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1440px;margin:0 auto}
+header.band{padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px));padding-bottom:8px}
+.ctx{color:var(--mute);font-size:15px;margin:0 0 6px}
+h1{font:700 clamp(34px,5vw,52px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+.intro{max-width:78ch;color:#d6d3f5;margin:0;font-size:17px}
+.az{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
+.az button{width:100%;height:100%;text-align:left;background:color-mix(in srgb,var(--c) 14%,var(--bg2));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:12px;color:var(--ink);padding:12px 12px 14px;font:inherit;cursor:pointer;position:relative}
+.az button:hover,.az button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 30%,var(--bg2));border-color:var(--c)}
+.az .k{display:block;font:600 13px Outfit,sans-serif;color:var(--c);margin-bottom:2px}
+.az b{display:block;font:600 15px/1.25 Outfit,sans-serif}
+.az small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:4px}
+.az li:not(:last-child) button::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:13px;z-index:2}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.map{background:color-mix(in srgb,var(--bg2) 70%,transparent);border:1px solid var(--line);border-radius:16px;padding:8px}
+.map svg{display:block;width:100%;height:auto}
+.map svg text{paint-order:stroke;stroke:#100e27;stroke-width:4px;stroke-linejoin:round}
+.node{cursor:pointer;outline:none}
+.node:focus-visible .hit,.node:hover .hit{stroke:#fff;stroke-width:2}
+.leaf .hit{fill:transparent;stroke:transparent}
+.node.sel .hit{stroke:#fff;stroke-width:2.5}
+.dim{opacity:.22;transition:opacity .2s}
+.panel{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;max-height:calc(100vh - 32px);overflow:auto}
+.chip{display:inline-block;font:600 13px Outfit,sans-serif;color:var(--bg);background:var(--c);border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.panel h2{font:600 26px/1.15 Outfit,sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+.panel p{margin:0 0 12px}
+.panel h3{font:600 14px Outfit,sans-serif;color:var(--mute);margin:16px 0 4px}
+pre{background:#0b0a1c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.5 "JetBrains Mono",monospace;color:#cfe3ff;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+.file{font:13px "JetBrains Mono",monospace;color:#cfe3ff;overflow-wrap:anywhere}
+.jury{border-left:3px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:0 8px 8px 0}
+.kids{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.kids button{font:13px Inter,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:8px;padding:5px 9px;cursor:pointer}
+.kids button:hover,.kids button:focus-visible{border-color:var(--c);outline:none}
+.list{display:none}
+.list details{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;margin-bottom:10px}
+.list summary{cursor:pointer;padding:14px 16px;font:600 18px Outfit,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.list summary::after{content:"+";color:var(--c)}
+.list details[open]>summary::after{content:"−"}
+.list .bd{padding:0 16px 14px}
+.list .lf{border-top:1px solid var(--line);padding:12px 0 2px}
+.list .lf h3{font:600 16px Outfit,sans-serif;margin:0 0 4px;color:var(--c)}
+.list .lf p{margin:0 0 8px;font-size:15px}
+.meta{font-size:14px;color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.pg-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pg-head h2{font:600 22px Outfit,sans-serif;margin:0}
+.pg-head b{font:700 30px Outfit,sans-serif;color:#b9adff;white-space:nowrap}
+.bar{height:12px;border-radius:6px;background:#2a2758;margin:10px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8b7bff,#4f8cff);border-radius:6px}
+.pg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px}
+.pg-cols h3{font:600 15px Outfit,sans-serif;color:var(--mute);margin:4px 0 4px}
+.pg-cols ul{list-style:none;margin:0 0 8px;padding:0}
+.pg-cols li{padding:3px 0 3px 26px;position:relative;font-size:15px}
+.pg-cols li::before{position:absolute;left:0;top:3px;width:18px;text-align:center;font-weight:700}
+.done li::before{content:"✓";color:#34d399}
+.wip li::before{content:"◐";color:#facc15}
+.todo li::before{content:"○";color:var(--mute)}
+button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:1180px){.az{grid-template-columns:repeat(4,minmax(0,1fr))}.az li:nth-child(4) button::after{content:none}}
+@media(max-width:999px){.main{display:none}.list{display:block}}
+@media(max-width:520px){.az{grid-template-columns:repeat(2,minmax(0,1fr))}.az li:nth-child(2n) button::after{content:none}.az small{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="band"><div class="wrap">
+  <p class="ctx">EMSI Tanger · Génie Financier, 5e année · Module « Contrôle et gestion des risques financiers » · 2026-2027</p>
+  <h1>Crédit Horizon de A à Z</h1>
+  <p class="intro">Un organisme fictif qui finance des très petites entreprises veut grandir vite sans perdre le contrôle de ses risques. Ce projet en fait le diagnostic, propose un dispositif de contrôle interne, puis le rend utilisable dans une plateforme web. Cliquez sur une étape ou sur un nœud de la carte pour tout comprendre.</p>
+</div></header>
+
+<section class="band" aria-label="État d'avancement" style="padding-top:22px;padding-bottom:6px"><div class="wrap">
+  <div class="prog">
+    <div class="pg-head"><h2>État d'avancement au 3 décembre 2026</h2><b>≈ 90 %</b></div>
+    <div class="bar" role="img" aria-label="Avancement estimé à 90 pour cent"><i style="width:90%"></i></div>
+    <div class="pg-cols">
+      <div><h3>Réalisé</h3><ul class="done">
+        <li>Diagnostic : 8 risques cotés, cartographie, RACI, COSO</li>
+        <li>Dispositif : charte, 8 contrôles, plan d'action</li>
+        <li>Rapport final de 87 pages et version au modèle EMSI</li>
+        <li>Plateforme web et site autonome</li>
+        <li>Chaîne de données vérifiée (SBA 7(a))</li>
+        <li>Support de soutenance de 14 diapositives</li>
+      </ul></div>
+      <div><h3>En cours</h3><ul class="wip"><li>Validation du rapport par l'encadrante</li></ul>
+      <h3>Reste à faire</h3><ul class="todo">
+        <li>Intégrer les remarques de l'encadrante</li>
+        <li>Répéter la soutenance (chronométrée)</li>
+        <li>Déposer la version définitive</li>
+      </ul></div>
+    </div>
+    <p class="meta" style="margin:10px 0 0">Pourcentage estimé par l'équipe. Les huit branches ci-dessous sont terminées ; elles résument tout le projet.</p>
+  </div>
+</div></section>
+
+<section class="band" aria-label="Parcours du projet de A à Z" style="padding-top:20px"><div class="wrap">
+  <ol class="az" id="az"></ol>
+  <p class="hint">Astuce : chaque nœud se sélectionne aussi au clavier (Tab, puis Entrée).</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="main">
+    <div class="map" id="map" aria-label="Carte mentale du projet"></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <div class="list" id="list"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Réalisé par Fatima Zahrae CHAKIB et Inass MOUICHOU · Encadrante : Mme Zineb ELMENZHI. Les contenus reprennent le rapport, le code et les données du dépôt du projet.</div></footer>
+
+<script>
+{
+const R = "Credit_Horizon_Rapport_Academique_final.pdf";
+const CENTER = {
+  t: "Crédit Horizon",
+  x: "Projet académique sur un organisme fictif de financement des TPE. Le cas décrit cinq dysfonctionnements dans l'octroi de crédit. Le projet répond en trois temps : un diagnostic des risques, un dispositif de contrôle interne qualitatif (charte, rôles, contrôles, plan d'action), puis une plateforme web qui rend ce dispositif utilisable, complétée par une mesure chiffrée facultative du risque de crédit sur des données publiques vérifiées.",
+  jury: "Crédit Horizon montre qu'un organisme de financement des TPE peut concilier croissance et prudence en remplaçant des arbitrages implicites par des règles explicites : une charte d'appétence, des rôles séparés et des contrôles vérifiables, que notre plateforme rend applicables au quotidien.",
+  o: "Tout le dépôt du projet : rapport, plateforme web, site autonome et chaîne de données.",
+  fi: "credit-horizon/README.md"
+};
+const B = [
+ {id:"pb",n:"Problématique",c:"#a78bfa",az:"La question de départ",azs:"Le cas et ce qu'il faut résoudre",
+  x:"Le point de départ : un cas court, des dysfonctionnements constatés et une question à laquelle tout le projet répond.",o:"Rapport, chapitre 1 et méthodologie (chapitre 3).",fi:R,L:[
+  ["Le cas Crédit Horizon","Organisme fictif qui finance des très petites entreprises (TPE) et souhaite accélérer sa croissance. Le cas est volontairement court : tout ce qui n'est pas écrit est traité comme une hypothèse.","","Rapport, chapitre 1",R],
+  ["Cinq dysfonctionnements","D1 dossiers aux pièces incomplètes ; D2 décisions selon des critères non harmonisés ; D3 suivi des anomalies insuffisamment formalisé ; D4 objectifs de volume en tension avec la qualité ; D5 informations incohérentes et autorisations imprécises.","","Rapport, chapitre 1",R],
+  ["Conflit d'objectifs","Chaque fonction a un objectif légitime mais différent : la fonction commerciale vise le volume, la fonction risques la qualité, la finance la liquidité, la direction générale arbitre. Sans règle, le volume l'emporte.","","Rapport, chapitres 1 et 4",R],
+  ["Question centrale","Comment Crédit Horizon peut-il concilier la croissance de son activité et la maîtrise de ses risques grâce à un dispositif de contrôle interne adapté ?","","Rapport, introduction et chapitre 1",R],
+  ["Thèse défendue","Remplacer des arbitrages implicites par des règles explicites : une charte d'appétence, une répartition claire des rôles (RACI) et des contrôles vérifiables. Le contrôle interne devient une condition de la croissance durable, pas un frein.","","Rapport, conclusion générale",R],
+  ["Hypothèses H1 à H6","Informations ajoutées car absentes du cas, toujours signalées. Exemples : H1 quatre fonctions distinctes existent ; H2 le statut juridique est inconnu, donc les textes de Bank Al-Maghrib ne sont pas présumés applicables ; H6 aucune donnée chiffrée sur le portefeuille, les cotes P et G sont qualitatives.","","Rapport, chapitre 3 (tableau des hypothèses)",R],
+  ["Références","Référentiel COSO 2013 (contrôle interne), cours du module, textes de Bank Al-Maghrib et de l'AMMC présentés au conditionnel selon le statut possible de l'organisme.","","Rapport, chapitre 2 et annexe E",R],
+  ["Périmètre qualitatif","La fiche du projet demande une charte sans modèle PD/LGD : les chapitres 1 à 5 restent qualitatifs. La mesure chiffrée est placée dans l'annexe G, facultative.","","Rapport, chapitre 5 et annexe G",R],
+  ["Lien avec le cours","Une annexe met chaque partie du rapport en correspondance avec les notions du module.","","Rapport, annexe F",R]]},
+ {id:"nm",n:"Notions métier",c:"#60a5fa",az:"Les notions",azs:"Le vocabulaire du risque",
+  x:"Les concepts de finance et de contrôle interne qu'il faut connaître pour lire le projet, expliqués simplement.",o:"Rapport, chapitre 2 ; module Cours et révision du site.",fi:"credit-horizon-site/src/logic/course.ts",L:[
+  ["Risque de crédit","Le risque qu'un emprunteur ne rembourse pas tout ou partie de son prêt. Dans le projet : R01 à R04.","","Rapport, chapitres 2 et 4",R],
+  ["Risque de liquidité","Le risque de ne pas avoir assez de trésorerie au bon moment, par exemple si les décaissements vont plus vite que les ressources. Dans le projet : R05 et R06.","","Rapport, chapitres 2 et 4",R],
+  ["Risque opérationnel","Le risque de perte lié à une défaillance des processus, des personnes ou des systèmes : décision hors délégation (R07), anomalies non remontées (R08).","","Rapport, chapitres 2 et 4",R],
+  ["Criticité P × G","On note la probabilité (P) et la gravité (G) de 1 à 5. Leur produit donne la criticité, de 1 à 25, puis un niveau.","Criticité = P × G\n1–4 Faible · 5–9 Modéré · 10–15 Élevé · 16–25 Critique","Rapport, section 3.4 ; plateforme","credit-horizon/src/lib/scoring.ts"],
+  ["Contrôle interne (COSO 2013)","Un dispositif qui donne une assurance raisonnable que l'organisme atteint ses objectifs. Le COSO 2013 l'organise en 5 composantes et 17 principes.","5 composantes : environnement de contrôle, évaluation des risques, activités de contrôle, information et communication, pilotage","Rapport, chapitre 2 et annexe C",R],
+  ["Appétence au risque","Le niveau de risque qu'un organisme accepte de prendre pour atteindre ses objectifs. Ici, une charte de treize articles en trois niveaux : accepté sous contrôle, autorisation renforcée, inacceptable.","","Rapport, chapitre 5",R],
+  ["Matrice RACI","Un tableau qui dit, pour chaque activité, qui Réalise (R), qui est Responsable final (A), qui est Consulté (C) et qui est Informé (I).","Règle : un seul A par activité","Rapport, chapitre 4",R],
+  ["Séparation des fonctions","Une même personne ne doit pas à la fois constituer un dossier, l'analyser et l'autoriser. C'est le contrôle C03.","","Rapport, chapitres 4 et 5",R],
+  ["Préventif, détectif, correctif","Un contrôle préventif agit avant la décision, un détectif repère un problème après coup, un correctif le répare.","","Rapport, chapitre 5",R],
+  ["Perte attendue (EL)","La perte moyenne qu'on peut prévoir sur un crédit. Elle combine la probabilité de défaut (PD), la part perdue en cas de défaut (LGD) et le montant exposé (EAD).","EL = PD × LGD × EAD","Rapport, annexe G ; site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
+  ["Provisions et stades","Selon IFRS 9, l'encours est classé en 3 stades : sain (perte sur 12 mois), dégradé (perte sur toute la durée) et en défaut.","Provision = E1 × PD × LGD + E2 × PD(durée) × LGD + E3 × LGD\nPD(durée) = 1 − (1 − PD)^années","Site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
+  ["Stress test","On simule un scénario défavorable (PD multipliée, LGD augmentée, choc sur un secteur, défaut d'une grosse contrepartie) pour voir de combien les provisions augmentent.","","Rapport, annexe G ; site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
+  ["Concentration","Mesure si le portefeuille dépend trop de quelques secteurs. L'indice HHI additionne le carré des parts de chaque secteur : plus il est élevé, plus le portefeuille est concentré.","HHI = Σ (part du secteur)²","Site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"]]},
+ {id:"ou",n:"Outils",c:"#22d3ee",az:"Les outils",azs:"Ce qui a servi à construire",
+  x:"Chaque outil et son rôle précis dans ce projet.",o:"Fichiers package.json et requirements.txt.",fi:"credit-horizon/package.json",L:[
+  ["Next.js 15","Le cadre qui sert à la fois les pages de la plateforme et ses routes d'API (le serveur).","npm run dev → http://localhost:3000","Plateforme web","credit-horizon/src/app/"],
+  ["React 19","Construit l'interface en composants réutilisables (tableaux, formulaires, carte thermique).","","Plateforme web","credit-horizon/src/components/"],
+  ["TypeScript","JavaScript avec des types : il détecte les erreurs avant l'exécution. Utilisé dans les deux versions de la plateforme.","npm run typecheck","Tout le code applicatif","credit-horizon/tsconfig.json"],
+  ["Tailwind CSS","Donne le style de l'interface avec des classes courtes, sans fichiers CSS volumineux.","","Plateforme web","credit-horizon/tailwind.config.ts"],
+  ["Recharts","Dessine les graphiques du tableau de bord.","","Dashboard exécutif","credit-horizon/src/app/(app)/dashboard/page.tsx"],
+  ["PostgreSQL et PGlite","La base de données. En ligne : PostgreSQL (Supabase). En local : PGlite, un PostgreSQL embarqué qui enregistre dans ./.data, sans rien installer.","","Couche d'accès aux données","credit-horizon/src/lib/db.ts"],
+  ["bcryptjs et jose","bcryptjs chiffre les mots de passe ; jose signe la session (jeton JWT) gardée dans un cookie protégé.","","Connexion et sessions","credit-horizon/src/lib/auth.ts"],
+  ["Zod","Vérifie que les données envoyées au serveur ont la bonne forme avant tout enregistrement.","","Routes d'API","credit-horizon/src/lib/entities.ts"],
+  ["Vercel AI SDK","Relie le Risk Advisor à un modèle d'IA via la passerelle Vercel AI Gateway ou une clé Anthropic. Les clés restent côté serveur.","AI_MODEL=anthropic/claude-sonnet-4.5","Risk Advisor","credit-horizon/src/lib/ai.ts"],
+  ["jsPDF et ExcelJS","Produisent les exports : rapports PDF et classeurs Excel à plusieurs onglets.","","Rapports et exports","credit-horizon/src/lib/exports.ts"],
+  ["esbuild","Assemble le site autonome en un seul fichier HTML qui s'ouvre sans serveur.","node build.mjs","Site autonome","credit-horizon-site/build.mjs"],
+  ["Python et pandas","Téléchargent, nettoient et agrègent les données publiques de prêts (pandas 2.2.3, openpyxl pour le dictionnaire Excel).","python run.py","Chaîne de données","data-pipeline/requirements.txt"],
+  ["Power BI","Peut lire les tableaux agrégés produits par la chaîne de données (fichiers CSV).","Get Data → Text/CSV → data/marts/*.csv","Chaîne de données","data-pipeline/data/marts/"]]},
+ {id:"do",n:"Données et connexion",c:"#34d399",az:"Les données",azs:"D'où viennent les chiffres",
+  x:"Deux sortes de données : celles du rapport (risques, contrôles, COSO…) et une source publique externe de prêts réels, nettoyée et vérifiée, utilisée comme repère.",o:"Données de démarrage de la plateforme et dossier data-pipeline.",fi:"data-pipeline/README.md",L:[
+  ["Données du rapport","Les risques R01 à R08, les contrôles C01 à C08, le diagnostic COSO, la matrice RACI, la charte et le plan d'action sont repris du rapport et chargés au premier démarrage.","","Plateforme, données de démarrage","credit-horizon/src/lib/seed-data.ts"],
+  ["Données de démonstration","Les dossiers TPE, les anomalies et les historiques de cotation sont fictifs et marqués « Démo ».","","Plateforme, données de démarrage","credit-horizon/src/lib/seed-dossiers.ts"],
+  ["Source publique SBA 7(a)","Fichier officiel de l'administration américaine des petites entreprises (SBA) : un prêt par ligne, avec son issue réelle. Domaine public. Utilisé comme repère externe, jamais comme portefeuille de Crédit Horizon.","https://data.sba.gov/dataset/7a-504-foia\nidentifiant SBA-OHA-2016-08-001\nfichier FOIA_7a_FY2010_FY2019","Chaîne de données, étape 0","data-pipeline/README.md"],
+  ["Pourquoi 2010–2019","Les prêts accordés entre 2010 et 2019 sont pour la plupart arrivés à échéance : leur issue (remboursé ou perdu) est connue. Les cohortes récentes sous-estimeraient les défauts.","","Chaîne de données","data-pipeline/README.md"],
+  ["Téléchargement prouvé","Le fichier est téléchargé depuis l'URL officielle, sa taille est vérifiée, puis son empreinte SHA-256 est enregistrée dans un manifeste. Même empreinte = mêmes octets.","sha256sum fichier.csv  (Windows : Get-FileHash)","Étape 1 : ingest.py","data-pipeline/pipeline/ingest.py"],
+  ["Profilage","Toutes les colonnes sont lues comme du texte pour ne rien convertir en silence. On a trouvé 1 136 doublons, des codes écrits « P I F » au lieu de « PIF », des montants stockés en texte et des données personnelles.","pd.read_csv(..., dtype=str)","Étape 2","data-pipeline/reports/data_quality_report.md"],
+  ["Nettoyage en 9 règles","Règles numérotées appliquées dans l'ordre et comptées : espaces, doublons, codes, montants, dates, garantie, cohérence des statuts, retrait des données personnelles, champs dérivés.","","Étape 3 : clean.py","data-pipeline/pipeline/clean.py"],
+  ["Rejets tracés","Aucune ligne n'est supprimée en silence : chaque rejet est gardé avec la règle qui l'a écarté.","data/clean/rejected_rows.csv.gz","Étape 3","data-pipeline/pipeline/clean.py"],
+  ["Mesures définies une fois","Prêts résolus = remboursés + passés en perte. Taux de défaut = prêts en perte ÷ prêts résolus. Taux de perte = montant perdu ÷ montant accordé.","","Étape 4","data-pipeline/README.md"],
+  ["Tables agrégées","La plateforme ne lit jamais le gros fichier : elle lit de petites tables par cohorte, secteur, taille, durée, garantie. Un taux calculé sur moins de 100 prêts est affiché « n.s. ».","data/marts/sba_marts.json (38 Ko)","Étape 5 : marts.py","data-pipeline/pipeline/marts.py"],
+  ["Branchement à la plateforme","Le fichier agrégé est importé dans le moteur de risque de crédit, puis le site est reconstruit.","import marts from \"../../../data-pipeline/data/marts/sba_marts.json\"","Site autonome, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
+  ["Base de l'application","Avec DATABASE_URL, connexion à PostgreSQL (Supabase, pooler transactionnel). Sans elle, base PGlite locale. Le même SQL paramétré sert dans les deux cas.","DATABASE_URL=  (vide → PGlite dans ./.data)","Couche d'accès","credit-horizon/src/lib/db.ts"],
+  ["Parcours d'une requête","Le navigateur appelle une route d'API ; le serveur vérifie la session et le droit du rôle, valide les données, exécute le SQL, inscrit l'action au journal d'audit et renvoie la réponse.","","Routes d'API","credit-horizon/src/app/api/"]]},
+ {id:"fi",n:"Fonctionnement interne",c:"#fb923c",az:"Le moteur",azs:"Les calculs et les règles",
+  x:"Ce que fait la plateforme en coulisse : cotations, analyse des dossiers, droits, calculs de pertes et assistant.",o:"Dossiers src/lib et src/logic.",fi:"credit-horizon/src/lib/",L:[
+  ["Cotation d'un risque","P et G sont bornés entre 1 et 5, multipliés, puis traduits en niveau.","computeScore(p, g) = clamp(p) × clamp(g)\nlevelFromScore : ≥16 Critique, ≥10 Élevé, ≥5 Modéré","Registre et cartographie","credit-horizon/src/lib/scoring.ts"],
+  ["Zone d'appétence","Le niveau d'un risque le place dans la charte : critique = inacceptable, élevé = autorisation renforcée, sinon acceptable.","appetiteFromLevel(level)","Page Appétence","credit-horizon/src/lib/scoring.ts"],
+  ["Complétude d'un dossier","Le moteur compare les pièces exigées pour ce type de crédit avec les pièces cochées et calcule un taux.","taux = pièces présentes ÷ pièces exigées × 100","Dossiers TPE (contrôle C01)","credit-horizon/src/lib/dossier-analysis.ts"],
+  ["Incohérences","Repère par exemple un écart de plus de 20 % entre le chiffre d'affaires déclaré et celui des relevés bancaires.","écart = |CA − CA bancaire| ÷ CA","Dossiers TPE","credit-horizon/src/lib/dossier-analysis.ts"],
+  ["Points de vigilance","Des seuils indicatifs, à valider par la direction, déclenchent des alertes : montant > 50 % du CA, remboursements > 30 % du CA, endettement > 3 fois les fonds propres, entreprise de moins de 2 ans.","DEMO_THRESHOLDS","Dossiers TPE","credit-horizon/src/lib/dossier-analysis.ts"],
+  ["Échéance mensuelle","Estimation de la mensualité avec un taux indicatif de 8 % par an.","m = montant × r ÷ (1 − (1 + r)^−n),  r = 8 % ÷ 12","Dossiers TPE","credit-horizon/src/lib/dossier-analysis.ts"],
+  ["Aucune décision d'octroi","Le moteur produit une aide à l'analyse. L'avis revient à la fonction risques, la décision à l'instance délégataire (contrôle C02).","","Dossiers TPE","credit-horizon/src/lib/dossier-analysis.ts"],
+  ["Droits par rôle","Cinq rôles (administrateur, directeur, analyste, commercial, contrôleur). La matrice traduit la séparation des tâches : le commercial constitue les dossiers mais ne modifie ni le registre ni les contrôles.","can(role, \"risks.write\")","Toutes les routes d'API","credit-horizon/src/lib/permissions.ts"],
+  ["PD et LGD ajustées","On part de la PD annuelle de référence et on la multiplie par des facteurs relatifs (secteur, part garantie, durée). Même logique pour la LGD.","PD = PD réf. × f(secteur) × f(garantie) × f(durée), plafonnée à 95 %","Site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
+  ["Provisions et stress","Pour chaque segment, l'encours est réparti en stades 1, 2 et 3 puis provisionné ; un scénario de stress modifie PD, LGD ou un secteur.","","Site, page Risque de crédit","credit-horizon-site/src/logic/credit.ts"],
+  ["Risk Advisor","Un assistant qui lit les données de la plateforme et répond au format risque → lacune COSO → action → responsable → indicateur. Sans clé d'IA, un moteur d'analyse local répond à partir des mêmes données.","","Page Risk Advisor","credit-horizon/src/lib/offline-advisor.ts"],
+  ["Escalade des anomalies","Chaque anomalie a un responsable, une échéance et un niveau d'escalade N1 à N3 ; les anomalies en retard sont signalées.","","Page Suivi","credit-horizon/src/app/(app)/suivi/page.tsx"]]},
+ {id:"ap",n:"Le livrable",c:"#f472b6",az:"Les livrables",azs:"Rapport et plateforme",
+  x:"Ce qui est remis : un rapport académique, un support de soutenance et une plateforme en deux versions (application web et site autonome).",o:"Racine du dépôt et dossiers credit-horizon / credit-horizon-site.",fi:"credit_horizon_site.html",L:[
+  ["Rapport et soutenance","Rapport de 87 pages (5 chapitres, annexes A à G), une version au modèle EMSI, un support de 14 diapositives et un guide de soutenance.","","Racine du dépôt",R],
+  ["Application web","Version complète avec connexion, base de données et rôles. Se lance en local.","cd credit-horizon && npm install && npm run dev","Dossier credit-horizon","credit-horizon/README.md"],
+  ["Site autonome","Toute la plateforme dans un seul fichier HTML, sans serveur ; les modifications restent dans le navigateur.","","Racine du dépôt","credit_horizon_site.html"],
+  ["Dashboard exécutif","Indicateurs clés, répartition des risques par catégorie et par niveau, évolution des scores, top 5, actions en attente.","","Module 1","credit-horizon/src/app/(app)/dashboard/page.tsx"],
+  ["Registre et cartographie","Ajout, modification, recherche des risques ; score calculé automatiquement ; matrice thermique 5 × 5.","","Modules 2 et 3","credit-horizon/src/app/(app)/risques/page.tsx"],
+  ["Dossiers TPE","Formulaire complet, grille de vérification C01, complétude, incohérences, vigilance, déclaration d'anomalie en un clic.","","Module 4","credit-horizon/src/app/(app)/dossiers/page.tsx"],
+  ["COSO et contrôles","Les 17 principes avec constats et recommandations ; fiches C01 à C08 et matrice de couverture.","","Modules 5 et 6","credit-horizon/src/app/(app)/controles/page.tsx"],
+  ["RACI et appétence","14 activités × 6 acteurs avec contrôle automatique de la séparation des tâches ; charte en 3 niveaux et escalade.","","Modules 7 et 8","credit-horizon/src/app/(app)/gouvernance/page.tsx"],
+  ["Suivi et plan d'action","Plan d'action P1 à P3, chaînes de recommandations, registre des anomalies.","","Page Suivi","credit-horizon/src/app/(app)/suivi/page.tsx"],
+  ["Risk Advisor","Assistant d'analyse avec 12 analyses prêtes à l'emploi.","","Module 9","credit-horizon/src/app/(app)/assistant/page.tsx"],
+  ["Rapports et exports","PDF (rapport complet, synthèse, COSO, cartographie, plan d'action), Excel multi-onglets, CSV.","","Module 10","credit-horizon/src/lib/exports.ts"],
+  ["Portefeuille et risque de crédit","Pages propres au site autonome : le portefeuille de référence SBA et le calcul des pertes, provisions et stress.","","Site autonome","credit-horizon-site/src/main.ts"],
+  ["Cours et révision","Notions des deux cours appliquées au projet, quiz et exercices corrigés.","","Site autonome","credit-horizon-site/src/logic/course.ts"]]},
+ {id:"re",n:"Résultats",c:"#facc15",az:"Les résultats",azs:"Les chiffres clés",
+  x:"Ce que le projet établit : le diagnostic, le dispositif proposé et les ordres de grandeur issus des données publiques.",o:"Rapport (chapitres 4 et 5, annexe G) et chaîne de données.",fi:R,L:[
+  ["Huit risques","Quatre de crédit, deux de liquidité, deux opérationnels.","","Rapport, chapitre 4",R],
+  ["Deux risques critiques","R03 dégradation du portefeuille sous pression des volumes (criticité 20) et R07 décision hors délégation (16). Les plus graves naissent au moment de l'octroi.","R03 = 4 × 5 = 20 · R07 = 4 × 4 = 16","Rapport, chapitre 4",R],
+  ["Cinq risques élevés, un modéré","R01 (15), R02, R05 et R08 (12), R06 (10) sont élevés ; R04 (9) est modéré. Aucun n'est faible.","","Rapport, chapitre 4",R],
+  ["Diagnostic COSO","L'environnement de contrôle et les activités de contrôle sont les composantes les plus faibles ; le pilotage reste surtout réactif.","","Rapport, chapitre 4 et annexe C",R],
+  ["Dispositif proposé","Charte de 13 articles, matrice RACI de 14 activités, 8 contrôles dont 3 préventifs, plan de 10 actions sur 12 semaines avec 8 indicateurs.","","Rapport, chapitre 5",R],
+  ["Couverture des risques","Chaque risque est couvert par au moins un contrôle ; R03 par quatre. R04 et R06 ne reposent que sur C05 : point de vigilance.","","Rapport, chapitre 5",R],
+  ["Volume de prêts SBA","478 641 prêts financés sur 2010–2019, dont 431 972 dont l'issue est connue (données au 30 septembre 2026).","","Tables agrégées","data-pipeline/data/marts/sba_marts.json"],
+  ["Taux de défaut 8,0 %","34 544 prêts passés en perte sur 431 972 prêts résolus.","34 544 ÷ 431 972 ≈ 8,0 %","Tables agrégées","data-pipeline/data/marts/sba_marts.json"],
+  ["Taux de perte 3,6 %","Montant perdu rapporté au montant accordé sur les prêts résolus.","","Tables agrégées","data-pipeline/data/marts/sba_marts.json"],
+  ["PD 1,35 % et LGD 61,2 %","PD annuelle de référence et part perdue en cas de défaut, calibrées sur ces données et utilisées comme repères.","","Moteur de risque de crédit","credit-horizon-site/src/logic/credit.ts"],
+  ["Délai avant défaut","Médiane de 56,4 mois entre l'accord et le défaut : les pertes apparaissent tard, d'où l'intérêt des contrôles à l'octroi.","","Tables agrégées","data-pipeline/data/marts/sba_marts.json"],
+  ["Portefeuille fictif de 500 M MAD","Pertes attendues de 9,49 M MAD, provisions de 21,25 M MAD, portées à 37,81 M MAD en récession sévère. Ordres de grandeur indicatifs.","","Rapport, annexe G",R]]},
+ {id:"ql",n:"Qualité et limites",c:"#f87171",az:"Le recul critique",azs:"Ce qui est fiable, ce qui ne l'est pas",
+  x:"Comment on s'assure que les résultats sont justes, et les limites à présenter honnêtement au jury.",o:"Dossiers de tests, rapport (conclusion) et rapport de qualité des données.",fi:"credit-horizon/tests/core.test.mjs",L:[
+  ["Tests de la plateforme","Cinq tests automatiques : seuils de criticité, cotations R01–R08 conformes au rapport, dossier complet transmissible sans décision d'octroi, dossier incomplet bloqué, calcul de l'échéance.","npm test · npm run typecheck · npm run build","Plateforme web","credit-horizon/tests/core.test.mjs"],
+  ["Tests des données","Six contrôles automatiques : réconciliation, totaux, taux entre 0 et 1, absence de données personnelles, empreinte SHA-256 conforme.","python -m unittest discover -s tests -t .","Chaîne de données","data-pipeline/tests/"],
+  ["Réconciliation","Lignes brutes = lignes propres + lignes rejetées.","545 751 = 544 605 + 1 146","Chaîne de données, étape 6","data-pipeline/README.md"],
+  ["Recomptage indépendant","Le taux de défaut recalculé directement sur le fichier brut donne 7,999 % contre 7,997 % : l'écart vient exactement des 10 lignes rejetées par la règle de cohérence des statuts.","","Chaîne de données, étape 6","data-pipeline/README.md"],
+  ["Traçabilité","Éditeur, URL, date, empreinte, réconciliation et rejets sont affichés dans l'onglet « Source et méthode » ; chaque action dans la plateforme est inscrite au journal d'audit.","","Site autonome et plateforme","data-pipeline/data/raw/MANIFEST.json"],
+  ["Cas fictif","Le cas est court : toutes les informations ajoutées sont des hypothèses signalées.","","Rapport, conclusion",R],
+  ["Cotes non mesurées","Les cotes P et G sont des jugements argumentés, pas des mesures statistiques.","","Rapport, conclusion",R],
+  ["Textes réglementaires","L'application des textes de Bank Al-Maghrib et de l'AMMC dépend d'un statut juridique non fourni ; ils sont présentés au conditionnel.","","Rapport, chapitre 2",R],
+  ["Repère américain","Les données SBA décrivent des prêts aux petites entreprises aux États-Unis. Elles donnent des ordres de grandeur, pas le portefeuille réel de Crédit Horizon.","","Chaîne de données ; annexe G","data-pipeline/README.md"],
+  ["Seuils indicatifs","Les seuils d'analyse des dossiers ne viennent pas du cas : ils sont paramétrables et doivent être validés par la direction.","","Dossiers TPE","credit-horizon/src/lib/dossier-analysis.ts"],
+  ["Base éphémère en ligne","Déployée sans DATABASE_URL, la base embarquée est réinitialisée à chaque redémarrage : réservé à une démonstration.","","Déploiement","credit-horizon/README.md"],
+  ["L'IA ne décide pas","Le Risk Advisor aide à l'analyse ; il ne prend jamais de décision d'octroi.","","Risk Advisor","credit-horizon/README.md"]]}
+];
+B.forEach(b => b.L = b.L.map(([t,x,f,o,fi]) => ({t,x,f,o,fi})));
+
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, txt) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt != null) e.textContent = txt; return e; };
+const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+/* Frise A → Z */
+const az = $("#az");
+B.forEach((b, i) => {
+  const li = h("li"), bt = h("button");
+  bt.type = "button"; bt.style.setProperty("--c", b.c); bt.setAttribute("aria-pressed", "false");
+  bt.append(h("span", "k", i === 0 ? "A · Étape 1" : i === B.length - 1 ? "Z · Étape 8" : "Étape " + (i + 1)), h("b", "", b.az), h("small", "", b.azs));
+  bt.addEventListener("click", () => openBranch(i, true));
+  li.append(bt); az.append(li);
+});
+
+/* Carte mentale */
+const W = 1040, CX = W / 2, BXL = 322, BXR = W - 322, LDL = 200, LDR = W - 200, STEP = 25, GAP = 34, TOP = 30;
+const left = B.slice(0, 4), right = B.slice(4);
+const sideH = s => s.reduce((a, b) => a + b.L.length * STEP, 0) + GAP * (s.length - 1);
+const H = Math.max(sideH(left), sideH(right)) + TOP * 2;
+const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Carte mentale : Crédit Horizon et ses huit branches" });
+const gLinks = el("g", { fill: "none" }), gNodes = el("g");
+svg.append(gLinks, gNodes);
+const CY = H / 2, nodes = [];
+function curve(x1, y1, x2, y2) { const mx = (x1 + x2) / 2; return `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`; }
+function mkNode(g, info, label) { g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", label); g.classList.add("node"); g.addEventListener("click", () => select(info)); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(info); } }); nodes.push({ g, info }); return g; }
+
+function layout(side, isLeft) {
+  let y = CY - sideH(side) / 2;
+  side.forEach(b => {
+    const bi = B.indexOf(b), n = b.L.length, y0 = y, by = y0 + (n - 1) * STEP / 2, bx = isLeft ? BXL : BXR;
+    const grp = el("g", { "data-b": bi });
+    gLinks.append(el("path", { d: curve(isLeft ? CX - 80 : CX + 80, CY, isLeft ? bx + 94 : bx - 94, by), stroke: b.c, "stroke-width": 3, "stroke-opacity": .85, "data-b": bi, class: "lk" }));
+    b.L.forEach((lf, j) => {
+      const ly = y0 + j * STEP, lx = isLeft ? LDL : LDR;
+      gLinks.append(el("path", { d: curve(isLeft ? bx - 94 : bx + 94, by, lx, ly), stroke: b.c, "stroke-width": 1.4, "stroke-opacity": .55, "data-b": bi, class: "lk" }));
+      const g = mkNode(el("g", { "data-b": bi }), { b: bi, l: j }, `${b.n} : ${lf.t}`);
+      g.classList.add("leaf");
+      const tw = Math.min(200, lf.t.length * 7.4 + 14);
+      g.append(el("rect", { class: "hit", x: isLeft ? lx - tw - 8 : lx - 4, y: ly - 11, width: tw + 12, height: 22, rx: 6 }));
+      g.append(el("circle", { cx: lx, cy: ly, r: 4, fill: b.c }));
+      g.append(el("text", { x: isLeft ? lx - 10 : lx + 10, y: ly + 4.5, "text-anchor": isLeft ? "end" : "start", fill: "#e4e1fb", "font-size": 13.5 }, lf.t));
+      grp.append(g);
+    });
+    const bg = mkNode(el("g", { "data-b": bi }), { b: bi }, `Branche ${b.n}`);
+    bg.append(el("rect", { class: "hit", x: bx - 94, y: by - 19, width: 188, height: 38, rx: 19, fill: b.c, stroke: "transparent" }));
+    bg.append(el("text", { x: bx, y: by + 5, "text-anchor": "middle", fill: "#0d0b1f", "font-size": 15, "font-weight": 600, "font-family": "Outfit,sans-serif", style: "stroke:none" }, b.n));
+    grp.append(bg); gNodes.append(grp);
+    y += n * STEP + GAP;
+  });
+}
+layout(left, true); layout(right, false);
+const cg = mkNode(el("g"), { center: true }, "Centre : Crédit Horizon");
+const grad = el("defs"); grad.innerHTML = '<radialGradient id="cgr" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#3b5bdb"/></radialGradient>';
+svg.prepend(grad);
+cg.append(el("rect", { class: "hit", x: CX - 80, y: CY - 44, width: 160, height: 88, rx: 44, fill: "url(#cgr)", stroke: "#c9c2ff", "stroke-width": 1.5 }));
+cg.append(el("text", { x: CX, y: CY - 2, "text-anchor": "middle", fill: "#fff", "font-size": 21, "font-weight": 700, "font-family": "Outfit,sans-serif", style: "stroke:none" }, "Crédit Horizon"));
+cg.append(el("text", { x: CX, y: CY + 20, "text-anchor": "middle", fill: "#e8e4ff", "font-size": 12.5, style: "stroke:none" }, "le projet de A à Z"));
+gNodes.append(cg);
+$("#map").append(svg);
+
+/* Panneau de détail */
+const panel = $("#panel");
+function row(title, val, cls) { const f = document.createDocumentFragment(); f.append(h("h3", "", title), h("p", cls || "", val)); return f; }
+function render(info) {
+  panel.replaceChildren();
+  if (info.center) {
+    panel.style.setProperty("--c", "#8b7bff");
+    panel.append(h("span", "chip", "Nœud central"), h("h2", "", CENTER.t), h("p", "", CENTER.x), h("h3", "", "Phrase à dire au jury"), h("p", "jury", CENTER.jury), row("Où dans le projet", CENTER.o), row("Fichier concerné", CENTER.fi, "file"));
+    const k = h("div", "kids"); B.forEach((b, i) => { const bt = h("button", "", b.n); bt.type = "button"; bt.style.setProperty("--c", b.c); bt.onclick = () => openBranch(i); k.append(bt); });
+    panel.append(h("h3", "", "Les huit branches"), k); return;
+  }
+  const b = B[info.b]; panel.style.setProperty("--c", b.c);
+  if (info.l == null) {
+    panel.append(h("span", "chip", "Branche " + (info.b + 1) + " sur 8"), h("h2", "", b.n), h("p", "", b.x), row("Où dans le projet", b.o), row("Fichier concerné", b.fi, "file"));
+    const k = h("div", "kids"); b.L.forEach((lf, j) => { const bt = h("button", "", lf.t); bt.type = "button"; bt.onclick = () => select({ b: info.b, l: j }); k.append(bt); });
+    panel.append(h("h3", "", b.L.length + " notions dans cette branche"), k); return;
+  }
+  const lf = b.L[info.l];
+  panel.append(h("span", "chip", b.n), h("h2", "", lf.t), h("p", "", lf.x));
+  if (lf.f) { panel.append(h("h3", "", "Formule ou extrait utile")); panel.append(h("pre", "", lf.f)); }
+  panel.append(row("Où dans le projet", lf.o), row("Fichier concerné", lf.fi, "file"));
+  const bk = h("div", "kids"), bb = h("button", "", "← Revenir à « " + b.n + " »"); bb.type = "button"; bb.onclick = () => select({ b: info.b }); bk.append(bb); panel.append(bk);
+}
+function select(info) {
+  render(info);
+  const bi = info.center ? null : info.b;
+  nodes.forEach(n => n.g.classList.toggle("sel", n.info === info || (!!n.info.center && !!info.center) || (n.info.b === info.b && n.info.l === info.l && !info.center && !n.info.center)));
+  svg.querySelectorAll("[data-b]").forEach(e => e.classList.toggle("dim", bi != null && +e.dataset.b !== bi));
+  az.querySelectorAll("button").forEach((bt, i) => bt.setAttribute("aria-pressed", String(i === bi)));
+}
+
+/* Liste dépliable (téléphone et petites largeurs) */
+const list = $("#list");
+const centerBox = h("details"); centerBox.style.setProperty("--c", "#8b7bff"); centerBox.open = true;
+centerBox.append(h("summary", "", "Le projet en bref"));
+const cb = h("div", "bd"); cb.append(h("p", "", CENTER.x), h("p", "jury", CENTER.jury), h("p", "meta", "Fichier concerné : " + CENTER.fi)); centerBox.append(cb); list.append(centerBox);
+B.forEach((b, i) => {
+  const d = h("details"); d.id = "br-" + b.id; d.style.setProperty("--c", b.c);
+  d.append(h("summary", "", (i + 1) + ". " + b.n));
+  const bd = h("div", "bd"); bd.append(h("p", "", b.x));
+  b.L.forEach(lf => { const x = h("div", "lf"); x.append(h("h3", "", lf.t), h("p", "", lf.x)); if (lf.f) x.append(h("pre", "", lf.f)); x.append(h("p", "meta", "Où : " + lf.o), h("p", "meta file", lf.fi)); bd.append(x); });
+  d.append(bd); list.append(d);
+});
+
+function openBranch(i, scroll) {
+  if (getComputedStyle(list).display !== "none") { const d = $("#br-" + B[i].id); d.open = true; if (scroll) d.scrollIntoView({ behavior: "smooth", block: "start" }); az.querySelectorAll("button").forEach((bt, k) => bt.setAttribute("aria-pressed", String(k === i))); return; }
+  select({ b: i });
+  if (scroll) $("#map").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+select({ center: true });
+}
+</script>
