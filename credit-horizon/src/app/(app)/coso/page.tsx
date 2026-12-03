@@ -23,7 +23,7 @@ const PRIN_FIELDS: FieldDef[] = [
   { key: "risk_ids", label: "Risques associés" },
 ];
 const ASSESS_TONE: Record<string, "red" | "amber" | "emerald" | "slate"> = { Déficient: "red", Partiel: "amber", Satisfaisant: "emerald", "Non évalué": "slate" };
-const COMP_COLORS = ["#0a4d38", "#0f7a58", "#10b981", "#2a78d6", "#6250d6"];
+const COMP_COLORS = ["#83224f", "#c0407a", "#ec7fae", "#2a78d6", "#6250d6"];
 
 export default function CosoPage() {
   const user = useUser();
@@ -59,7 +59,7 @@ export default function CosoPage() {
                 <PolarGrid stroke="#e2e8f0" />
                 <PolarAngleAxis dataKey="comp" tick={{ fontSize: 10, fill: "#475569" }} />
                 <PolarRadiusAxis domain={[0, 5]} tickCount={6} tick={{ fontSize: 9, fill: "#94a3b8" }} />
-                <Radar dataKey="Maturité" stroke="#0f7a58" fill="#10b981" fillOpacity={0.25} strokeWidth={2} dot={{ r: 4 }} />
+                <Radar dataKey="Maturité" stroke="#c0407a" fill="#ec7fae" fillOpacity={0.25} strokeWidth={2} dot={{ r: 4 }} />
                 <Tooltip />
               </RadarChart>
             </ResponsiveContainer>

@@ -41,10 +41,10 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
       <svg viewBox="0 0 64 64" className="h-9 w-9 shrink-0" aria-hidden>
-        <rect width="64" height="64" rx="14" fill="#0a4d38" />
-        <path d="M12 42 Q32 14 52 42" fill="none" stroke="#10b981" strokeWidth="5" strokeLinecap="round" />
-        <path d="M8 46h48" stroke="#d1fae5" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="32" cy="24" r="5" fill="#34d399" />
+        <rect width="64" height="64" rx="14" fill="#83224f" />
+        <path d="M12 42 Q32 14 52 42" fill="none" stroke="#ec7fae" strokeWidth="5" strokeLinecap="round" />
+        <path d="M8 46h48" stroke="#fce7f1" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="32" cy="24" r="5" fill="#f5a3c7" />
       </svg>
       {!compact && (
         <div className="leading-tight">

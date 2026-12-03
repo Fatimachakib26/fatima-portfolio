@@ -14,8 +14,8 @@ import Term from "@/components/Term";
 /* Vue d'ensemble animée : COSO, risques et contrôles, calculée sur les données en base.
    Les graphiques s'animent à l'ouverture ; « Rejouer l'animation » les relance (utile en présentation). */
 
-const NATURE_COLORS = { Constat: "#0a4d38", "Constat et hypothèse": "#10b981", "Hypothèse à vérifier": "#94a3b8" } as const;
-const CTRL_COLORS: Record<string, string> = { Préventif: "#0f7a58", Détectif: "#2a78d6", "Détectif et correctif": "#6250d6", Correctif: "#eb6834" };
+const NATURE_COLORS = { Constat: "#83224f", "Constat et hypothèse": "#ec7fae", "Hypothèse à vérifier": "#94a3b8" } as const;
+const CTRL_COLORS: Record<string, string> = { Préventif: "#c0407a", Détectif: "#2a78d6", "Détectif et correctif": "#6250d6", Correctif: "#eb6834" };
 const SHORT: Record<string, string> = {
   "Environnement de contrôle": "Environnement",
   "Évaluation des risques": "Évaluation des risques",
@@ -52,7 +52,7 @@ export default function AnimatedOverview() {
     const ids = (s: string) => String(s || "").split(/[,;\s]+/).filter(Boolean);
     const coverage = (data.risks as any[]).map((r) => {
       const n = ctrls.filter((c) => ids(c.risk_ids).includes(r.id)).length;
-      return { id: r.id, n, fill: n <= 1 ? "#f59e0b" : "#0f7a58" };
+      return { id: r.id, n, fill: n <= 1 ? "#f59e0b" : "#c0407a" };
     });
     return { radar, cosoBars, riskBars, ctrlPie, coverage, nPrin: prins.length, nCtrl: ctrls.length };
   }, [data]);
@@ -77,7 +77,7 @@ export default function AnimatedOverview() {
               <PolarGrid stroke="#e2e8f0" />
               <PolarAngleAxis dataKey="comp" tick={{ fontSize: 11, fill: "#475569" }} />
               <PolarRadiusAxis domain={[0, 5]} tickCount={6} tick={{ fontSize: 9, fill: "#94a3b8" }} />
-              <Radar dataKey="Maturité" stroke="#0f7a58" fill="#10b981" fillOpacity={0.3} strokeWidth={2} dot={{ r: 4 }} {...anim(0)} animationDuration={1500} />
+              <Radar dataKey="Maturité" stroke="#c0407a" fill="#ec7fae" fillOpacity={0.3} strokeWidth={2} dot={{ r: 4 }} {...anim(0)} animationDuration={1500} />
               <Tooltip />
             </RadarChart>
           </ResponsiveContainer>

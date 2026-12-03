@@ -63,9 +63,9 @@ function LoginForm() {
         </div>
         <div className="text-xs text-brand-200/60">Projet EMSI · Génie Financier – Contrôle interne & gestion des risques financiers</div>
         <svg className="absolute -bottom-24 -right-24 h-[28rem] w-[28rem] opacity-10" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="90" fill="none" stroke="#10b981" strokeWidth="2" />
-          <circle cx="100" cy="100" r="60" fill="none" stroke="#10b981" strokeWidth="2" />
-          <circle cx="100" cy="100" r="30" fill="none" stroke="#10b981" strokeWidth="2" />
+          <circle cx="100" cy="100" r="90" fill="none" stroke="#ec7fae" strokeWidth="2" />
+          <circle cx="100" cy="100" r="60" fill="none" stroke="#ec7fae" strokeWidth="2" />
+          <circle cx="100" cy="100" r="30" fill="none" stroke="#ec7fae" strokeWidth="2" />
         </svg>
       </div>
 
