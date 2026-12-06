@@ -186,6 +186,17 @@ section{padding:clamp(64px,9vw,112px) 0}
 .lcard .tags2 span{font-size:.7rem;padding:3px 10px;border-radius:999px;border:1px solid var(--ll);color:var(--ink-2)}
 .lcard a.det{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rose);white-space:nowrap;transition:letter-spacing .4s}
 .lcard a.det:hover{letter-spacing:.3em}
+.fvBanner{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;margin:0 0 26px;padding:22px 26px;border-radius:18px;border:1px solid var(--ll);background:linear-gradient(120deg,rgba(217,141,164,.16),rgba(183,169,230,.18) 55%,rgba(157,183,201,.18));overflow:hidden;transition:transform .6s cubic-bezier(.16,1,.3,1),box-shadow .6s}
+.fvBanner:hover{transform:translateY(-4px);box-shadow:var(--lsh)}
+.fvBanner b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.05;margin:6px 0 8px}
+.fvBanner b em{color:var(--rose)}
+.fvTxt>span:last-child{color:var(--ink-2);max-width:62ch;display:block}
+.fvGo{border:1.5px solid var(--ink);border-radius:999px;padding:12px 20px;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;transition:background .3s,color .3s}
+.fvBanner:hover .fvGo{background:var(--ink);color:var(--on-ink)}
+.fvGlow{position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(217,141,164,.35),transparent 70%);animation:fvp 6s ease-in-out infinite}
+@keyframes fvp{50%{transform:translate(-30px,20px) scale(1.15)}}
+.nav3d{color:var(--rose)!important}
+@media (max-width:560px){.fvBanner{grid-template-columns:1fr}.fvGo{justify-self:start}}
 .labNote{margin-top:22px;font-family:var(--serif);font-style:italic;color:var(--mauve);font-size:.9rem}
 /* intro gate — soft */
 .gate{position:fixed;inset:0;z-index:100;background:radial-gradient(800px 500px at 20% 10%,rgba(217,141,164,.18),transparent 60%),radial-gradient(700px 500px at 85% 90%,rgba(157,183,201,.2),transparent 60%),var(--bg);color:var(--ink);display:grid;place-items:center;text-align:center;transition:opacity 1s cubic-bezier(.16,1,.3,1),visibility 1s,transform 1s cubic-bezier(.16,1,.3,1)}
@@ -495,6 +506,7 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
     <h2>Fatima Zahrae <em>Chakib</em></h2>
     <p>Financial Engineering · Artificial Intelligence · Risk</p>
     <button id="enter">Enter the lab →</button>
+    <a href="world.html" style="display:inline-block;margin:14px 0 0 10px;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rose)">or explore in 3D ✦</a>
   </div>
   <span class="skip">click anywhere · press any key</span>
 </div>
@@ -503,6 +515,7 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
     <a class="mono" href="#top">fz chakib</a>
     <nav class="nav" id="nav" aria-label="Sections">
       <a href="#lab">Lab</a>
+      <a href="world.html" class="nav3d">3D ✦</a>
       <a href="#project"><span lang="en">Project</span><span lang="fr">Projet</span></a>
       <a href="#work"><span lang="en">Work</span><span lang="fr">Travaux</span></a>
       <a href="#figures"><span lang="en">Figures</span><span lang="fr">Figures</span></a>
@@ -573,6 +586,11 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
     <div class="sHead"><span class="k rose"><span lang="en">The Lab</span><span lang="fr">Le Lab</span></span><span class="cap">finance × AI · 04 <span lang="en">projects</span><span lang="fr">projets</span></span></div>
     <h2 class="labTitle rv"><span lang="en">Enter the</span><span lang="fr">Entrez dans le</span> <span class="it">lab</span><span class="script">finance × AI</span></h2>
     <p class="labIntro rv"><span lang="en">Four projects, four live visuals — forecasting, portfolio strategy, Monte-Carlo risk and credit-risk intelligence. Click a card to open its case study and interactive mockup.</span><span lang="fr">Quatre projets, quatre visuels en direct — prévision, stratégie de portefeuille, risque Monte-Carlo et intelligence du risque de crédit. Cliquez sur une carte pour ouvrir son étude de cas et sa maquette interactive.</span></p>
+    <a class="fvBanner rv" href="world.html">
+      <span class="fvGlow" aria-hidden="true"></span>
+      <span class="fvTxt"><span class="k rose">New · 3D experience</span><b>The <em>Financeverse</em></b><span lang="en">Walk through my company in 3D: a hall of possibilities, a trading room, living archives, my office and a strategy table. Explore freely, take a 2-minute guided tour, or jump straight to the content.</span><span lang="fr">Visitez mon entreprise en 3D : hall des possibilités, salle des marchés, archives vivantes, mon bureau et une table de stratégie. Explorez librement, suivez une visite guidée de 2 minutes, ou accédez directement au contenu.</span></span>
+      <span class="fvGo"><span lang="en">Enter →</span><span lang="fr">Entrer →</span></span>
+    </a>
     <div class="labGrid">
       <article class="lcard rv" data-case="fpa" tabindex="0">
         <div class="top"><span class="k rose">Lab 01 · FP&amp;A × AI</span><span class="k">Expleo Group</span></div>
