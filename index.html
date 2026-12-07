@@ -7,7 +7,13 @@
 <meta name="description" content="Fatima Zahrae Chakib — Financial Engineering & Artificial Intelligence | Actuarial Science & Finance | Data-Driven Strategy · Risk Intelligence · Financial Modeling. Tangier, Morocco. Open to PFE.">
 <meta property="og:title" content="Fatima Zahrae Chakib — Financial Engineering & AI">
 <meta property="og:description" content="Actuarial Science & Finance · Data-Driven Strategy · Risk Intelligence · Financial Modeling. Open to PFE.">
-<meta property="og:image" content="assets/avatar.jpg">
+<meta property="og:image" content="https://fatimachakib26.github.io/fatima-portfolio/assets/og-card.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://fatimachakib26.github.io/fatima-portfolio/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://fatimachakib26.github.io/fatima-portfolio/assets/og-card.png">
+<link rel="canonical" href="https://fatimachakib26.github.io/fatima-portfolio/">
 <meta name="theme-color" content="#FBF7F2">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect rx=%2214%22 width=%22100%22 height=%22100%22 fill=%22%235A1A30%22/><text x=%2250%22 y=%2266%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23FBF7F2%22 font-family=%22Didot,Georgia,serif%22 font-style=%22italic%22>fz</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -550,6 +556,7 @@ dialog.lb[open]{animation:lbIn .5s cubic-bezier(.16,1,.3,1)}
           <a class="btn fill" href="https://www.linkedin.com/in/fatima-zahrae-chakib-676517253/" target="_blank" rel="noopener">LinkedIn →</a>
           <a class="btn" href="https://github.com/Fatimachakib26" target="_blank" rel="noopener">GitHub →</a>
           <a class="btn" href="mailto:fzchakib2016@gmail.com">Email →</a>
+          <a class="btn" href="mailto:fzchakib2016@gmail.com?subject=CV%20request%20%E2%80%94%20Fatima%20Zahrae%20Chakib"><span lang="en">Request my CV</span><span lang="fr">Demander mon CV</span> →</a>
         </div>
       </div>
       <figure class="portrait rv">
@@ -1061,7 +1068,7 @@ const fitCanvas=(cv,cx)=>{const r=cv.getBoundingClientRect(),d=Math.min(2,device
     TX(cx,'FZC · FINANCE & DATA',L,T-26,mut,'left',11,500);TX(cx,`${lv.toFixed(2)}   ${ch>=0?'▲ +':'▼ '}${ch.toFixed(2)}%`,L,T-8,ch>=0?rose:ink,'left',13,600);
     requestAnimationFrame(loop)};requestAnimationFrame(loop);
   const go=()=>{if(g.classList.contains('gone'))return;g.classList.add('gone');body.style.overflow='';try{sessionStorage.setItem('fzc-gate','1')}catch(e){}setTimeout(()=>{run=false;g.remove()},1000)};
-  $('#enter').onclick=go;g.addEventListener('click',go);addEventListener('keydown',go,{once:true});addEventListener('wheel',go,{once:true,passive:true});addEventListener('touchmove',go,{once:true,passive:true});setTimeout(go,6500)})();
+  $('#enter').onclick=go;g.addEventListener('click',go);addEventListener('keydown',go,{once:true});addEventListener('wheel',go,{once:true,passive:true});addEventListener('touchmove',go,{once:true,passive:true});setTimeout(go,4000)})();
 
 // ---------- lab background: faint chart grid with drifting figures ----------
 (()=>{const cv=$('#stars');if(!cv)return;const cx=cv.getContext('2d');let W=0,H=0,vis=false;new ResizeObserver(()=>{[W,H]=fitCanvas(cv,cx)}).observe(cv);
@@ -1093,7 +1100,7 @@ const fitCanvas=(cv,cx)=>{const r=cv.getBoundingClientRect(),d=Math.min(2,device
     const hv=d[hi];tag(cx,(hv/1000).toFixed(3)+'M',Math.min(x(hi)+6,Rr-60),y(hv)-10,hi>cut?C.blue:C.rose,'#fff');
     TX(cx,'REVENUE · MONTHLY',L,14,C.mute,'left',9,500);
     TX(cx,`ACTUAL ${(d[cut]/1000).toFixed(2)}M`,L+112,14,C.rose,'left',9,600);
-    if(hi>=n-1){{const g=(d[n-1]/d[cut]-1)*100;TX(cx,`M+8 ${(d[n-1]/1000).toFixed(2)}M ${g>=0?'▲ +':'▼ '}${g.toFixed(1)}%`,Rr,14,C.blue,'right',9,600)};TX(cx,'MAPE 6.8%',Rr,26,C.mute,'right',9,500)}},
+    if(hi>=n-1){{const g=(d[n-1]/d[cut]-1)*100;TX(cx,`M+8 ${(d[n-1]/1000).toFixed(2)}M ${g>=0?'▲ +':'▼ '}${g.toFixed(1)}%`,Rr,14,C.blue,'right',9,600)};TX(cx,'ILLUSTRATIVE',Rr,26,C.mute,'right',9,500)}},
   // QuantInvest — equity curves of strategies with figures
   equity(cx,W,H,t,st){if(!st.s){const r=RNG(21),S=[['Momentum',.011,.045,'rose'],['Risk Parity',.0075,.02,'gold'],['Min-Var',.0055,.013,'blue'],['Benchmark',.006,.032,'mute']];
       st.s=S.map(([n,mu,sd,c])=>{let v=100;const a=[100];for(let i=0;i<60;i++){const z=(r()+r()+r()-1.5)*1.4;v*=1+mu+sd*z;a.push(v)}const rets=a.slice(1).map((v,i)=>v/a[i]-1),m=rets.reduce((x,y)=>x+y)/rets.length,sdv=Math.sqrt(rets.reduce((x,y)=>x+(y-m)**2,0)/rets.length);
@@ -1207,11 +1214,10 @@ const MOCK={
   el.innerHTML=`<div class="app"><aside class="side"><h5>FP&A Steering</h5><div><label>Entity</label><div class="chips"><span>All entities</span></div></div><div><label>Horizon</label><div class="chips"><span>Rolling · 8 months</span></div></div>
    <div><label>Model</label><div class="seg2"><button data-m="base" aria-pressed="true">Baseline</button><button data-m="xgb" aria-pressed="false">XGBoost</button></div></div><div><label>Validation</label><div class="chips"><span>No leakage</span><span>Stat. test</span></div></div></aside>
    <section class="mainA"><div><h4>Monthly revenue · actual vs forecast</h4><div class="sub">Illustrative figures · rolling test window shaded</div></div>
-   <div class="kpis"><div class="kpi"><small>Revenue 12m</small><b>13.6M</b></div><div class="kpi"><small>Growth YoY</small><b>+8.2%</b></div><div class="kpi"><small>HHI</small><b>0.18</b></div><div class="kpi"><small>MAPE</small><b id="mMape">—</b></div></div>
-   <div class="panel" id="mChart"></div><div class="panel"><table class="tbl"><thead><tr><th>Model</th><th>MAE</th><th>MAPE</th><th>Verdict</th></tr></thead><tbody id="mTb"></tbody></table></div></section></div>`;
+   <div class="kpis"><div class="kpi"><small>Data</small><b style="font-size:13px">Sales ledger</b></div><div class="kpi"><small>Analysis</small><b style="font-size:13px">HHI · volatility</b></div><div class="kpi"><small>Validation</small><b style="font-size:13px">Rolling · no leakage</b></div><div class="kpi"><small>Best model</small><b id="mMape" style="font-size:13px">Baseline</b></div></div>
+   <div class="panel" id="mChart"></div><div class="panel"><table class="tbl"><thead><tr><th>Model</th><th>Forecast error</th><th>Verdict</th></tr></thead><tbody id="mTb"></tbody></table></div></section></div>`;
   const draw=()=>{el.querySelector('#mChart').innerHTML=svgLines([{pts:act,col:'#5A1A30'},{pts:m==='base'?base:xgb,col:m==='base'?'#C97A93':'#9DB7C9',dash:1}],560,190,{band:cut,fmt:v=>(v/1000).toFixed(2)+'M'});
-   el.querySelector('#mMape').textContent=m==='base'?'6.8%':'9.4%';
-   el.querySelector('#mTb').innerHTML=`<tr class="${m==='base'?'hi':''}"><td>Baseline (3-mo avg)</td><td>71k</td><td>6.8%</td><td><span class="pill g">Best</span></td></tr><tr class="${m==='xgb'?'hi':''}"><td>XGBoost</td><td>98k</td><td>9.4%</td><td><span class="pill m">Not better</span></td></tr>`;
+   el.querySelector('#mTb').innerHTML=`<tr class="${m==='base'?'hi':''}"><td>Simple baseline</td><td>Lower · significant gap</td><td><span class="pill g">Best</span></td></tr><tr class="${m==='xgb'?'hi':''}"><td>XGBoost</td><td>Higher</td><td><span class="pill m">Not better</span></td></tr><tr><td colspan="3" style="color:#8a7b81;font-size:10px">Real finding of the project (short history). Chart is illustrative.</td></tr>`;
    el.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
   el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;draw();el.querySelector('#mChart').classList.add('flash');setTimeout(()=>el.querySelector('#mChart').classList.remove('flash'),600)});draw()},
  quant(el){const r=RNG(52),S=[['Min-Variance',.005,.012,'#9DB7C9'],['Risk Parity',.007,.02,'#C9A66B'],['Equal Weight',.008,.03,'#D98DA4'],['Momentum',.011,.045,'#B5586F'],['Benchmark',.006,.032,'#a3949a']]

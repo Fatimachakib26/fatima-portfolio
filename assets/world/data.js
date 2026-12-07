@@ -32,6 +32,11 @@ export const UI = {
   sit: { en: 'Take a seat at the table', fr: 'Prendre place à la table' },
   finalQ: { en: 'What opportunity shall we build together?', fr: 'Quelle opportunité allons-nous construire ensemble ?' },
   leave: { en: 'Stand up', fr: 'Se lever' },
+  replay: { en: 'Replay the guided tour', fr: 'Recommencer la visite' },
+  backMenu: { en: 'Back to menu', fr: 'Retour au menu' },
+  seeFull: { en: 'See the full project', fr: 'Voir le projet complet' },
+  source: { en: 'Source: Fatima’s own project description — no invented figures.', fr: 'Source : description du projet par Fatima — aucun chiffre inventé.' },
+  missionShort: { en: 'Mission', fr: 'Mission' },
 };
 
 export const ROOMS = {
@@ -43,6 +48,8 @@ export const ROOMS = {
   strategy: { en: 'The Strategy Room', fr: 'La salle de stratégie' },
   contact: { en: 'Future & Contact Portal', fr: 'Le futur & portail de contact' },
   lift: { en: 'Elevator', fr: 'Ascenseur' },
+  open: { en: 'The Open Office', fr: 'Le bureau ouvert' },
+  lounge: { en: 'The Lounge', fr: 'La salle de repos' },
 };
 
 export const ROBOT = {
@@ -53,6 +60,10 @@ export const ROBOT = {
   office: { en: 'Her office. Sit at the desk and ask her a question.', fr: 'Son bureau. Assieds-toi au bureau et pose-lui une question.' },
   strategy: { en: 'The strategy table shows how she works, step by step. Try the decision lab console too.', fr: 'La table de stratégie montre sa méthode, étape par étape. Essaie aussi la console du laboratoire des décisions.' },
   contact: { en: 'The view on the future — and the portal to reach her.', fr: 'La vue sur le futur — et le portail pour la contacter.' },
+  open: { en: 'The open office: the team at work. The boards show Fatima’s roles, her skills in practice and how she works with others.', fr: 'Le bureau ouvert : l’équipe au travail. Les tableaux montrent les rôles de Fatima, ses compétences en pratique et sa façon de travailler avec les autres.' },
+  lounge: { en: 'Time for a break? The coffee corner is on the left. The board shows the principles Fatima works by.', fr: 'Une petite pause ? Le coin café est à gauche. Le tableau montre les principes qui guident Fatima.' },
+  coffee: { en: 'Coffee break ☕', fr: 'Pause café ☕' },
+  hintPrefix: { en: 'Hint: ', fr: 'Indice : ' },
   vault: { en: 'You found the vault. Few visitors get this far!', fr: 'Tu as trouvé le coffre. Peu de visiteurs arrivent jusqu’ici !' },
   vaultUnlocked: { en: 'You opened three projects — the vault behind the archives just unlocked.', fr: 'Tu as ouvert trois projets — le coffre derrière les archives vient de s’ouvrir.' },
   coin: { en: 'A hidden symbol! Find all five.', fr: 'Un symbole caché ! Trouve les cinq.' },
@@ -178,4 +189,60 @@ export const SECRET = {
   title: { en: 'Behind the work', fr: 'Derrière le travail' },
   quote: { en: '“My goal: turn data into a clear, useful financial reading that people can directly use to decide.”', fr: '« Mon objectif : transformer les données en une lecture financière claire, utile et directement exploitable pour la décision. »' },
   text: { en: 'The thread through every project: test the simple answer first, measure the risk, and make the result readable for the person who has to decide.', fr: 'Le fil rouge de chaque projet : tester d’abord la réponse simple, mesurer le risque, et rendre le résultat lisible pour celui qui doit décider.' },
+};
+
+export const SHORT = { fpa: 'FP&A Forecast', quant: 'QuantInvest', tanger: 'Tanger II', credit: 'Crédit Horizon' };
+
+export const ROLES = [
+  { k: 'Expleo Group · 2026', v: 'Financial Engineering & AI Intern', tags: ['FP&A', 'Forecasting', 'Machine learning'] },
+  { k: 'Direction Générale des Impôts · 2025', v: 'Finance & Tax Analyst Intern', tags: ['Financial analysis', 'Tax analysis'] },
+  { k: 'Cabinet BRIMOU · 2024', v: 'Accounting & Financial Advisory Intern', tags: ['Accounting', 'Audit', 'Advisory'] },
+  { k: 'EMSI Tangier', v: { en: '5th-year Financial Engineering student · Actuarial Science & Finance', fr: 'Étudiante en 5e année de Génie Financier · Actuarial Science & Finance' }, tags: ['Actuarial science', 'Risk', 'Modelling'] },
+];
+
+export const SKILLMAP = [
+  ['Python', { en: 'FP&A forecasting (Expleo) · Tanger II simulator', fr: 'Prévision FP&A (Expleo) · simulateur Tanger II' }],
+  ['XGBoost · time series', { en: 'FP&A forecasting (Expleo)', fr: 'Prévision FP&A (Expleo)' }],
+  ['Monte-Carlo · VaR', { en: 'Tanger II simulator', fr: 'Simulateur Tanger II' }],
+  ['Power BI · DAX', { en: 'Tanger II reporting', fr: 'Reporting Tanger II' }],
+  ['Backtesting · Sharpe', { en: 'QuantInvest Pro', fr: 'QuantInvest Pro' }],
+  ['COSO · risk mapping', { en: 'Crédit Horizon', fr: 'Crédit Horizon' }],
+  ['Accounting · audit', { en: 'Cabinet BRIMOU internship', fr: 'Stage au Cabinet BRIMOU' }],
+  ['Tax analysis', { en: 'Direction Générale des Impôts internship', fr: 'Stage à la Direction Générale des Impôts' }],
+];
+
+export const COLLAB = [
+  { en: 'Built the FP&A forecasting tool for finance teams who prepare budgets and steer performance.', fr: 'Outil de prévision FP&A conçu pour les équipes finance qui préparent les budgets et pilotent la performance.' },
+  { en: 'In Crédit Horizon, a RACI matrix makes clear who is responsible, accountable, consulted and informed for each risk.', fr: 'Dans Crédit Horizon, une matrice RACI précise qui est responsable, qui décide, qui est consulté et qui est informé pour chaque risque.' },
+  { en: 'Three internships in three settings: an accounting firm, a public administration and an engineering group.', fr: 'Trois stages dans trois environnements : un cabinet comptable, une administration publique et un groupe d’ingénierie.' },
+];
+
+export const PRINCIPLES = {
+  title: { en: 'What drives my work', fr: 'Ce qui m’inspire' },
+  sub: { en: 'Principles drawn from my projects', fr: 'Principes tirés de mes projets' },
+  items: [
+    { en: 'Test the simple answer first', fr: 'Tester d’abord la réponse simple', from: 'FP&A Forecast' },
+    { en: 'Measure the risk before deciding', fr: 'Mesurer le risque avant de décider', from: 'Tanger II' },
+    { en: 'Make the analysis readable for the decision-maker', fr: 'Rendre l’analyse lisible pour celui qui décide', from: 'EMSI · objectif' },
+    { en: 'Give every risk an owner', fr: 'Donner un responsable à chaque risque', from: 'Crédit Horizon' },
+    { en: 'Keep learning', fr: 'Continuer à apprendre', from: '10 certifications' },
+  ],
+};
+
+// Profile passport: one stamp per part of the profile — collecting all 8 = a full tour of Fatima's profile
+export const STAMPS = [
+  { id: 'hall', icon: '◎', k: { en: 'Fields', fr: 'Domaines' }, how: { en: 'Open the globe in the hall', fr: 'Ouvre le globe du hall' } },
+  { id: 'trading', icon: '↗', k: { en: 'Experience', fr: 'Expérience' }, how: { en: 'Open an internship desk', fr: 'Ouvre un bureau de stage' } },
+  { id: 'open', icon: '◫', k: { en: 'Roles & skills', fr: 'Rôles & compétences' }, how: { en: 'Read a board in the open office', fr: 'Lis un tableau du bureau ouvert' } },
+  { id: 'archives', icon: '▣', k: { en: 'Projects', fr: 'Projets' }, how: { en: 'Open a project folder', fr: 'Ouvre un dossier projet' } },
+  { id: 'lounge', icon: '☕', k: { en: 'Principles', fr: 'Principes' }, how: { en: 'Read the board in the lounge', fr: 'Lis le tableau de la salle de repos' } },
+  { id: 'office', icon: '✎', k: { en: 'Conversation', fr: 'Conversation' }, how: { en: 'Ask Fatima a question at her desk', fr: 'Pose une question à Fatima à son bureau' } },
+  { id: 'strategy', icon: '⚖', k: { en: 'Decision', fr: 'Décision' }, how: { en: 'Make a choice in the decision lab', fr: 'Fais un choix au labo des décisions' } },
+  { id: 'contact', icon: '✉', k: { en: 'Contact', fr: 'Contact' }, how: { en: 'Open her business card', fr: 'Ouvre sa carte de visite' } },
+];
+export const PASS = {
+  title: { en: 'Profile passport', fr: 'Passeport du profil' },
+  sub: { en: 'Collect the 8 stamps to complete a full tour of Fatima’s profile.', fr: 'Collecte les 8 tampons pour faire le tour complet du profil de Fatima.' },
+  done: { en: 'Passport complete — you have seen Fatima’s whole profile.', fr: 'Passeport complet — tu as découvert tout le profil de Fatima.' },
+  go: { en: 'Go', fr: 'Y aller' },
 };
