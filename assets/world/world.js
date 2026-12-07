@@ -1,6 +1,6 @@
 // The Financeverse — 3D portfolio of Fatima Zahrae Chakib. Vanilla three.js, no build step.
 import * as THREE from '../vendor/three/three.module.min.js';
-import { UI, ROOMS, ROBOT, MISSIONS, PROJECTS, EXPERIENCE, SKILLS, DOMAINS, METHOD, CERTS, ABOUT, FUTURE, CONTACT, SECRET, SHORT, ROLES, SKILLMAP, COLLAB, PRINCIPLES, STAMPS, PASS } from './data.js';
+import { UI, ROOMS, ROBOT, MISSIONS, PROJECTS, EXPERIENCE, SKILLS, DOMAINS, METHOD, CERTS, ABOUT, FUTURE, CONTACT, SECRET, SHORT, ROLES, SKILLMAP, COLLAB, PRINCIPLES, STAMPS, PASS, CHOICES, EXPRESS } from './data.js';
 
 // ---------------------------------------------------------------- basics
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -475,11 +475,12 @@ function poseAt(p, t, dt, amt) {
   // breathing
   const br = Math.sin(t * 1.7 + p.ph) * .5 + .5; p.chest.scale.set(1 + br * .012, 1 + br * .006, 1 + br * .02);
   const lookY = Math.sin(t * .31 + p.look) * .22 + Math.sin(t * .13 + p.look * 2) * .15, lookX = Math.sin(t * .23 + p.look) * .05;
-  if (s === 'sit' || s === 'type') {
+  if (s === 'sit' || s === 'type' || s === 'notes') {
     set(p.L.hip, -1.5, .06, -.04); set(p.R.hip, -1.5, -.06, .04); set(p.L.knee, 1.48); set(p.R.knee, 1.48); set(p.L.ank, .05); set(p.R.ank, .05); bodyY = -.42;
-    const ty = s === 'type' ? Math.sin(t * 13 + p.ph) * .05 : 0;
+    const ty = s === 'type' ? Math.sin(t * 13 + p.ph) * .05 : 0, wr = s === 'notes';
     set(p.aL.sh, -.85 + ty, 0, -.12); set(p.aR.sh, -.85 - ty, 0, .12); set(p.aL.el, -.75, 0, .15); set(p.aR.el, -.75, 0, -.15); set(p.aL.wr, .2); set(p.aR.wr, .2);
-    set(p.chest, s === 'type' ? .08 : -.02, 0, 0); set(p.head, s === 'type' ? .12 + lookX * .5 : lookX, s === 'type' ? lookY * .25 : lookY * .6, 0, k * .6);
+    if (wr) { set(p.aR.sh, -.95 + Math.sin(t * 6) * .03, .1, .25); set(p.aR.el, -.95 + Math.sin(t * 9) * .06, 0, -.3); set(p.aR.wr, .3 + Math.sin(t * 11) * .1); set(p.aL.sh, -.8, 0, -.05); set(p.aL.el, -.85, 0, .35) }
+    set(p.chest, s === 'type' || wr ? .1 : -.02, 0, 0); set(p.head, wr ? .38 + Math.sin(t * .5) * .04 : s === 'type' ? .12 + lookX * .5 : lookX, s === 'type' || wr ? lookY * .2 : lookY * .6, 0, k * .6);
     if (p.wave) { set(p.aR.sh, 0, 0, 2.5 + Math.sin(t * 8) * .25); set(p.aR.el, 0, 0, .35); set(p.head, -.04, 0, .08) }
   } else {
     p.ph += dt * (2.2 + amt * 5.4) * (amt > .03 ? 1 : 0); const sw = Math.sin(p.ph) * amt, cw = Math.cos(p.ph);
@@ -563,7 +564,7 @@ EXPERIENCE.forEach((e, i) => {
 });
 { const d1 = desk(-14.6, 2.6, Math.PI, 'market', { screen: { title: 'RISK · VaR' } }), d2 = desk(-18.2, 2.6, Math.PI, 'market', { screen: { title: 'FX · DESK' } });
   npc({ blazer: '#2f3c5e', pants: '#2b2427', skin: '#b98a6c', hair: '#2a1a12', top: '#e9eef5', shoe: '#222', long: false }, d1.chairPos.x, d1.chairPos.z, 0, 'type');
-  npc({ blazer: '#7A4352', pants: '#3a3036', skin: '#e0b89c', hair: '#5a3a26', top: '#fff', shoe: '#222', long: true }, d2.chairPos.x, d2.chairPos.z, 0, 'type'); }
+}
 SKILLS.forEach((s, i) => {
   const x = -19.5 + i * 3, z = 5.6; cyl(.55, .6, .12, MAT.white, world, x, .06, z); const beam = cyl(.5, .5, 2.4, mat(s.color, { t: true, o: .12, e: s.color, ei: .6 }), world, x, 1.3, z); beam.castShadow = false;
   const sc = screenAt('skill', 1.5, 1.15, x, 1.75, z - .55, Math.PI, { holo: true, skill: s });
@@ -651,7 +652,7 @@ const HOLO = [];
 const QSCREEN = screenAt('question', 3.4, 1, TABLE.x, 2.35, 7.45, 0, { holo: true, res: 1024 }); QSCREEN.mesh.visible = false;
 { const g = new THREE.Group(); g.position.set(-12.7, 0, 9); world.add(g); box(.9, 1, .6, MAT.white, g, 0, .5, 0); const s = new Screen('decision', 1.1, .7); const b = box(1.18, .78, .05, MAT.dark, g, 0, 1.35, -.1); b.rotation.x = -.35; s.mesh.position.z = .03; b.add(s.mesh); solidC(-12.7, 9, 1, .7);
   addIA({ pos: [-12.7, 10.2], r: 2, label: { en: 'Decision lab', fr: 'Laboratoire des décisions' }, sub: { en: 'Choose a financing scenario', fr: 'Choisis un scénario de financement' }, meshes: [g], open: () => openDecision() }); }
-npc({ blazer: '#2f4d52', pants: '#2b2427', skin: '#c99a7e', hair: '#1a1210', top: '#fff', shoe: '#222', long: false }, -11.5, 14.8, Math.PI * .8, 'present');
+
 plant(-13.3, 16.3, 1.4); plant(-2.7, 16.3, 1.4);
 
 // ---------------------------------------------------------------- CONTACT / FUTURE
@@ -687,16 +688,18 @@ const TEAM = [
   { blazer: '#6f7f6a', pants: '#3a3036', skin: '#b98a6c', hair: '#2a1a12', top: '#f5f1ea', shoe: '#222' }, { blazer: '#c9a66b', pants: '#2b2427', skin: '#dcae8e', hair: '#3a2419', top: '#fff', shoe: '#222', long: true },
   { blazer: '#4b3a6e', pants: '#2b2427', skin: '#e0b89c', hair: '#1a1210', top: '#fff', shoe: '#222' }, { blazer: '#2f4d52', pants: '#2b2427', skin: '#c48f70', hair: '#2a1a12', top: '#eef', shoe: '#222', long: true },
 ];
-npc(TEAM[0], OPEN_DESKS[0].chairPos.x, OPEN_DESKS[0].chairPos.z, Math.PI, 'type');
+
+// a small ambient team (fictional figures, no names or roles)
 npc(TEAM[1], OPEN_DESKS[3].chairPos.x, OPEN_DESKS[3].chairPos.z, 0, 'type');
-npc(TEAM[2], OPEN_DESKS[4].chairPos.x, OPEN_DESKS[4].chairPos.z, Math.PI, 'type');
-{ const lk = npc(TEAM[3], -15.5, -8.6, Math.PI, 'look'); }
-npc(TEAM[4], -11.1, -16.7, Math.PI / 2, 'talk'); npc(TEAM[5], -10.1, -16.7, -Math.PI / 2, 'talk2');
-{ const w = npc(TEAM[0].long ? TEAM[0] : { ...TEAM[1], blazer: '#7A4352' }, -9.6, -13.6, -Math.PI / 2, 'walk'); w.patrol = [[-9.6, -13.6], [-16.3, -13.6]]; w.pi = 1; w.amt = 0 }
+npc(TEAM[0], OPEN_DESKS[0].chairPos.x, OPEN_DESKS[0].chairPos.z, Math.PI, 'notes');
+npc(TEAM[4], -12.2, -8.55, Math.PI * .9, 'present'); npc(TEAM[5], -10.9, -8.7, -Math.PI * .75, 'talk2');
+
+
+
+
 // glass meeting room with the method
 { const tb = new THREE.Group(); tb.position.set(-19.6, 0, -17.5); world.add(tb); box(1.3, .06, 2.4, MAT.white, tb, 0, .76, 0); box(.12, .74, 1.6, MAT.metal, tb, 0, .37, 0, false); solidC(-19.6, -17.5, 1.4, 2.5, 'mtable');
   [[-.95, -.6], [-.95, .6], [.95, -.6], [.95, .6]].forEach(([a, b]) => { const c = new THREE.Group(); c.position.set(-19.6 + a, 0, -17.5 + b); c.rotation.y = a > 0 ? -Math.PI / 2 : Math.PI / 2; world.add(c); box(.48, .07, .46, mat('#e4dccf', { r: .9 }), c, 0, .48, 0); box(.48, .5, .06, mat('#e4dccf', { r: .9 }), c, 0, .76, -.22) });
-  npc(TEAM[2], -20.55, -18.1, Math.PI / 2, 'sit'); npc(TEAM[5], -18.65, -16.9, -Math.PI / 2, 'sit');
   const ms = screenAt('method', 2.6, 1.5, -21.85, 1.7, -17.5, Math.PI / 2);
   addIA({ pos: [-18.2, -17.1], r: 2.2, label: { en: 'Meeting room · method', fr: 'Salle de réunion · méthode' }, sub: { en: 'Her way of working', fr: 'Sa méthode de travail' }, meshes: [ms.mesh, tb], open: () => openMethod() }); }
 const rolesBoard = screenAt('roles', 3, 1.7, -14.6, 1.75, -19.85, 0);
@@ -721,7 +724,7 @@ npc(TEAM[3], 13.4, -12.2, Math.PI / 2, 'sit');
   const mach = box(.36, .46, .34, MAT.dark, g, 0, 1.23, -.6); box(.2, .06, .02, mat('#E3A3B6', { e: '#E3A3B6', ei: 2 }), mach, .0, .12, .175, false); box(.04, .12, .04, MAT.metal, mach, 0, -.12, .12, false);
   [-.1, .2, .5].forEach((o, k) => cyl(.045, .04, .1, mat(['#fbf8f4', '#f3d6df', '#d9e6ef'][k], { r: .4 }), g, 0, 1.05, o, 12)); plant(0, 1.05, .5, g).position.set(0, 1, .95);
   addIA({ pos: [9.9, -10.6], r: 2, label: { en: 'Coffee corner', fr: 'Coin café' }, sub: { en: 'Take a break — and get a hint', fr: 'Faire une pause — et obtenir un indice' }, meshes: [g], open: () => coffeeBreak() });
-  npc(TEAM[4], 9.7, -12.3, -Math.PI / 2, 'idle'); }
+}
 { // library = certifications
   const g = new THREE.Group(); g.position.set(11.6, 0, -7.4); g.rotation.y = Math.PI; world.add(g); box(3, 2.2, .42, MAT.wood, g, 0, 1.1, 0); const r = rng(55);
   for (let k = 0; k < 4; k++)for (let j = 0; j < 10; j++) { const h = .3 + r() * .12; box(.2, h, .28, mat(['#D98DA4', '#C9A66B', '#9DB7C9', '#B7A9E6', '#efe5da'][Math.floor(r() * 5)], { r: .8 }), g, -1.25 + j * .27, .18 + k * .52 + h / 2, .04, false) }
@@ -814,17 +817,26 @@ function openDecision() {
 // project as a mini-film: cover → challenge → idea → result → tools
 function openProject(p) {
   markOpened(p.id); stamp('archives'); faceTowards(FOLDERS.find(f => f.p === p)?.g.position); AV.state = 'point'; AV.st = 1.4;
-  let step = 0; const acts = [{ k: { en: 'The challenge', fr: 'Le défi' }, v: p.challenge }, { k: { en: 'My idea', fr: 'Mon idée' }, v: p.idea }, { k: { en: 'The result', fr: 'Le résultat' }, v: p.result }];
+  // story: cover → challenge → your turn (choice) → approach → result → tools & links
+  const C = CHOICES[p.id]; let step = 0, pick = null; const LAST = 5;
   const body = () => {
     const kick = T(p.kicker); let inner;
     if (step === 0) inner = `<div class="cover" id="cov" style="background:linear-gradient(135deg,${p.color}33,#fbf7f2)"><div class="inner"><span class="pk">${esc(kick)}</span><b>${esc(p.title)}</b><p class="pq" style="margin:10px 0 0">${T(p.q)}</p></div><div class="lid" style="background:linear-gradient(135deg,${p.color},${p.color}cc)"><div><span class="pk" style="color:#fff">${T(ROOMS.archives)}</span><b style="display:block;font-family:var(--serif);font-weight:400;font-size:2rem;color:#fff;margin-top:8px">${esc(p.title)}</b></div></div></div>`;
-    else if (step <= 3) { const a = acts[step - 1]; inner = `<div class="act" key="${step}"><span class="pk">${step} / 3 · ${T(a.k)}</span><h3>${T(a.k)}</h3><p>${T(a.v)}</p>${step === 3 ? `<div class="badges">${T(p.badges).map(b => `<span>◆ ${esc(b)}</span>`).join('')}</div><p class="src">${T(UI.source)}</p>` : ''}</div>` }
+    else if (step === 1) inner = `<div class="act"><span class="pk">1 / 4 · ${lang === 'fr' ? 'Le défi' : 'The challenge'}</span><h3>${lang === 'fr' ? 'Le défi' : 'The challenge'}</h3><p>${T(p.challenge)}</p></div>`;
+    else if (step === 2) inner = `<div class="act"><span class="pk">2 / 4 · ${T(UI.yourTurn)}</span><h3>${T(C.q)}</h3><div class="opts" style="grid-template-columns:1fr 1fr">${C.opts.map((o, i) => `<button class="opt ${pick === i ? 'sel' : ''}" data-pick="${i}" ${pick != null ? 'disabled' : ''}><b>${T(o.t)}</b>${pick != null && o.ok ? `<small>✓ ${T(UI.herChoice)}</small>` : ''}</button>`).join('')}</div>${pick != null ? `<div class="verdict">${C.opts[pick].ok ? T(UI.wellSeen) : T(UI.notQuite)} ${T(C.why)}</div>` : ''}</div>`;
+    else if (step === 3) inner = `<div class="act"><span class="pk">3 / 4 · ${T(UI.approach)}</span><h3>${T(UI.approach)}</h3><p>${T(p.idea)}</p><img class="shot" src="assets/projects/${p.id}-1.jpg" alt="${esc(p.title)} — screenshot" onerror="this.remove()"></div>`;
+    else if (step === 4) inner = `<div class="act"><span class="pk">4 / 4 · ${lang === 'fr' ? 'Le résultat' : 'The result'}</span><h3>${lang === 'fr' ? 'Le résultat' : 'The result'}</h3><p>${T(p.result)}</p><div class="badges">${T(p.badges).map(b => `<span>◆ ${esc(b)}</span>`).join('')}</div><p class="src">${T(UI.source)}</p></div>`;
     else inner = `<div class="act"><span class="pk">${lang === 'fr' ? 'Outils' : 'Tools'}</span><h3>${esc(p.title)}</h3>${pills(p.tools)}<p class="pp">${T(p.anecdote)}</p><div class="acts"><a class="btn fill" href="index.html#case-${p.id}">${T(UI.seeFull)} →</a><a class="btn" href="${CONTACT.github}" target="_blank" rel="noopener">GitHub →</a></div></div>`;
-    return `<div class="film"><span class="pk">${esc(kick)}</span><h2 class="ph" style="font-size:clamp(1.5rem,3.6vw,2.1rem)">${esc(p.title)}</h2>${inner}<div class="acts3">${[1, 2, 3, 4].map(i => `<i class="${step >= i ? 'on' : ''}"></i>`).join('')}</div><a class="seeFull" href="index.html#case-${p.id}">${T(UI.seeFull)} ↗</a><div class="filmNav"><button class="btn" id="fPrev" ${step === 0 ? 'disabled style="opacity:.3"' : ''}>← ${T(UI.prev)}</button><button class="btn fill" id="fNext">${step >= 4 ? T(UI.close) : T(UI.next) + ' →'}</button></div></div>`;
+    const blocked = step === 2 && pick == null;
+    return `<div class="film"><span class="pk">${esc(kick)}</span><h2 class="ph" style="font-size:clamp(1.5rem,3.6vw,2.1rem)">${esc(p.title)}</h2>${inner}<div class="acts3">${[1, 2, 3, 4, 5].map(i => `<i class="${step >= i ? 'on' : ''}"></i>`).join('')}</div><a class="seeFull" href="index.html#case-${p.id}">${T(UI.seeFull)} ↗</a><div class="filmNav"><button class="btn" id="fPrev" ${step === 0 ? 'disabled style="opacity:.3"' : ''}>← ${T(UI.prev)}</button><button class="btn fill" id="fNext" ${blocked ? 'disabled style="opacity:.35"' : ''}>${step >= LAST ? T(UI.close) : T(UI.next) + ' →'}</button></div></div>`;
   };
-  const go = s => { step = clamp(s, 0, 4); $('#pBody').innerHTML = body(); wire(); sfx.blip() };
-  const wire = () => { $('#fNext').onclick = () => step >= 4 ? closePanel() : go(step + 1); $('#fPrev').onclick = () => go(step - 1); if (step === 0) setTimeout(() => $('#cov')?.classList.add('open'), 450); wirePanel() };
-  openPanel(body); wire(); filmKeys = k => { if (k === 'ArrowRight') step >= 4 ? closePanel() : go(step + 1); if (k === 'ArrowLeft') go(step - 1) };
+  const go = s => { step = clamp(s, 0, LAST); $('#pBody').innerHTML = body(); wire(); sfx.blip() };
+  const wire = () => {
+    $('#fNext').onclick = () => step >= LAST ? closePanel() : go(step + 1); $('#fPrev').onclick = () => go(step - 1);
+    $$('#pBody [data-pick]').forEach(b => b.onclick = () => { pick = +b.dataset.pick; C.opts[pick].ok ? sfx.coin() : sfx.close(); $('#pBody').innerHTML = body(); wire() });
+    if (step === 0) setTimeout(() => $('#cov')?.classList.add('open'), 450); wirePanel();
+  };
+  openPanel(body); wire(); filmKeys = k => { if (k === 'ArrowRight' && !(step === 2 && pick == null)) step >= LAST ? closePanel() : go(step + 1); if (k === 'ArrowLeft') go(step - 1) };
   panelClose = () => { filmKeys = null; say(p.anecdote) };
 }
 let filmKeys = null;
@@ -887,11 +899,13 @@ function visit(room) {
 // ---------------------------------------------------------------- input
 const keys = new Set();
 let mode = 'intro', path = null, onArrive = null, stuckT = 0, lastPos = new THREE.Vector2();
+const JOY = { x: 0, y: 0, on: false };
 const MOVE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 addEventListener('keydown', e => {
   if (mode === 'intro') return;
   if (!$('#panel').hidden) { if (e.key === 'Escape') closePanel(); else if (filmKeys && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) filmKeys(e.key); return }
   if (mode === 'ending') { if (e.key === 'Escape') leaveEnding(); return }
+  if (mode === 'express') { if (e.key === 'Escape') endExpress(); if (e.key === 'ArrowRight') xpNext(); return }
   if (e.target.closest && e.target.closest('input,textarea')) return;
   if (MOVE.includes(e.code) || e.code.startsWith('Shift')) { keys.add(e.code); if (MOVE.includes(e.code)) { e.preventDefault(); path = null; if (mode === 'tour') endTour(); if (sitting) standUp() } }
   if (e.code === 'KeyE' && NEAR) { e.preventDefault(); activate(NEAR) }
@@ -988,6 +1002,30 @@ $('#tNext').onclick = () => { const s = TOUR[tourI]; if (s && s.last) { endTour(
 $('#tExit').onclick = endTour;
 $('#tAct').onclick = () => { const s = TOUR[tourI]; if (s && s.act) { tourWait = 1e9; s.act(); const prev = panelClose; panelClose = () => { prev && prev(); if (mode === 'tour') tourWait = 2.5 } } };
 
+// ---------------------------------------------------------------- express visit (60 s, for recruiters)
+const XP = [{ to: [3.2, 1.4], yaw: Math.PI, pitch: .42, dur: 14, face: [3.2, -4] }, { to: [-4.4, -10.7], yaw: .45, pitch: .55, dur: 20, face: [-5, -12.6] }, { to: [-15, 3.4], yaw: Math.PI, pitch: .5, dur: 12, face: [-15, 5.6] }, { to: [9.5, 13], yaw: Math.PI, pitch: .45, dur: 14, face: [9.5, 15.7] }];
+let xpI = -1, xpT = 0, xpPaused = false;
+function startExpress() { endTour(); if (sitting) standUp(); closePanel(); mode = 'express'; xpI = -1; $('#express').hidden = false; ['#mission', '#stats', '#map', '#travel'].forEach(s => $(s).hidden = true); xpNext() }
+function xpCut(fn) { const f = $('#fade'); f.classList.add('on'); setTimeout(() => { fn(); setTimeout(() => f.classList.remove('on'), 60) }, 380) }
+function xpNext() {
+  xpI++; if (xpI >= XP.length) { xpI = XP.length - 1; xpPaused = true; renderXp(); return } const st = XP[xpI]; xpT = 0; xpPaused = false;
+  xpCut(() => { path = null; VEL.set(0, 0); AV.root.position.set(st.to[0], 0, st.to[1]); if (st.face) { AV.root.rotation.y = Math.atan2(st.face[0] - st.to[0], st.face[1] - st.to[1]) } else AV.root.rotation.y = Math.PI; AV.state = xpI === 0 ? 'wave' : 'point'; AV.st = 2;
+    cam.yaw = cam.tYaw = st.yaw; cam.pitch = cam.tPitch = st.pitch; cam.dist = cam.tDist = 7.5; cam.look.set(st.to[0], 1.15, st.to[1]); renderXp(); if (xpI === 1) markOpened('fpa') });
+}
+function renderXp() {
+  const S = EXPRESS.steps[xpI]; let h = `<span class="pk">${xpI + 1} / 4 · ${T(S.k)}</span><h3>${esc(T(S.t))}</h3>`;
+  if (S.lines) h += `<ul class="xl">${S.lines.map(l => `<li>${esc(T(l))}</li>`).join('')}</ul>`;
+  if (S.proj) h += `<button class="btn" id="xpProj">${T(UI.seeFull)} →</button>`;
+  if (S.skills) h += `<div class="xs">${SKILLS.map(s => `<div><b style="color:${s.color}">${T(s.title)}</b><small>${s.items.join(' · ')}</small></div>`).join('')}</div>`;
+  if (S.contact) h += `<div class="acts" style="margin-top:10px"><a class="btn fill" href="mailto:${CONTACT.email}">Email →</a><a class="btn" href="${CONTACT.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn" href="mailto:${CONTACT.email}?subject=${encodeURIComponent('CV request — Fatima Zahrae Chakib')}">${T(UI.cvReq)}</a></div><div class="acts" style="margin-top:6px"><button class="btn" id="xpFree">${T(UI.exploreFree)}</button><button class="btn" id="xpTour">${T(UI.fullTour)}</button></div>`;
+  $('#xpBody').innerHTML = h; $('#xpDots').innerHTML = XP.map((_, i) => `<i class="${i < xpI ? 'done' : i === xpI ? 'on' : ''}"><b style="width:${i < xpI ? 100 : 0}%"></b></i>`).join('');
+  $('#xpPause').textContent = xpPaused ? T(UI.resume) : T(UI.pause); $('#xpNext').hidden = xpI >= XP.length - 1;
+  const pj = $('#xpProj'); if (pj) pj.onclick = () => { xpPaused = true; renderXp(); openProject(PROJECTS[0]) };
+  const fr = $('#xpFree'); if (fr) fr.onclick = () => endExpress(); const tr = $('#xpTour'); if (tr) tr.onclick = () => { endExpress(); startTour() };
+}
+function endExpress() { if (mode !== 'express') return; mode = 'free'; $('#express').hidden = true; ['#mission', '#stats', '#map', '#travel'].forEach(s => $(s).hidden = false) }
+$('#xpNext').onclick = () => xpNext(); $('#xpPause').onclick = () => { xpPaused = !xpPaused; renderXp() }; $('#xpClose').onclick = () => endExpress();
+
 // ---------------------------------------------------------------- the ending: take a seat
 function startEnding() {
   closePanel(); endTour(); if (sitting) standUp(); mode = 'ending'; P.ended = true; save(); litLetters();
@@ -1005,7 +1043,7 @@ let holoT = -1; function revealHolo() { holoT = 0 }
 function applyLang() {
   document.documentElement.lang = lang; store.set('fzc-lang', lang);
   const st = (sel, v) => { const e = $(sel); if (e) e.textContent = v };
-  st('#tagline', T(UI.tagline)); st('#mFree', T(UI.modeFree)); st('#mFreeS', T(UI.modeFreeSub)); st('#mTour', T(UI.modeTour)); st('#mTourS', T(UI.modeTourSub)); st('#mMenu', T(UI.modeMenu)); st('#mMenuS', T(UI.modeMenuSub));
+  st('#tagline', T(UI.tagline)); st('#mFree', T(UI.modeFree)); st('#mFreeS', T(UI.modeFreeSub)); st('#mTour', T(UI.modeTour)); st('#mTourS', T(UI.modeTourSub)); st('#mMenu', T(UI.modeMenu)); st('#mMenuS', T(UI.modeMenuSub)); st('#mExp', T(EXPRESS.label)); st('#mExpS', T(EXPRESS.sub)); st('#mobProjTxt', T(UI.projects));
   st('#iClassic', T(UI.classic) + ' ↗'); st('#hint', T(isTouch ? UI.controlsTouch : UI.controlsDesk)); st('#classicTxt', T(UI.classic)); st('#menuTxt', T(UI.menu));
   st('#tExit', T(UI.exitTour)); st('#pKey', isTouch ? '●' : 'E');
   $$('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang)); soundUI();
@@ -1014,17 +1052,24 @@ function applyLang() {
 }
 $$('[data-l]').forEach(b => b.onclick = () => { lang = b.dataset.l; applyLang() });
 $('#iSound').onclick = () => setSound(!SND.on); $('#soundBtn').onclick = () => setSound(!SND.on);
-$('#menuBtn').onclick = () => openMenu(); $('#passChip').onclick = () => openPassport(); $('#helpBtn').onclick = () => openHowTo();
+$('#menuBtn').onclick = () => openMenu();
+{ const j = $('#joy'), kn = $('#joyK'); let id = null; const R = 46;
+  const mv = e => { const r = j.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy), k = d > R ? R / d : 1; JOY.x = dx * k / R; JOY.y = dy * k / R; kn.style.transform = `translate(${dx * k}px,${dy * k}px)` };
+  j.addEventListener('pointerdown', e => { id = e.pointerId; try { j.setPointerCapture(id) } catch (er) { } JOY.on = true; path = null; if (sitting) standUp(); if (mode === 'tour') endTour(); mv(e) });
+  j.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e) });
+  const up = () => { id = null; JOY.on = false; JOY.x = JOY.y = 0; kn.style.transform = '' }; j.addEventListener('pointerup', up); j.addEventListener('pointercancel', up);
+  $('#mobProj').onclick = () => openProjectsQuick(); }
+function openProjectsQuick() { openPanel(() => `<span class="pk">${T(ROOMS.archives)}</span><h2 class="ph">${T(UI.projects)}</h2><div class="grid2">${PROJECTS.map(p => `<button class="card2" data-proj="${p.id}" style="border-left:4px solid ${p.color}"><b>${P.opened.has(p.id) ? '✓ ' : ''}${esc(p.title)}</b><small>${T(p.q)}</small></button>`).join('')}</div>`) } $('#passChip').onclick = () => openPassport(); $('#helpBtn').onclick = () => openHowTo();
 
 // ---------------------------------------------------------------- start sequence
 function begin(m) {
   if (SND.on) { AC().resume?.(); ambient(true) }
   $('#intro').classList.add('gone'); setTimeout(() => $('#intro').remove(), 1300);
-  ['#top', '#map', '#stats', '#mission', '#travel'].forEach(s => $(s).hidden = false);
-  mode = 'lift'; cam.yaw = cam.tYaw = 0; cam.pitch = .35; cam.tPitch = .74; cam.dist = 3.6; cam.tDist = 9;
+  ['#top', '#map', '#stats', '#mission', '#travel'].forEach(s => $(s).hidden = false); if (isTouch) { $('#joy').hidden = false; $('#mobProj').hidden = false; $('#mission').classList.add('mini') }
+  mode = 'lift'; cam.yaw = cam.tYaw = 0; cam.pitch = .35; cam.tPitch = isTouch ? .98 : .74; cam.dist = 3.6; cam.tDist = isTouch ? 10 : 9;
   setTimeout(() => { sfx.ding(); LIFT.target = 1; sfx.door() }, 900);
   setTimeout(() => { const i = COL.indexOf(LIFT.col); if (i >= 0) COL.splice(i, 1); mode = 'free'; goTo(0, 4.2, () => { AV.state = 'wave'; AV.st = 2.2; say(ROBOT.hello, 6); visit('hall');
-    if (m === 'tour') setTimeout(startTour, 2600); else if (m === 'menu') setTimeout(openMenu, 900); else setTimeout(() => toast(T(isTouch ? UI.controlsTouch : UI.controlsDesk), 5200), 400) }) }, 2100);
+    if (m === 'tour') setTimeout(startTour, 2600); else if (m === 'express') setTimeout(startExpress, 1200); else if (m === 'menu') setTimeout(openMenu, 900); else setTimeout(() => toast(T(isTouch ? UI.controlsTouch : UI.controlsDesk), isTouch ? 3200 : 5200), 400) }) }, 2100);
   canvas.focus({ preventScroll: true });
 }
 $$('.mode').forEach(b => b.onclick = () => begin(b.dataset.mode));
@@ -1041,9 +1086,9 @@ function step() {
   // --- movement
   let mv = 0;
   if (mode === 'free' || mode === 'tour' || mode === 'lift') {
-    let mx = 0, my = 0; if (keys.has('KeyW') || keys.has('ArrowUp')) my += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) my -= 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1; if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1;
+    let mx = 0, my = 0; if (keys.has('KeyW') || keys.has('ArrowUp')) my += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) my -= 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) mx -= 1; if (keys.has('KeyD') || keys.has('ArrowRight')) mx += 1; if (JOY.on) { mx = JOY.x; my = -JOY.y }
     const run = keys.has('ShiftLeft') || keys.has('ShiftRight'), sp = run ? 5.6 : 3.4;
-    if ((mx || my) && $('#panel').hidden && !sitting) { const l = Math.hypot(mx, my); mx /= l; my /= l; const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw); dirV.set(rx * mx + fx * my, rz * mx + fz * my); mv = sp }
+    if ((mx || my) && $('#panel').hidden && !sitting) { const l = Math.hypot(mx, my), jm = JOY.on ? clamp(l, 0, 1) : 1; mx /= l; my /= l; if (JOY.on) { mx *= jm; my *= jm } const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw); dirV.set(rx * mx + fx * my, rz * mx + fz * my); mv = sp }
     else if (path && $('#panel').hidden) { const tg = path[0], dx = tg[0] - p.x, dz = tg[1] - p.z, d = Math.hypot(dx, dz); if (d < .22) { path.shift(); if (!path.length) { path = null; MARK.material.opacity = 0; const cb = onArrive; onArrive = null; if (cb) cb() } } else { dirV.set(dx / d, dz / d); mv = mode === 'tour' ? 3.8 : 3.6 } }
     if (path && mv && path.length === 1) { const tg = path[0]; mv *= clamp(Math.hypot(tg[0] - p.x, tg[1] - p.z) / .9, .35, 1) }
     VEL.lerp(tmp2.set(dirV.x * mv, dirV.y * mv), 1 - Math.exp(-dt * (mv ? 7 : 10))); const spd = VEL.length();
@@ -1074,7 +1119,7 @@ function step() {
   NEAR = null; let best = 1e9;
   if (mode === 'free' || mode === 'tour') IA.forEach(ia => { if (!ia.r) return; const d = Math.hypot(p.x - ia.pos.x, p.z - ia.pos.z); if (d < ia.r && d < best) { best = d; NEAR = ia } });
   IA.forEach(ia => { const on = ia === NEAR || ia === hoverIA ? 1 : 0; ia.hl = lerp(ia.hl, on, 1 - Math.exp(-dt * 8)); if (!ia.noRing) ia.ring.material.opacity = ia.hl * (.55 + Math.sin(t * 4) * .2); if (ia.marker) ia.marker.scale.setScalar(1 + ia.hl * .8 + Math.sin(t * 3) * .1) });
-  const pr = $('#prompt'); if (NEAR && $('#panel').hidden && mode !== 'ending') { pr.hidden = false; $('#pTxt').textContent = T(NEAR.label) } else pr.hidden = true;
+  const pr = $('#prompt'); if (NEAR && !isTouch && $('#panel').hidden && mode !== 'ending') { pr.hidden = false; $('#pTxt').textContent = T(NEAR.label) } else pr.hidden = true;
   // folders float + glow with proximity
   FOLDERS.forEach((F, i) => { const d = Math.hypot(p.x - F.x, p.z - F.z), near = clamp(1 - (d - 1.5) / 5, 0, 1); F.g.position.y = F.base + Math.sin(t * 1.4 + i) * .07 + near * .15; F.g.rotation.y = Math.sin(t * .6 + i) * .4 + near * Math.sin(t * 2) * .1; F.cm.emissiveIntensity = .1 + near * .55 + (P.opened.has(F.p.id) ? .1 : 0); F.ring.scale.setScalar(1 + near * .15) });
   // globe
@@ -1090,10 +1135,11 @@ function step() {
   if (holoT >= 0) holoT += dt; HOLO.forEach((h, i) => { const on = mode === 'ending' ? 0 : holoT >= 0 ? clamp((holoT - i * .5) / .6, 0, 1) : (Math.hypot(p.x - TABLE.x, p.z - TABLE.z) < 5 ? clamp((t % 6) - i * .4, 0, 1) * .6 : 0); h.ring.material.opacity = on * .9; h.ring.rotation.z = t * (.2 + i * .05); h.lb.material.opacity = on; h.ring.position.y = h.y + Math.sin(t + i) * .03 });
   // screens (throttled) — react to the avatar
   scrT += dt; if (scrT > .1) { scrT = 0; PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); FRUST.setFromProjectionMatrix(PM); SCREENS.forEach(s => { if (s.kind === 'question') return; const sp = s.pos || s.mesh.getWorldPosition(tmpV); const d = Math.hypot(p.x - sp.x, p.z - sp.z); if (d > 20) return; tmpS.center.copy(sp); if (!FRUST.intersectsSphere(tmpS)) return; s.react = lerp(s.react, clamp(1 - (d - 1.5) / 6, 0, 1), .3); if (!s.opts.holo) s.mat.color.setScalar(.72 + .28 * s.react); s.t += .1 * (1 + s.react * 1.5); s.draw(s.t) }) }
+  if (mode === 'express' && !xpPaused && $('#panel').hidden) { xpT += dt; const bar = $$('#xpDots i')[xpI]; if (bar) bar.firstChild.style.width = clamp(xpT / XP[xpI].dur * 100, 0, 100) + '%'; if (xpT >= XP[xpI].dur && xpI < XP.length - 1) xpNext() }
   // tour waiting
   if (mode === 'tour' && tourWait > 0) { tourWait -= dt; if (tourWait <= 0) nextStop() }
   // bubble
-  if (bubbleT > 0) { bubbleT -= dt; const b = $('#bubble'); b.hidden = mode === 'ending' || !$('#panel').hidden; if (bubbleT <= 0) b.hidden = true }
+  if (bubbleT > 0) { bubbleT -= dt; const b = $('#bubble'); b.hidden = mode === 'ending' || mode === 'express' || !$('#panel').hidden; if (bubbleT <= 0) b.hidden = true }
   // clouds
   CLOUDS.rotation.y += dt * .004;
   // --- camera
@@ -1123,7 +1169,7 @@ window.__fv = { state: () => ({ room: curRoom, mode, moving: !!path, opened: [..
 function ready() {
   refreshTargets(); const lt = $('#loadTxt'); if (lt) lt.textContent = ''; $$('.mode').forEach(b => b.disabled = false); litLetters(); updateStats(); updateMission();
   for (const k in ROOMLIGHT) ROOMLIGHT[k].target = P.visited.has(k) ? 1 : .25;
-  const h = location.hash.slice(1); if (['free', 'tour', 'menu'].includes(h)) begin(h);
+  const h = location.hash.slice(1); if (['free', 'tour', 'menu', 'express'].includes(h)) begin(h);
 }
 $('#loadTxt').textContent = T(UI.loading);
 applyLang();

@@ -37,6 +37,14 @@ export const UI = {
   seeFull: { en: 'See the full project', fr: 'Voir le projet complet' },
   source: { en: 'Source: Fatima’s own project description — no invented figures.', fr: 'Source : description du projet par Fatima — aucun chiffre inventé.' },
   missionShort: { en: 'Mission', fr: 'Mission' },
+  approach: { en: 'The approach', fr: 'L’approche' },
+  yourTurn: { en: 'Your turn', fr: 'À toi de jouer' },
+  herChoice: { en: 'Fatima’s choice', fr: 'Le choix de Fatima' },
+  wellSeen: { en: 'Well seen!', fr: 'Bien vu !' },
+  notQuite: { en: 'Not quite —', fr: 'Pas tout à fait —' },
+  projects: { en: 'Projects', fr: 'Projets' },
+  pause: { en: 'Pause', fr: 'Pause' }, resume: { en: 'Resume', fr: 'Reprendre' },
+  exploreFree: { en: 'Explore freely', fr: 'Explorer librement' }, fullTour: { en: 'Full guided tour', fr: 'Visite guidée complète' }, cvReq: { en: 'Request my CV', fr: 'Demander mon CV' },
 };
 
 export const ROOMS = {
@@ -245,4 +253,34 @@ export const PASS = {
   sub: { en: 'Collect the 8 stamps to complete a full tour of Fatima’s profile.', fr: 'Collecte les 8 tampons pour faire le tour complet du profil de Fatima.' },
   done: { en: 'Passport complete — you have seen Fatima’s whole profile.', fr: 'Passeport complet — tu as découvert tout le profil de Fatima.' },
   go: { en: 'Go', fr: 'Y aller' },
+};
+
+// Interactive story: the visitor chooses before seeing Fatima's approach (reasoning taken from the real projects)
+export const CHOICES = {
+  fpa: { q: { en: 'You must forecast monthly revenue. What do you do first?', fr: 'Tu dois prévoir le CA mensuel. Que fais-tu en premier ?' },
+    opts: [{ t: { en: 'Deploy the most advanced AI model', fr: 'Déployer le modèle d’IA le plus avancé' } }, { t: { en: 'Compare it with a simple, explainable baseline', fr: 'Le comparer à une référence simple et explicable' }, ok: true }],
+    why: { en: 'Fatima tested XGBoost against a simple baseline in a rolling forecast. On a short history, the simple method won — so the data and the baseline come first.', fr: 'Fatima a testé XGBoost face à une référence simple en prévision glissante. Sur un historique court, la méthode simple a gagné — donc les données et la référence d’abord.' } },
+  quant: { q: { en: 'Which strategy do you recommend to a prudent investor?', fr: 'Quelle stratégie recommandes-tu à un investisseur prudent ?' },
+    opts: [{ t: { en: 'The one with the highest return', fr: 'Celle qui a le meilleur rendement' } }, { t: { en: 'The best return per unit of risk, within their risk limit', fr: 'Le meilleur rendement par unité de risque, dans sa limite de risque' }, ok: true }],
+    why: { en: 'QuantInvest Pro compares return, volatility, Sharpe ratio and drawdown — the right strategy is the one the investor can actually hold.', fr: 'QuantInvest Pro compare rendement, volatilité, ratio de Sharpe et drawdown — la bonne stratégie est celle que l’investisseur peut réellement tenir.' } },
+  tanger: { q: { en: 'How do you finance the plant?', fr: 'Comment finances-tu l’usine ?' },
+    opts: [{ t: { en: 'Maximum debt for the highest IRR', fr: 'Dette maximale pour le meilleur TRI' } }, { t: { en: 'Best equity IRR while keeping DSCR ≥ 1.20x, then check the VaR', fr: 'Meilleur TRI actionnaire avec DSCR ≥ 1,20x, puis vérifier la VaR' }, ok: true }],
+    why: { en: 'The Tanger II optimiser maximises equity IRR under DSCR ≥ 1.20x, and the Monte-Carlo VaR 5% shows how bad it can get.', fr: 'L’optimiseur de Tanger II maximise le TRI actionnaire sous DSCR ≥ 1,20x, et la VaR 5 % Monte-Carlo montre le pire scénario.' } },
+  credit: { q: { en: 'You manage a small-business loan book. Where do you start?', fr: 'Tu gères un portefeuille de crédits TPE. Par où commences-tu ?' },
+    opts: [{ t: { en: 'List the risks', fr: 'Lister les risques' } }, { t: { en: 'Score each risk, link it to a control and give it an owner', fr: 'Noter chaque risque, le relier à un contrôle et lui donner un responsable' }, ok: true }],
+    why: { en: 'Crédit Horizon goes from a 5×5 heat map to COSO controls and a RACI matrix — every risk ends up with an owner.', fr: 'Crédit Horizon va de la heat map 5×5 aux contrôles COSO et à la matrice RACI — chaque risque finit avec un responsable.' } },
+};
+
+// 60-second express visit for recruiters
+export const EXPRESS = {
+  label: { en: 'Express visit · 60 s', fr: 'Visite express · 60 s' },
+  sub: { en: 'For recruiters: profile, one project, skills, contact', fr: 'Pour les recruteurs : profil, un projet, compétences, contact' },
+  steps: [
+    { k: { en: 'Profile', fr: 'Profil' }, t: 'Fatima Zahrae Chakib',
+      lines: [{ en: 'Financial Engineering & AI · Actuarial Science & Finance', fr: 'Ingénierie financière & IA · Actuarial Science & Finance' }, { en: '5th-year Financial Engineering student, EMSI Tangier', fr: 'Étudiante en 5e année de Génie Financier, EMSI Tanger' }, { en: '3 internships: Expleo Group (FP&A & AI), Tax Administration (DGI), Cabinet BRIMOU', fr: '3 stages : Expleo Group (FP&A & IA), Direction Générale des Impôts, Cabinet BRIMOU' }, { en: 'Open to an end-of-studies internship (PFE) or a first role in FP&A, risk and data', fr: 'Ouverte à un PFE ou un premier poste en FP&A, risque et data' }] },
+    { k: { en: 'Featured project', fr: 'Projet phare' }, t: 'AI-driven FP&A Forecasting · Expleo 2026', proj: 'fpa',
+      lines: [{ en: 'Challenge — a reliable monthly revenue forecast to prepare budgets', fr: 'Défi — une prévision mensuelle du CA fiable pour préparer les budgets' }, { en: 'Approach — ledger cleaned and mapped; HHI & volatility; XGBoost vs a simple baseline, rolling, no leakage', fr: 'Approche — grand livre nettoyé et rapproché ; HHI & volatilité ; XGBoost vs référence simple, glissant, sans fuite' }, { en: 'Result — on a short history the simple method wins (significant gap): secure before industrialising', fr: 'Résultat — sur un historique court la méthode simple gagne (écart significatif) : sécuriser avant d’industrialiser' }] },
+    { k: { en: 'Skills', fr: 'Compétences' }, t: { en: 'What she brings', fr: 'Ce qu’elle apporte' }, skills: true },
+    { k: { en: 'Contact', fr: 'Contact' }, t: { en: 'Let’s talk', fr: 'Parlons-en' }, contact: true },
+  ],
 };
