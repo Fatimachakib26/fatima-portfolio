@@ -46,6 +46,9 @@ Les deux suites utilisent une base temporaire et ne touchent pas `data/`.
 ## Mise en ligne
 
 L’application a besoin d’un hébergement **Node.js avec un disque persistant** (VPS, Render, Railway, Fly.io…) : GitHub Pages ne peut pas l’exécuter.
+
+**Render (fichiers prêts)** : le `render.yaml` à la racine du dépôt et le `Dockerfile` de ce dossier décrivent le service (Docker, disque persistant de 1 Go monté sur `/var/data`, HTTPS). Sur render.com : *New → Blueprint*, choisir ce dépôt, puis renseigner `ADMIN_EMAIL` et `ADMIN_PASSWORD`. Le disque persistant nécessite une offre payante (plan *Starter*) : sans lui, les devis et réglages seraient effacés à chaque redémarrage.
+Streamlit Cloud ne convient pas : il n’exécute que des applications Python.
 En production : `COOKIE_SECURE=1`, HTTPS obligatoire, `TRUST_PROXY=1` si un proxy est devant l’application, et sauvegarde régulière du dossier `DATA_DIR`.
 
 ## Ce qui reste à renseigner ou à connecter
