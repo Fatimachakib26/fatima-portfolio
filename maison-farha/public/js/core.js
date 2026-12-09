@@ -58,7 +58,23 @@ export class ApiError extends Error {
   }
 }
 
+// In the standalone demo the "server" runs inside the page: requests go to this transport instead of fetch.
+export const DEMO = !!globalThis.FARHA_DEMO;
+
 export async function api(method, path, body, { headers = {}, raw: rawBody = false } = {}) {
+  if (globalThis.FARHA_TRANSPORT) {
+    const h = { ...headers };
+    if (method !== 'GET') h['X-Requested-With'] = 'farha';
+    if (body !== undefined && !rawBody) h['Content-Type'] = 'application/json';
+    let r;
+    try {
+      r = await globalThis.FARHA_TRANSPORT(method, path, body === undefined ? undefined : rawBody ? body : JSON.stringify(body), h);
+    } catch {
+      throw new ApiError(0, 'network');
+    }
+    if (r.status >= 400) throw new ApiError(r.status, r.data?.error || 'server_error', r.data?.details);
+    return r.data;
+  }
   const opts = { method, headers: { ...headers }, credentials: 'same-origin' };
   if (method !== 'GET') opts.headers['X-Requested-With'] = 'farha';
   if (body !== undefined) {
@@ -271,8 +287,34 @@ export function debounce(fn, ms) {
   };
 }
 
+// Demo mode keeps the current path in memory and shows only its first segment as #name in the address bar.
+let virtualUrl = null;
+export function currentUrl() {
+  if (!DEMO) return { pathname: location.pathname, search: location.search };
+  if (!virtualUrl) {
+    const h = location.hash.slice(1);
+    virtualUrl = new URL('/' + (/^[a-z-]+$/.test(h) ? h : ''), 'http://demo');
+  }
+  return { pathname: virtualUrl.pathname, search: virtualUrl.search };
+}
+
+export function replaceUrl(path) {
+  if (DEMO) {
+    virtualUrl = new URL(path, 'http://demo');
+    return;
+  }
+  history.replaceState({}, '', path);
+}
+
 export function navigate(path) {
-  if (location.pathname + location.search !== path) history.pushState({}, '', path);
+  if (DEMO) {
+    virtualUrl = new URL(path, 'http://demo');
+    try {
+      history.replaceState(null, '', '#' + (virtualUrl.pathname.slice(1).split('/')[0] || 'accueil'));
+    } catch {
+      /* sandboxed frame */
+    }
+  } else if (location.pathname + location.search !== path) history.pushState({}, '', path);
   emit('navigate', path);
 }
 

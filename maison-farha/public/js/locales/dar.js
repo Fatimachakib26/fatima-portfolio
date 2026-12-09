@@ -429,4 +429,5 @@ export default {
   'error.project_has_quotes': 'هاد المشروع فيه طلب دوفي وما يمكنش يتمسح.',
   'error.unauthorized': 'عافاك دخلي للحساب ديالك.',
   'error.forbidden': 'الدخول ممنوع.',
+  'error.upload_demo': "رفع التصاور ما متاحش فالنسخة التجريبية.",
 };

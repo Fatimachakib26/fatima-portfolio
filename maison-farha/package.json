@@ -4,15 +4,24 @@
   "private": true,
   "description": "Maison Farha — plateforme de création et de personnalisation d'événements (Tanger)",
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server/index.js",
     "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
     "admin:create": "node --disable-warning=ExperimentalWarning scripts/create-admin.js",
     "test": "node --disable-warning=ExperimentalWarning --test tests/api.test.js",
-    "test:e2e": "node --disable-warning=ExperimentalWarning tests/e2e.js"
+    "test:e2e": "node --disable-warning=ExperimentalWarning tests/e2e.js",
+    "build:demo": "node demo/build.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0"
+  },
+  "devDependencies": {
+    "@noble/hashes": "^2.5.0",
+    "buffer": "^6.0.3",
+    "esbuild": "^0.28.2",
+    "sql.js": "^1.17.0"
   }
 }

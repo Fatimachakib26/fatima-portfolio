@@ -429,4 +429,5 @@ export default {
   'error.project_has_quotes': 'لهذا المشروع طلب عرض سعر ولا يمكن حذفه.',
   'error.unauthorized': 'يرجى تسجيل الدخول.',
   'error.forbidden': 'الوصول مرفوض.',
+  'error.upload_demo': "رفع الصور غير متاح في النسخة التجريبية.",
 };

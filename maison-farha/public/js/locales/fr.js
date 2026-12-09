@@ -430,4 +430,5 @@ export default {
   'error.project_has_quotes': 'Ce projet a une demande de devis : il ne peut pas être supprimé.',
   'error.unauthorized': 'Merci de vous connecter.',
   'error.forbidden': 'Accès non autorisé.',
+  'error.upload_demo': "L’envoi d’images n’est pas disponible dans la démo autonome.",
 };

@@ -2403,3 +2403,39 @@ html[dir='rtl'] .assistant {
     font-size: 1.3rem;
   }
 }
+.confirm-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(59, 48, 43, 0.38);
+}
+.confirm-box {
+  max-width: 420px;
+  width: 100%;
+  padding: 26px;
+}
+.confirm-box .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo-ribbon {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100% - 180px);
+  z-index: 90;
+  padding: 4px 12px;
+  border-radius: 10px 10px 0 0;
+  background: var(--ink, #3b302b);
+  color: #fff;
+  font-size: 0.75rem;
+  text-align: center;
+  pointer-events: none;
+}

@@ -18,6 +18,14 @@ npm start
 Le site est alors disponible sur http://localhost:3000 et l’administration sur http://localhost:3000/admin.
 Au premier lancement, la base `data/farha.db` est créée et remplie avec le catalogue de départ (catégories, prestations, options de personnalisation, styles, FAQ).
 
+## Démo autonome (sans installation)
+
+```bash
+npm run build:demo
+```
+
+Produit `dist/maison-farha-demo.html` : un seul fichier qui s’ouvre d’un double-clic. Le vrai code du serveur y tourne dans le navigateur (SQLite en WebAssembly) et les données restent dans ce navigateur. Administration : `admin@demo.farha` / `demo-admin-2026`. Pas d’envoi d’images ni d’IA dans la démo ; c’est un outil de test, pas la version à mettre en ligne.
+
 ## Variables d’environnement
 
 | Variable | Rôle | Défaut |

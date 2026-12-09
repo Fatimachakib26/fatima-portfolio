@@ -1,7 +1,7 @@
 import { html, state, api, emit, project, favs, deviceProjects, tokenFor, navigate, formatDateTime } from '../core.js';
 import { t, L, money } from '../i18n.js';
 import { icon, mediaOr } from '../visuals.js';
-import { formToObject, showFormError, toast, statusChip, emptyState } from '../ui.js';
+import { formToObject, showFormError, toast, statusChip, emptyState, confirmDialog } from '../ui.js';
 import { refreshSession } from '../app.js';
 
 let root;
@@ -206,7 +206,7 @@ export default {
       }
       if ((x = b('[data-open]'))) return openProject(Number(x.dataset.open));
       if ((x = b('[data-del]'))) {
-        if (!confirm(t('account.deleteConfirm'))) return;
+        if (!(await confirmDialog(t('account.deleteConfirm')))) return;
         const id = Number(x.dataset.del);
         const token = tokenFor(id);
         try {

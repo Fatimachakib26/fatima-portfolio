@@ -429,4 +429,5 @@ export default {
   'error.project_has_quotes': 'This project has a quote request and cannot be deleted.',
   'error.unauthorized': 'Please sign in.',
   'error.forbidden': 'Access denied.',
+  'error.upload_demo': "Image upload is not available in the standalone demo.",
 };

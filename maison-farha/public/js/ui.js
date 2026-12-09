@@ -68,7 +68,14 @@ export function whatsappLink(text) {
 export function openWhatsapp(text) {
   const link = whatsappLink(text);
   if (link) {
-    window.open(link, '_blank', 'noopener');
+    // A real link click works everywhere, including sandboxed frames where window.open is refused.
+    const a = document.createElement('a');
+    a.href = link;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
     return;
   }
   modal(
@@ -146,3 +153,32 @@ export function emptyState(text, action) {
 }
 
 export { esc };
+
+// Promise-based confirmation that stacks above an open modal (native confirm() is blocked in some frames).
+export function confirmDialog(message, { ok = t('common.delete'), cancel = t('common.cancel') } = {}) {
+  return new Promise((resolve) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'confirm-wrap';
+    wrap.innerHTML = String(html`<div class="modal confirm-box" role="alertdialog" aria-modal="true">
+      <p>${message}</p>
+      <div class="actions"><button type="button" class="btn btn-ghost" data-v="0">${cancel}</button>
+      <button type="button" class="btn btn-primary" data-v="1">${ok}</button></div></div>`);
+    const done = (v) => {
+      wrap.remove();
+      resolve(v);
+    };
+    wrap.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-v]');
+      if (b) done(b.dataset.v === '1');
+      else if (e.target === wrap) done(false);
+    });
+    wrap.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        done(false);
+      }
+    });
+    document.body.appendChild(wrap);
+    wrap.querySelector('[data-v="1"]').focus();
+  });
+}

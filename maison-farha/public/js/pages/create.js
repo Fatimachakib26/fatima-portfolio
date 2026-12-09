@@ -1,5 +1,5 @@
 // "Créer mon événement" — 9-step guided configurator with live budget simulator.
-import { html, raw, state, project, api, on, formatDate } from '../core.js';
+import { html, raw, state, project, api, on, formatDate, replaceUrl } from '../core.js';
 import { t, L, money, priceLabel } from '../i18n.js';
 import { icon, mediaOr, itemPreview } from '../visuals.js';
 import { estimate, suggestions, applySuggestion, variants, newItem, packEstimate } from '/shared/pricing.js';
@@ -694,7 +694,7 @@ export default {
     }
     const st = Number(params.get('step'));
     if (st >= 1 && st <= 9) project.update({ step: st }, { silent: true });
-    if (params.get('event') || params.get('step')) history.replaceState({}, '', '/creer');
+    if (params.get('event') || params.get('step')) replaceUrl('/creer');
     renderAll();
     bind();
     if (!project.id) project.scheduleSave(300);

@@ -1,8 +1,8 @@
 // Administration dashboard. Internal back-office: interface in French (content is edited in 4 languages).
-import { html, raw, state, api, emit, formatDateTime } from '../core.js';
+import { html, raw, state, api, emit, formatDateTime, DEMO } from '../core.js';
 import { money } from '../i18n.js';
 import { icon, mediaOr } from '../visuals.js';
-import { modal, closeModal, toast, formToObject, showFormError, statusChip } from '../ui.js';
+import { modal, closeModal, toast, formToObject, showFormError, statusChip, confirmDialog } from '../ui.js';
 import { refreshSession } from '../app.js';
 
 const STATUSES = [
@@ -161,7 +161,7 @@ function openEntityForm({ entity, title, specs, row = {}, after, extra = '' }) {
     }
   });
   form.querySelector('[data-delete]')?.addEventListener('click', async () => {
-    if (!confirm('Supprimer définitivement cet élément ?')) return;
+    if (!(await confirmDialog('Supprimer définitivement cet élément ?', { ok: 'Supprimer', cancel: 'Annuler' }))) return;
     try {
       await api('DELETE', `/api/admin/${entity}/${row.id}`);
       closeModal();
@@ -762,11 +762,13 @@ function mountLogin() {
     <span class="eyebrow">Maison Farha</span><h1 style="font-size:2rem">Espace équipe</h1>
     ${state.user && state.user.role !== 'admin' ? html`<div class="alert alert-over">${icon('info')}<span>Ce compte n’a pas accès à l’administration.</span></div>` : ''}
     <form id="admin-login" novalidate>
-      <div class="field"><label for="a-email">E-mail</label><input id="a-email" name="email" type="email" required autocomplete="username"></div>
-      <div class="field"><label for="a-pw">Mot de passe</label><input id="a-pw" name="password" type="password" required autocomplete="current-password"></div>
+      <div class="field"><label for="a-email">E-mail</label><input id="a-email" name="email" type="email" required autocomplete="username" value="${DEMO ? 'admin@demo.farha' : ''}"></div>
+      <div class="field"><label for="a-pw">Mot de passe</label><input id="a-pw" name="password" type="password" required autocomplete="current-password" value="${DEMO ? 'demo-admin-2026' : ''}"></div>
       <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
     </form>
-    <p class="hint" style="margin-top:16px">Le premier compte administrateur se crée sur le serveur : <code>npm run admin:create -- email motdepasse</code>.</p>
+    ${DEMO
+      ? html`<p class="hint" style="margin-top:16px">Démo : identifiants pré-remplis (admin@demo.farha / demo-admin-2026). Les données restent dans ce navigateur.</p>`
+      : html`<p class="hint" style="margin-top:16px">Le premier compte administrateur se crée sur le serveur : <code>npm run admin:create -- email motdepasse</code>.</p>`}
   </div></div></div></section>`);
   root.querySelector('#admin-login').addEventListener('submit', async (e) => {
     e.preventDefault();

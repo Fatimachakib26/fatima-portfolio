@@ -1,4 +1,4 @@
-import { html, raw, $, $$, state, api, on, emit, project, favs, navigate } from './core.js';
+import { html, raw, $, $$, state, api, on, emit, project, favs, navigate, currentUrl, DEMO } from './core.js';
 import { t, L, LANGS, initLang, applyLang } from './i18n.js';
 import { icon, logoMark } from './visuals.js';
 import { openWhatsapp, toast, closeModal } from './ui.js';
@@ -96,14 +96,15 @@ function renderShell() {
 function markActiveNav() {
   for (const a of $$('[data-nav]')) {
     const href = a.getAttribute('href');
-    a.classList.toggle('active', location.pathname === href || location.pathname.startsWith(href + '/'));
+    const { pathname } = currentUrl();
+    a.classList.toggle('active', pathname === href || pathname.startsWith(href + '/'));
     if (a.classList.contains('active')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
 }
 
 async function route({ force = false } = {}) {
-  const path = location.pathname;
+  const path = currentUrl().pathname;
   if (!force && path === currentPath && currentPage) return;
   const match = ROUTES.find((r) => r.re.test(path));
   const main = $('#main');
@@ -126,7 +127,7 @@ async function route({ force = false } = {}) {
     const pageRoot = document.createElement('div');
     pageRoot.className = `page page-${match.page}`;
     main.replaceChildren(pageRoot);
-    await currentPage.mount(pageRoot, { params: new URLSearchParams(location.search) });
+    await currentPage.mount(pageRoot, { params: new URLSearchParams(currentUrl().search) });
     document.title = `${currentPage.title ? currentPage.title() + ' — ' : ''}Maison Farha`;
   } catch (e) {
     console.error(e);
@@ -135,7 +136,7 @@ async function route({ force = false } = {}) {
     main.removeAttribute('aria-busy');
   }
   markActiveNav();
-  if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  if (DEMO || !location.hash) window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   revealOnScroll();
 }
 
