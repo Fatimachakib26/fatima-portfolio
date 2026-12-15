@@ -7,8 +7,8 @@ from core.db import SEED
 ui.header("🧭", "Gouvernance et matrice RACI",
           "R = Responsible (réalise) · A = Accountable (valide) · C = Consulted · I = Informed. Séparation des tâches et délégations d'autorisation.")
 actors, acts = SEED["raci_actors"], SEED["raci_activities"]
-COLORS = {"R": "background-color:#0f7a58;color:#fff;font-weight:700", "A": "background-color:#04261c;color:#fff;font-weight:700",
-          "A/R": "background-color:#063b2b;color:#6ee7b7;font-weight:700", "C": "background-color:#e0f2fe;color:#075985;font-weight:700",
+COLORS = {"R": "background-color:#c0407a;color:#fff;font-weight:700", "A": "background-color:#4a0f2e;color:#fff;font-weight:700",
+          "A/R": "background-color:#651a41;color:#f9c5dc;font-weight:700", "C": "background-color:#e0f2fe;color:#075985;font-weight:700",
           "I": "background-color:#f1f5f9;color:#475569;font-weight:700", "–": "color:#cbd5e1"}
 df = pd.DataFrame([{"Activité": f"{a['n']}. {a['activity']}", "Bloc": a["block"], **{f"{x['group']} · {x['label']}": a["roles"][x["key"]] for x in actors}} for a in acts])
 with st.container(border=True):

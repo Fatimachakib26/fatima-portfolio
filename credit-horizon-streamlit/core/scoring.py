@@ -24,7 +24,7 @@ GRAVITY_SCALE = {
 }
 CATEGORIES = ["Crédit", "Liquidité", "Opérationnel", "Conformité", "Stratégique"]
 # Palette catégorielle validée (daltonisme / contraste), ordre fixe
-CATEGORY_COLORS = {"Crédit": "#2a78d6", "Liquidité": "#eb6834", "Opérationnel": "#1baf7a", "Conformité": "#6250d6", "Stratégique": "#e87ba4"}
+CATEGORY_COLORS = {"Crédit": "#2a78d6", "Liquidité": "#eb6834", "Opérationnel": "#a855f7", "Conformité": "#6250d6", "Stratégique": "#e87ba4"}
 
 
 def clamp(v) -> int:

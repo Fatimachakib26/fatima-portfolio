@@ -42,7 +42,7 @@ def evolution(history: pd.DataFrame, risk_ids: list[str]) -> go.Figure:
     d = pd.DataFrame(rows)
     fig = go.Figure()
     fig.add_scatter(x=d.mois, y=d["max"], name="Score maximal", mode="lines+markers", line=dict(color="#2a78d6", width=2), marker=dict(size=8))
-    fig.add_scatter(x=d.mois, y=d.moyen, name="Score moyen", mode="lines+markers", line=dict(color="#0f7a58", width=2), marker=dict(size=8),
+    fig.add_scatter(x=d.mois, y=d.moyen, name="Score moyen", mode="lines+markers", line=dict(color="#c0407a", width=2), marker=dict(size=8),
                     customdata=d.critiques, hovertemplate="%{x} : %{y}<br>%{customdata} risque(s) critique(s)<extra></extra>")
     fig.update_layout(**LAYOUT, height=260, hovermode="x unified", yaxis=dict(range=[0, 25], tickvals=[0, 5, 10, 15, 20, 25], gridcolor="#e2e8f0"),
                       legend=dict(orientation="h", y=-0.2))

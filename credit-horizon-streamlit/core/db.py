@@ -63,6 +63,10 @@ def init() -> None:
             for u in SEED["demo_users"]:
                 con.execute("insert into users (email,name,role,password_hash,is_demo,created_at) values (?,?,?,?,1,?)", (u["email"], u["name"], u["role"], pwd, now()))
             _seed_business(con)
+        # Nettoyage des risques créés par d'anciens tests automatiques (ex. « R09 · … (test E2E) »)
+        for (rid,) in con.execute("select id from risks where lower(title) like '%(test e2e)%'").fetchall():
+            con.execute("delete from risk_history where risk_id = ?", (rid,))
+            con.execute("delete from risks where id = ?", (rid,))
 
 
 def _insert(con, table: str, row: dict) -> None:

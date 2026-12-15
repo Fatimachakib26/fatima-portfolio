@@ -2,8 +2,12 @@
 base = "light"
 primaryColor = "#c0407a"
 backgroundColor = "#fbf1f5"
-secondaryBackgroundColor = "#fdf2f7"
+secondaryBackgroundColor = "#ffffff"
 textColor = "#2b1a22"
+font = "sans serif"
+
+[server]
+headless = true
 
 [browser]
 gatherUsageStats = false

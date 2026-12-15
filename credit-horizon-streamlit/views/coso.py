@@ -14,7 +14,7 @@ a, b = st.columns([2, 3])
 with a.container(border=True):
     st.markdown("**Maturité par composante** (1 = initiale, 5 = optimisée)")
     fig = go.Figure(go.Scatterpolar(r=list(comps.maturity) + [comps.maturity.iloc[0]], theta=list(comps.name) + [comps.name.iloc[0]], fill="toself",
-                                    line=dict(color="#0f7a58", width=2), fillcolor="rgba(16,185,129,.25)", marker=dict(size=8)))
+                                    line=dict(color="#c0407a", width=2), fillcolor="rgba(236,127,174,.25)", marker=dict(size=8)))
     fig.update_layout(**charts.LAYOUT, height=300, polar=dict(radialaxis=dict(range=[0, 5], tickvals=[1, 2, 3, 4, 5])))
     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 with b.container(border=True):
