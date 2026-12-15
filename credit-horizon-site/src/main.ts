@@ -9,6 +9,8 @@ import { md } from "./markdown";
 import { evaluate, riskParams, SECTORS, BASE_PD, BASE_LGD, NO_STRESS, ANALYST_ROLE, termBand, type Segment, type Stress } from "./logic/credit";
 import { CONCEPTS, COURSES, MEMO, QUIZ, EXERCISES, TYPOLOGY, CHAIN, THREE_LINES, FUNCTIONS, type Concept } from "./logic/course";
 import marts from "../../data-pipeline/data/marts/sba_marts.json";
+import { icon as lucide } from "./icons";
+import { t as tr, setLang, type Lang } from "./i18n";
 
 /* ================================================================ rôles et droits */
 const ROLES: Record<string, string> = {
@@ -66,22 +68,11 @@ const STATUS_TONE: Record<string, string> = {
 const status = (s: string) => `<span class="st ${STATUS_TONE[s] ?? (s.startsWith("Incomplet") ? "bad" : s.startsWith("Complet") ? "ok" : "mute")}">${esc(s)}</span>`;
 const ids = (v: unknown) => splitIds(v).map((x) => `<span class="ref">${esc(x)}</span>`).join("");
 
-const I: Record<string, string> = {
-  overview: "M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z",
-  portfolio: "M3 3v18h18M7 15l4-4 3 3 6-6",
-  learn: "M2 8l10-5 10 5-10 5zM6 10v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5v-5M22 8v6",
-  risks: "M12 3 2 20h20zM12 10v4M12 17h.01",
-  credit: "M4 19a9 9 0 1 1 16 0M12 14l4.5-4.5M12 14h.01",
-  dossiers: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5",
-  controls: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM9 12l2 2 4-4",
-  actions: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
-  framework: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM20 17v4H6.5",
-  advisor: "M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z",
-  admin: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
-  plus: "M12 5v14M5 12h14", down: "M12 3v12M7 10l5 5 5-5M5 21h14", ext: "M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5",
-  close: "M18 6 6 18M6 6l12 12", menu: "M3 6h18M3 12h18M3 18h18", check: "M20 6 9 17l-5-5", lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
+const ALIAS: Record<string, string> = {
+  overview: "dashboard", portfolio: "chart", learn: "learn", risks: "risk", credit: "wallet", dossiers: "folder", controls: "shield", actions: "list",
+  framework: "scale", advisor: "sparkles", admin: "users", down: "download", settings: "settings", activity: "history",
 };
-const icon = (k: string, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+const icon = (k: string, cls = "") => lucide(ALIAS[k] ?? k, cls);
 
 let toastT: any;
 function toast(msg: string, bad = false) {
@@ -110,12 +101,58 @@ function record(action: string, entity: string, id: string, details = "") {
 }
 
 /* ================================================================ état d'interface */
-const ui: any = { quiz: { filter: "all", i: 0, show: false }, resid: false, stress: { ...NO_STRESS }, sel: null, view: "table", filter: "", cat: "", dossier: null, draft: null, tab: {}, chat: [] as Row[], busy: false, ai: false, names: {} };
+const ui: any = { step: 1, errors: {}, closed: {}, restored: 0, quiz: { filter: "all", i: 0, show: false }, resid: false, stress: { ...NO_STRESS }, sel: null, view: "table", filter: "", cat: "", dossier: null, draft: null, tab: {}, chat: [] as Row[], busy: false, ai: false, names: {} };
 const tab = (page: string, def: string) => ui.tab[page] ?? def;
+
+/* ---------------------------------------------------------------- préférences (cet appareil) */
+type Prefs = { theme: "system" | "light" | "dark"; mode: "simple" | "expert"; lang: Lang; collapsed: boolean };
+const PKEY = "credit-horizon-prefs";
+const prefs: Prefs = (() => {
+  const d: Prefs = { theme: "system", mode: "simple", lang: "fr", collapsed: false };
+  try { return { ...d, ...JSON.parse(localStorage.getItem(PKEY) || "{}") }; } catch { return d; }
+})();
+function applyPrefs() {
+  const root = document.documentElement;
+  const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  root.dataset.theme = dark ? "dark" : "light";
+  root.lang = prefs.lang;
+  root.dir = prefs.lang === "ar" ? "rtl" : "ltr";
+  setLang(prefs.lang);
+  document.body.classList.toggle("side-collapsed", prefs.collapsed);
+  document.body.classList.toggle("expert", prefs.mode === "expert");
+}
+function setPref<K extends keyof Prefs>(k: K, v: Prefs[K]) {
+  prefs[k] = v;
+  try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch { /* préférence conservée pour cette séance seulement */ }
+  applyPrefs();
+}
+const expert = () => prefs.mode === "expert";
+
+/* ---------------------------------------------------------------- glossaire et infobulles */
+const GLOSSARY: Record<string, [string, string]> = {
+  pd: ["PD", "Probabilité de défaut : la chance qu'un emprunteur ne rembourse pas, sur 12 mois ou sur la durée du prêt."],
+  lgd: ["LGD", "Perte en cas de défaut : la part du montant prêté qui est perdue si l'emprunteur ne rembourse pas, après garanties."],
+  ead: ["EAD", "Exposition au défaut : le montant encore dû au moment où l'emprunteur fait défaut."],
+  el: ["Perte attendue", "EL = PD × LGD × EAD. C'est le coût « normal » du risque, couvert par les provisions."],
+  ifrs9: ["IFRS 9", "Norme comptable qui impose de provisionner les pertes attendues, en trois stades selon la dégradation du risque."],
+  pg: ["P × G", "Criticité d'un risque : probabilité (1 à 5) multipliée par gravité (1 à 5). 1–4 faible, 5–9 modéré, 10–15 élevé, 16–25 critique."],
+  coso: ["COSO 2013", "Référentiel de contrôle interne : 5 composantes et 17 principes pour donner une assurance raisonnable."],
+  hhi: ["HHI", "Indice de Herfindahl : mesure la concentration du portefeuille. Plus il est élevé, plus le risque dépend de peu de secteurs."],
+  stress: ["Stress test", "Simulation d'un scénario défavorable (récession, crise d'un secteur) pour mesurer l'effet sur les pertes et les provisions."],
+  residuel: ["Risque résiduel", "Le risque qui subsiste une fois les contrôles en place."],
+  raci: ["RACI", "Qui Réalise, qui Approuve (responsabilité finale), qui est Consulté, qui est Informé, pour chaque activité."],
+  c01: ["Règle C01", "Contrôle de complétude : un dossier incomplet ou incohérent ne peut pas être présenté pour avis."],
+};
+/** Terme technique expliqué : infobulle au survol et au focus clavier. */
+const term = (k: string, label?: string) => {
+  const [l, d] = GLOSSARY[k];
+  return `<span class="term" tabindex="0" role="note" aria-label="${esc(`${label ?? l} : ${d}`)}">${label ?? l}<span class="tip" aria-hidden="true">${esc(d)}</span></span>`;
+};
+const demo = (r?: Row) => (r?.is_demo ? `<span class="demo-tag" title="Donnée de démonstration">${tr("Démo")}</span>` : "");
 
 /* ================================================================ briques d'interface */
 const head = (title: string, lead: string, actions = "", eyebrow = "") =>
-  `<header class="ph"><div class="ph-t"><div class="ph-i">${icon(route())}</div><div>${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1>${title}</h1><p class="lead">${lead}</p></div></div>${actions ? `<div class="ph-a">${actions}</div>` : ""}</header>`;
+  `<header class="ph"><div class="ph-t"><div class="ph-i">${icon(route() === "risks" && ui.view === "matrix" ? "grid" : route() === "credit" && tab("credit", "mesure") === "stress" ? "flask" : route())}</div><div>${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1>${title}</h1><p class="lead">${lead}</p></div></div>${actions ? `<div class="ph-a">${actions}</div>` : ""}</header>`;
 const panel = (title: string, body: string, opts: { aside?: string; cls?: string; sub?: string } = {}) =>
   `<section class="panel ${opts.cls ?? ""}">${title || opts.aside ? `<div class="panel-h"><div>${title ? `<h2>${title}</h2>` : ""}${opts.sub ? `<p>${opts.sub}</p>` : ""}</div>${opts.aside ?? ""}</div>` : ""}${body}</section>`;
 const metric = (label: string, value: string, note = "", tone = "") => `<div class="metric ${tone}"><span>${label}</span><strong>${value}</strong>${note ? `<small>${note}</small>` : ""}</div>`;
@@ -131,6 +168,7 @@ const tabs = (page: string, items: [string, string, number?][], cur: string) =>
 const note = (t: string, kind = "") => `<div class="note ${kind}">${t}</div>`;
 const meter = (v: number, max = 1, tone = "") => `<span class="meter ${tone}"><i style="width:${Math.max(0, Math.min(100, (v / max) * 100))}%"></i></span>`;
 const readonly = (t: string) => note(`${icon("lock")} ${t}`, "lock");
+const gate = (what: string) => `<div class="gate">${icon("gauge")}<div><b>${what}</b><p class="small">Ces calculs détaillés s'affichent en mode expert. Vous pouvez y passer à tout moment et revenir au mode simplifié depuis la barre du haut.</p></div><button class="btn ghost" data-act="expert-on">${icon("gauge")}<span>Afficher le mode expert</span></button></div>`;
 
 /* ---------------------------------------------------------------- graphiques */
 const CAT_COLORS: Record<string, string> = { Crédit: "#2a78d6", Liquidité: "#ea6a35", Opérationnel: "#1fae74" };
@@ -173,7 +211,7 @@ function lines(points: { label: string; avg: number; max: number }[]) {
       <text x="${X(i)}" y="${H + 16}" text-anchor="middle" class="svg-s">${q.label}</text>`).join("")}
     <g transform="translate(${L + 40},${H + 34})"><rect width="14" height="3" y="-4" fill="#2a78d6"/><text x="18" class="svg-s">Score maximal</text><rect x="120" width="14" height="3" y="-4" fill="#0f9f6e"/><text x="138" class="svg-s">Score moyen</text></g></svg>`;
 }
-const kpi = (l: string, v: string, h: string, t = "") => `<div class="kpi ${t}"><span>${l}</span><b>${v}</b><small>${h}</small></div>`;
+const kpi = (l: string, v: string, h: string, t = "", read = "", ic = "") => `<div class="kpi ${t}"><div class="kpi-h">${ic ? icon(ic) : ""}<span>${l}</span></div><b>${v}</b><small>${h}</small>${read ? `<p class="read">${read}</p>` : ""}</div>`;
 const ind = (l: string, v: number) => `<div class="ind"><div><span>${l}</span><b>${v} %</b></div><div class="bar"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></div></div>`;
 
 function columns(data: { label: string; value: number; note?: string; muted?: boolean }[], fmt: (v: number) => string, max?: number) {
@@ -245,7 +283,7 @@ const AGE_FR: Record<string, string> = {
 };
 
 /* ================================================================ pages */
-function pOverview() {
+function overviewDetails() {
   const s = snapshot(), k = computeKpis(s as any), r = s.risks;
   const cats = Object.keys(CAT_COLORS).map((c) => ({ label: c, value: r.filter((x) => x.category === c).length, color: CAT_COLORS[c] })).filter((d) => d.value);
   const lv = (["Faible", "Modéré", "Élevé", "Critique"] as Level[]).map((l) => ({ label: l, value: r.filter((x) => x.level === l).length, color: LVL_COLORS[l] }));
@@ -263,8 +301,7 @@ function pOverview() {
   const e = evaluate(state.portfolio as Segment[]);
   const sev = evaluate(state.portfolio as Segment[], { pdMult: 2, lgdAdd: 0.1, sector: "", sectorMult: 1, singleDefault: 0 });
   const segMax = Math.max(...e.rows.map((x) => x.provision), 1);
-  return head("Dashboard exécutif", "Vue consolidée de l'exposition aux risques, du dispositif de contrôle interne et de l'avancement des actions correctives.", `<a class="btn em" href="#advisor">Analyse IA de la situation →</a>`) +
-    `<div class="kpis">
+  return `<div class="kpis">
       ${kpi("Risques recensés", `${k.total}`, `Score moyen ${k.avgScore.toFixed(1).replace(".", ",")} / 25`)}
       ${kpi("Risques critiques", `${k.critical}`, `${k.high} risques élevés`, "red")}
       ${kpi("Contrôles opérationnels", `${k.operationalControls}/${k.totalControls}`, `${k.coveredRisks}/${k.total} risques couverts`, "green")}
@@ -301,6 +338,77 @@ function pOverview() {
     </div>`;
 }
 
+function pOverview() {
+  const s = snapshot(), k = computeKpis(s as any), r = s.risks;
+  const e = evaluate(state.portfolio as Segment[]);
+  const name = session.me?.mode === "local" ? "" : (session.me?.name ?? "").split(/\s+/)[0];
+  const hour = new Date().getHours();
+  const hello = prefs.lang === "ar" ? tr("Bonjour") : hour < 18 ? "Bonjour" : "Bonsoir";
+  const lv = (["Faible", "Modéré", "Élevé", "Critique"] as Level[]).map((l) => ({ label: l, value: r.filter((x) => x.level === l).length, color: LVL_COLORS[l] }));
+  const blocked = state.dossiers.filter((d) => d.analysis?.blocking);
+  const late = state.anomalies.filter((a) => a.status !== "Clôturée" && a.due_on && a.due_on < today());
+  const stuck = state.actions.filter((a) => a.status === "Bloqué");
+  const crit = r.filter((x) => x.level === "Critique");
+  const todo = [
+    ...blocked.map((d) => ({ ic: "folder", tone: "bad", title: `Dossier ${d.id} · ${esc(d.company?.name)}`, why: `Présentation suspendue : ${esc((d.analysis?.completeness?.missingDocs?.length ? `${d.analysis.completeness.missingDocs.length} pièce(s) manquante(s)` : "incohérence à lever"))}.`, act: `data-act="dos-open" data-id="${d.id}"`, cta: "Compléter", d })),
+    ...late.map((a) => ({ ic: "clock", tone: "bad", title: `Anomalie ${a.id} en retard`, why: `${esc(String(a.nature).slice(0, 90))}${String(a.nature).length > 90 ? "…" : ""} · échéance ${fdate(a.due_on)}.`, act: `data-act="menu-go" data-go="goto:actions:anoms"`, cta: "Traiter", d: a })),
+    ...stuck.map((a) => ({ ic: "alert", tone: "warn", title: `Action ${a.id} bloquée`, why: `${esc(a.title)} · ${esc(a.owner)}.`, act: `data-act="menu-go" data-go="goto:actions:plan"`, cta: "Débloquer", d: a })),
+  ];
+  const covered = Math.round((k.coveredRisks / Math.max(1, k.total)) * 100);
+  const lead = crit.length
+    ? `${crit.length} risque${crit.length > 1 ? "s" : ""} critique${crit.length > 1 ? "s" : ""} (${crit.map((x) => x.id).join(", ")}) et ${todo.length} point${todo.length > 1 ? "s" : ""} à traiter aujourd'hui.`
+    : `Aucun risque critique. ${todo.length} point${todo.length > 1 ? "s" : ""} à traiter aujourd'hui.`;
+  const quick: [string, string, string, string][] = [
+    ["filePlus", "Analyser un crédit", "Saisie guidée en 6 étapes", `data-act="dos-new"`],
+    ["grid", "Voir la cartographie", "Où se situent les 8 risques", `href="#risks/matrix"`],
+    ["flask", "Lancer une simulation", "Effet d'une récession sur les pertes", `href="#credit/stress"`],
+    ["sparkles", "Poser une question", "L'assistant analyse les données", `href="#advisor"`],
+    ...(can("anom.create") ? [["alert", "Déclarer une anomalie", "Le jour de sa détection (C04)", `data-act="anom-new"`] as [string, string, string, string]] : []),
+    ["download", "Exporter les données", "CSV et sauvegarde complète", `href="#admin/data"`],
+  ];
+  return `<section class="hero"><div><p class="eyebrow">${new Date().toLocaleDateString(prefs.lang === "ar" ? "ar-MA" : "fr-FR", { weekday: "long", day: "numeric", month: "long" })}</p>
+      <h1>${hello}${name ? `, ${esc(name)}` : ""}</h1><p class="lead">${lead}</p></div>
+      <div class="hero-a"><button class="btn primary lg" data-act="dos-new">${icon("filePlus")}<span>${tr("Analyser un crédit")}</span></button></div></section>
+    <div class="kpis four">
+      ${kpi("Risques critiques", `${k.critical}<em>/${k.total}</em>`, `${k.high} élevés · score moyen ${k.avgScore.toFixed(1).replace(".", ",")}/25`, k.critical ? "red" : "green",
+        k.critical ? `À traiter en priorité : ils dépassent l'appétence au risque (16 et plus sur 25).` : "Aucun risque au-delà de l'appétence.", "risk")}
+      ${kpi("Dossiers à compléter", `${blocked.length}<em>/${state.dossiers.length}</em>`, "suspendus par la règle C01", blocked.length ? "amber" : "green",
+        blocked.length ? "Ils ne peuvent pas être présentés pour avis tant qu'une pièce manque." : "Tous les dossiers peuvent être transmis pour avis.", "folder")}
+      ${kpi("Risques couverts", `${covered}<em> %</em>`, `${k.coveredRisks}/${k.total} rattachés à un contrôle`, covered === 100 ? "green" : "amber",
+        `Mais seulement ${k.operationalControls} contrôle${k.operationalControls > 1 ? "s" : ""} sur ${k.totalControls} fonctionne${k.operationalControls > 1 ? "nt" : ""} déjà.`, "shield")}
+      ${kpi("Perte attendue à 12 mois", `${mmad(e.el12).replace(" M MAD", "")}<em> M MAD</em>`, `soit ${pct(e.el12 / (e.ead || 1), 2)} de l'encours (démo)`, "blue",
+        `Sur 1 000 MAD prêtés, environ ${Math.round((e.el12 / (e.ead || 1)) * 1000)} MAD risquent d'être perdus en un an.`, "wallet")}
+    </div>
+    <div class="g2w">
+      ${panel(`${icon("alert")} ${tr("À traiter")}`, todo.length ? `<ul class="todo-list">${todo.slice(0, 6).map((x) => `<li class="${x.tone}"><span class="ti">${icon(x.ic)}</span><div><b>${x.title}</b> ${demo(x.d)}<small>${x.why}</small></div><button class="btn ghost sm" ${x.act}>${x.cta}${icon("arrowR", "flip")}</button></li>`).join("")}</ul>${todo.length > 6 ? `<p class="small">${todo.length - 6} autre(s) point(s) dans le suivi.</p>` : ""}`
+        : `<div class="empty">${icon("ok")} ${tr("Aucun dossier ne nécessite d'intervention.")}</div>`, { sub: "Dossiers suspendus, anomalies en retard et actions bloquées." })}
+      ${panel("Niveau des risques", `${bars(lv)}<p class="small">Chaque barre compte les risques du registre par niveau de ${term("pg", "criticité P × G")}. Cliquez sur la cartographie pour le détail.</p><a class="lnk" href="#risks/matrix">Ouvrir la cartographie ${icon("arrowR", "flip")}</a>`)}
+    </div>
+    ${panel(tr("Actions rapides"), `<div class="quick">${quick.map(([ic, l, d, a]) => `${a.startsWith("href") ? `<a class="qa" ${a}>` : `<button class="qa" ${a}>`}<span class="qi">${icon(ic)}</span><span><b>${l}</b><small>${d}</small></span>${a.startsWith("href") ? "</a>" : "</button>"}`).join("")}</div>`)}
+    <details class="more" ${expert() ? "open" : ""}><summary>${icon("chevDown")}<span>${tr("Afficher les indicateurs détaillés")}</span><small>7 indicateurs, graphiques, provisions ${term("ifrs9")}, repère de marché, contrôle interne</small></summary>${overviewDetails()}</details>`;
+}
+
+function pActivity() {
+  const mine = can("audit.view") ? state.audit : state.audit.filter((a) => a.who === who());
+  const today0 = today();
+  const groups: Record<string, Row[]> = {};
+  mine.slice(0, 120).forEach((a) => { const d = String(a.at).slice(0, 10); (groups[d] ??= []).push(a); });
+  const ICON_OF: Record<string, string> = { Création: "plus", Modification: "edit", Suppression: "trash", Question: "sparkles", Import: "upload", Appréciation: "check", Réinitialisation: "reset" };
+  return head(tr("Activités récentes"), can("audit.view") ? "Toutes les opérations enregistrées dans la plateforme, les plus récentes d'abord." : "Vos opérations récentes. Le journal complet est réservé à la direction et au contrôle interne.") +
+    (mine.length ? Object.entries(groups).map(([d, list]) => panel(d === today0 ? "Aujourd'hui" : fdate(d), `<ol class="timeline">${list.map((a) => `<li><span class="ti">${icon(ICON_OF[a.action] ?? "activity")}</span><div><b>${esc(a.action)}</b> · ${esc(a.entity)} ${a.id ? `<span class="ref">${esc(a.id)}</span>` : ""}<small>${new Date(a.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · ${esc(a.who)}${a.details ? ` · ${esc(a.details)}` : ""}</small></div></li>`).join("")}</ol>`)).join("")
+      : panel("", `<div class="empty">${icon("history")}<p><b>Aucune activité pour l'instant.</b> Chaque création, modification ou suppression apparaîtra ici.</p><button class="btn primary" data-act="dos-new">${icon("filePlus")}${tr("Analyser un crédit")}</button></div>`));
+}
+
+function pSettings() {
+  const opt = (k: keyof Prefs, v: string, label: string, ic: string, desc: string) =>
+    `<button class="choice ${prefs[k] === v ? "on" : ""}" data-act="pref" data-k="${k}" data-v="${v}" aria-pressed="${prefs[k] === v}">${icon(ic)}<span><b>${label}</b><small>${desc}</small></span>${prefs[k] === v ? icon("check", "chk-ic") : ""}</button>`;
+  return head(tr("Paramètres"), "Préférences d'affichage, enregistrées sur cet appareil.") +
+    panel(tr("Niveau d'utilisation"), `<div class="choices">${opt("mode", "simple", tr("Mode simplifié"), "eye", "Explications accessibles, résultats visuels, parcours guidé.")}${opt("mode", "expert", tr("Mode expert"), "gauge", "PD, LGD, EAD, provisions IFRS 9, COSO, indicateurs avancés.")}</div>`) +
+    panel(tr("Thème"), `<div class="choices three">${opt("theme", "system", tr("Thème du système"), "monitor", "Suit le réglage de l'appareil.")}${opt("theme", "light", tr("Thème clair"), "sun", "Fond clair.")}${opt("theme", "dark", tr("Thème sombre"), "moon", "Fond sombre, moins de lumière.")}</div>`) +
+    panel(tr("Langue"), `<div class="choices">${opt("lang", "fr", "Français", "lang", "Interface et contenu en français.")}${opt("lang", "ar", "العربية", "lang", "واجهة بالعربية، من اليمين إلى اليسار. المحتوى الأكاديمي بالفرنسية.")}</div>`) +
+    panel("Données de cet appareil", `<p class="small">Vos saisies sont enregistrées dans ce navigateur${sharedStore() ? " et synchronisées avec l'équipe" : ""}. Exports, sauvegardes et restauration : <a href="#admin/data">Administration</a>.</p>`);
+}
+
 function pPortfolio() {
   const sec = T.by_sector as Row[];
   const totalUsd = sec.reduce((a, r) => a + r.approved_usd, 0);
@@ -327,7 +435,7 @@ function pPortfolio() {
         <li><div>${ids("R01, R02")}</div><p><b>L'ancienneté compte.</b> Entreprises nouvelles ou en création : ${pct(newRate)} de défaut, contre ${pct(existing?.default_rate)} pour celles de 5 ans et plus. La grille commune d'analyse doit l'intégrer.</p></li>
         <li><div>${ids("Charte")}</div><p><b>La garantie réelle réduit le défaut</b> : ${pct(cn?.default_rate)} sans garantie, ${pct(cy?.default_rate)} avec. Argument pour le niveau « autorisation renforcée » de la charte.</p></li>
       </ul><p class="small">Repère externe : prêts américains du programme SBA 7(a). Ces chiffres ne décrivent pas le portefeuille de Crédit Horizon.</p>`)}
-      <div class="grid g-1-1">
+      ${expert() ? "" : gate("Tableaux par cohorte, secteur, montant, durée, garantie et ancienneté")}${!expert() ? "" : `<div class="grid g-1-1">
         ${panel("Défaut par année d'octroi", columns(T.by_cohort.map((c: Row) => ({ label: `FY${String(c.cohort_fy).slice(2)}`, value: c.default_rate, note: `${n0(c.resolved)} prêts dénoués`, muted: c.cohort_fy >= 2018 })), (v) => pct(v, 1)) +
           `<p class="small">Cohortes 2018 et 2019 en clair : encore des prêts en cours, leur taux peut évoluer.</p>`)}
         ${panel("Délai entre octroi et perte", columns(T.time_to_default.map((b: Row) => ({ label: b.bucket.replace(" mois", ""), value: b.share })), (v) => pct(v, 0)) + `<p class="small">Répartition des ${n0(O.defaults)} prêts passés en perte, en mois.</p>`)}
@@ -342,7 +450,7 @@ function pPortfolio() {
           ...(T.by_rate_type as Row[]).map((r) => [r.rate_type === "F" ? "Taux fixe" : "Taux variable", n0(r.loans), pct(r.default_rate)]),
         ], { num: [1, 2] }))}
       </div>
-      ${panel("Ancienneté de l'entreprise", table(["Ancienneté déclarée", "Prêts", "Dénoués", "Taux de défaut"], age.map((r) => [esc(AGE_FR[r.business_age] ?? r.business_age), n0(r.loans), n0(r.resolved), r.resolved < MIN_SAMPLE ? `<span class="mute-t" title="Moins de ${MIN_SAMPLE} prêts dénoués : taux non significatif">n.s.</span>` : pct(r.default_rate)]), { num: [1, 2, 3] }), { sub: `Taux non significatif (n.s.) en dessous de ${MIN_SAMPLE} prêts dénoués.` })}`
+      ${panel("Ancienneté de l'entreprise", table(["Ancienneté déclarée", "Prêts", "Dénoués", "Taux de défaut"], age.map((r) => [esc(AGE_FR[r.business_age] ?? r.business_age), n0(r.loans), n0(r.resolved), r.resolved < MIN_SAMPLE ? `<span class="mute-t" title="Moins de ${MIN_SAMPLE} prêts dénoués : taux non significatif">n.s.</span>` : pct(r.default_rate)]), { num: [1, 2, 3] }), { sub: `Taux non significatif (n.s.) en dessous de ${MIN_SAMPLE} prêts dénoués.` })}`}`
     : `<div class="grid g-1-1 top">${panel("Source", `<dl class="kv">
           <dt>Éditeur</dt><dd>${esc(M.source.publisher)}</dd>
           <dt>Jeu de données</dt><dd>${esc(M.source.dataset)}<br><small>Identifiant ${esc(M.source.dataset_identifier)}</small></dd>
@@ -365,7 +473,7 @@ function pPortfolio() {
       ${panel("Réconciliation", `<div class="recon"><div><strong>${n0(LOANS.rows)}</strong><span>lignes brutes</span></div><b>=</b><div><strong>${n0(LOANS.rows - 1146)}</strong><span>lignes retenues</span></div><b>+</b><div><strong>1 146</strong><span>lignes rejetées</span></div></div>
         <div class="grid g-1-1">${table(["Règle", "Motif du rejet", "Lignes"], [["R02", "Doublon exact d'une ligne précédente", "1 136"], ["R07", "Prêt passé en perte sans date de passage en perte", "10"]], { num: [2] })}
         ${table(["Population", "Prêts", "Traitement"], [["Dénoués : remboursés ou passés en perte", n0(O.loans_resolved), "base des taux"], ["En cours, issue non publiée (EXEMPT)", n0(O.loans_active_undisclosed), "exclus : issue inconnue"], ["Non décaissés : annulés ou engagés", n0(LOANS.rows - 1146 - O.loans_funded), "exclus : aucun risque porté"]], { num: [1] })}</div>`)}`;
-  return head("Portefeuille de référence", "Données publiques et vérifiables de défaut sur les prêts aux petites entreprises, utilisées comme repère externe pour coter les risques du registre.",
+  return head(tr("Repères de marché"), "Données publiques et vérifiables de défaut sur les prêts aux petites entreprises, utilisées comme repère externe pour coter les risques du registre.",
     `<button class="btn ghost" data-act="exp-marts">${icon("down")} Données (CSV)</button>`, `Source officielle · U.S. Small Business Administration · situation au ${fdate(O.as_of)}`) +
     tabs("portfolio", [["analyse", "Analyse"], ["source", "Source et méthode"]], t) + body;
 }
@@ -405,7 +513,7 @@ function pRisks() {
       matrix(ui.resid ? all.map((x) => ({ ...x, probability: x.res_probability ?? x.probability, gravity: x.res_gravity ?? x.gravity })) : all)) : panel("", `<div class="toolbar"><input id="q" type="search" placeholder="Rechercher un risque, une cause, un responsable" value="${esc(ui.filter)}" aria-label="Rechercher">
       <select id="cat" aria-label="Catégorie"><option value="">Toutes catégories</option>${cats.map((c) => `<option ${c === ui.cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select><span class="count" id="qn"></span></div>
       <div class="tw"><table id="rt" class="hover"><thead><tr><th></th><th>Risque</th><th class="n">P</th><th class="n">G</th><th>Inhérent</th><th>Résiduel visé</th><th>Contrôles</th></tr></thead><tbody>${rows}</tbody></table></div>`);
-  return head("Risques", "Registre coté par probabilité × gravité. Criticité : 1–4 faible, 5–9 modéré, 10–15 élevé, 16–25 critique.",
+  return head(ui.view === "matrix" ? tr("Cartographie") : tr("Registre"), ui.view === "matrix" ? `Chaque risque est placé selon sa probabilité (verticale) et sa gravité (horizontale). Plus il est en haut à droite, plus il est grave. Cliquez sur un risque pour ouvrir sa fiche.` : `Les risques identifiés, cotés par ${term("pg")}. Criticité : 1–4 faible, 5–9 modéré, 10–15 élevé, 16–25 critique.`,
     `<div class="seg" role="group" aria-label="Affichage"><button class="${ui.view !== "matrix" ? "on" : ""}" data-act="view" data-id="table">Registre</button><button class="${ui.view === "matrix" ? "on" : ""}" data-act="view" data-id="matrix">Matrice</button></div>
      <button class="btn ghost" data-act="exp-risks">${icon("down")} CSV</button>${w ? btn(`${icon("plus")} Nouveau risque`, "risk-new", "", "primary") : ""}`) +
     (w ? "" : readonly("Lecture seule : le registre est tenu par la fonction risques.")) +
@@ -460,7 +568,17 @@ function pCredit() {
   const wpd = r.rows.reduce((a, x) => a + x.pd * x.ead, 0) / (r.ead || 1);
   const wlgd = r.rows.reduce((a, x) => a + x.lgd * x.ead, 0) / (r.ead || 1);
   let body = "";
-  if (t === "mesure") {
+  if ((t === "params" || t === "role") && !expert()) {
+    body = gate(t === "params" ? "Paramètres PD et LGD calibrés sur le portefeuille de référence" : "Fiche de rôle de l'analyste risque crédit");
+  } else if (t === "mesure" && !expert()) {
+    const segMax = Math.max(...r.rows.map((x) => x.provision), 1);
+    body = `<div class="kpis three">${kpi("Montant prêté", mmad(r.ead), `${state.portfolio.length} secteurs d'activité`, "", "C'est l'encours : ce que les clients doivent encore rembourser.", "wallet")}
+        ${kpi("Perte attendue sur un an", mmad(r.el12), `${pct(r.el12 / (r.ead || 1), 2)} du montant prêté`, "amber", `Sur 1 000 MAD prêtés, environ ${Math.round((r.el12 / (r.ead || 1)) * 1000)} MAD risquent de ne pas être remboursés.`, "alert")}
+        ${kpi("Provisions à constituer", mmad(r.provision), `couverture ${pctp(r.coverage)}`, "blue", "Réserve comptable mise de côté pour absorber ces pertes (" + term("ifrs9") + ").", "shield")}</div>` +
+      panel("Où se concentre le risque ?", `<div class="hbars">${[...r.rows].sort((a, b) => b.provision - a.provision).map((x) => `<div class="hb"><span title="${esc(x.sector)}">${esc(x.sector)}</span><div class="bar"><i style="width:${(x.provision / segMax) * 100}%"></i></div><b>${mmad(x.provision)}</b></div>`).join("")}</div>
+        <p class="small">Provisions par secteur : plus la barre est longue, plus le secteur pèse sur les pertes. Les trois premiers secteurs représentent ${pct(r.top3, 0)} de l'encours. Portefeuille fictif de démonstration.</p>
+        <div class="dlg-a left"><a class="btn primary" href="#credit/stress">${icon("flask")}<span>Simuler une crise</span></a></div>`) + gate("Tableau détaillé par segment : PD, LGD, EAD, stades IFRS 9 et concentration (HHI)");
+  } else if (t === "mesure") {
     body = (w ? "" : readonly("Lecture seule : le portefeuille est tenu par l'analyste risque crédit.")) +
       `<div class="metrics">${metric("Encours exposé (EAD)", mmad(r.ead), `${state.portfolio.length} segments sectoriels`)}${metric("PD 12 mois pondérée", pctp(wpd), `référence SBA ${pctp(BASE_PD)}`)}${metric("LGD pondérée", pct(wlgd, 1), `référence SBA ${pct(BASE_LGD, 1)}`)}${metric("Pertes attendues 12 mois", mmad(r.el12), `EL = PD × LGD × EAD`)}${metric("Provisions IFRS 9", mmad(r.provision), `couverture ${pctp(r.coverage)} de l'encours`, "warn")}</div>` +
       panel("Pertes attendues et provisions par segment", table(["Secteur", "Encours (EAD)", "Garanti", "Durée", "PD 12 mois", "LGD", "Pertes attendues 12 mois", "Stade 2", "Stade 3", "Provision IFRS 9", ""], r.rows.map((x) => [
@@ -506,7 +624,7 @@ function pCredit() {
     body = panel("Fiche de rôle : analyste risque crédit", table(["Critère", "Analyste risque crédit", "Dans Crédit Horizon"], ANALYST_ROLE.map(([k, v]) => [`<b>${esc(k)}</b>`, esc(v), `<small>${esc(where[k] ?? "")}</small>`]))) +
       note(`<div><b>En résumé.</b> L'analyste risque crédit se demande « Quel est le risque ? », et comment le maîtriser. Il éclaire la décision par un avis indépendant ; il ne la prend pas : l'autorisation relève de l'instance délégataire (contrôle C02, matrice RACI).</div>`, "ok");
   }
-  return head("Risque de crédit", "Mesure du risque de non-remboursement : PD, LGD, EAD, pertes attendues, provisions IFRS 9 et stress test.",
+  return head(t === "stress" ? tr("Simulations") : tr("Portefeuille"), t === "stress" ? `Que se passe-t-il si l'économie se dégrade ? Faites varier le scénario : l'effet sur les pertes et les provisions s'affiche aussitôt (${term("stress")}).` : `Mesure du risque de non-remboursement : ${term("pd")}, ${term("lgd")}, ${term("ead")}, ${term("el", "pertes attendues")} et provisions ${term("ifrs9")}.`,
     `<button class="btn ghost" data-act="exp-el">${icon("down")} CSV</button>`) +
     tabs("credit", [["mesure", "Pertes attendues"], ["stress", "Stress test"], ["params", "Paramètres PD · LGD"], ["role", "Analyste risque crédit"]], t) + body;
 }
@@ -521,43 +639,125 @@ const EMPTY_D = () => ({
   observations: "",
 });
 
+const DKEY = "credit-horizon-dossier-brouillon";
+const STEPS: [string, string, string][] = [
+  ["Entreprise", "building", "Qui demande le financement ?"],
+  ["Financement", "wallet", "Quel montant, pour quoi faire ?"],
+  ["Finances", "chart", "Les chiffres de l'entreprise"],
+  ["Pièces", "clip", "Les justificatifs reçus"],
+  ["Garanties", "shield", "Sûretés et observations"],
+  ["Vérification", "clipboard", "Relire et enregistrer"],
+];
+const EXAMPLE = () => ({
+  company: { name: "Atelier Nour (exemple fictif)", legal_form: "SARL", rc_number: "RC-EXEMPLE-1", ice: "000000000000000", creation_date: "2019-03-01", sector: "Menuiserie aluminium", risk_sector: "Construction", activity: "Fabrication et pose de menuiseries", city: "Tanger", manager_name: "Dirigeant (exemple)", employees: "9", name_on_documents: "Atelier Nour (exemple fictif)" },
+  request: { product: "Crédit d'équipement", amount: "350000", duration_months: "48", purpose: "Achat d'une machine de découpe" },
+  financials: { fiscal_year: "2025", revenue_n: "2400000", revenue_n1: "2100000", revenue_bank: "2300000", net_result: "160000", equity: "620000", existing_debt: "300000", existing_monthly_installments: "9000" },
+  documents: Object.fromEntries(CHECKLIST.map((c) => [c.key, c.stage === "avant_avis" ? (c.key === "doc_guarantee" ? "non" : "oui") : ""])),
+  guarantees: { type: "Nantissement de matériel", value: "300000", description: "Machine financée (exemple)" },
+  observations: "Exemple fictif prérempli pour découvrir l'outil : à remplacer par une vraie demande.",
+});
+function saveDraft() {
+  if (!ui.draft || !can("dossiers.write")) return;
+  try { localStorage.setItem(DKEY, JSON.stringify({ id: ui.dossier, step: ui.step, draft: ui.draft, at: Date.now() })); } catch { /* brouillon non conservé */ }
+  const el = document.getElementById("autosave");
+  if (el) el.innerHTML = `${icon("ok")} ${tr("Brouillon enregistré sur cet appareil")} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+}
+function loadDraft(): Row | null {
+  try { return JSON.parse(localStorage.getItem(DKEY) || "null"); } catch { return null; }
+}
+const dropDraft = () => { try { localStorage.removeItem(DKEY); } catch { /* rien à effacer */ } };
+function startDossier() {
+  const saved = loadDraft();
+  ui.dossier = null;
+  ui.errors = {};
+  if (saved && !saved.id && saved.draft) {
+    ui.draft = saved.draft; ui.step = saved.step || 1; ui.restored = saved.at;
+  } else {
+    ui.draft = EMPTY_D(); ui.step = 1; ui.restored = 0;
+  }
+}
+/** Erreurs bloquantes d'une étape, par champ : message précis et constructif. */
+function stepErrors(step: number): Record<string, string> {
+  const d = ui.draft, e: Record<string, string> = {};
+  const num = (v: unknown) => (String(v ?? "").trim() === "" ? null : Number(v));
+  if (step === 1 && !String(d.company.name).trim()) e["company.name"] = "Indiquez la raison sociale, telle qu'elle figure au registre de commerce.";
+  if (step === 2) {
+    const a = num(d.request.amount), m = num(d.request.duration_months);
+    if (a == null) e["request.amount"] = "Indiquez le montant demandé, en MAD (par exemple 250 000).";
+    else if (!(a > 0)) e["request.amount"] = "Le montant doit être supérieur à 0 MAD.";
+    if (m == null) e["request.duration_months"] = "Indiquez la durée du crédit, en mois (par exemple 48 pour 4 ans).";
+    else if (!(m >= 1 && m <= 360)) e["request.duration_months"] = "La durée doit être comprise entre 1 et 360 mois.";
+  }
+  if (step === 3) for (const k of ["revenue_n", "revenue_n1", "revenue_bank", "existing_debt", "existing_monthly_installments"]) {
+    const v = num(d.financials[k]);
+    if (v != null && v < 0) e[`financials.${k}`] = "Ce montant ne peut pas être négatif.";
+  }
+  return e;
+}
+
 function pDossiers() {
   const w = can("dossiers.write");
   if (ui.draft) return dossierEditor(w);
-  return head("Dossiers TPE", "Contrôle de complétude (C01), incohérences et points de vigilance avant l'avis de la fonction risques. L'outil n'émet aucune décision d'octroi.",
-    w ? btn(`${icon("plus")} Nouveau dossier`, "dos-new", "", "primary") : "") +
+  const saved = w ? loadDraft() : null;
+  return head(tr("Dossiers clients"), "Contrôle de complétude (C01), incohérences et points de vigilance avant l'avis de la fonction risques. L'outil n'émet aucune décision d'octroi.",
+    w ? btn(`${icon("filePlus")}<span>${tr("Analyser un crédit")}</span>`, "dos-new", "", "primary") : "") +
     (w ? "" : readonly("Lecture seule : la saisie des dossiers est réservée aux chargés d'affaires et à la fonction risques.")) +
+    (saved?.draft && !saved.id ? note(`${icon("save")} <div><b>Un brouillon est en cours</b> : ${esc(saved.draft.company?.name || "dossier sans nom")}, étape ${saved.step}/6, enregistré le ${new Date(saved.at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}.</div>${btn("Reprendre", "dos-new", "", "ghost sm")}`, "info") : "") +
     panel("", table(["Référence", "Entreprise", "Financement", "Complétude", "Analyse", "Saisi par"], state.dossiers.map((d) => [
-      `<button class="link" data-act="dos-open" data-id="${d.id}">${d.id}</button>`, `${esc(d.company?.name)}<small>${esc(d.company?.sector)}</small>`,
-      `${mad(d.request?.amount)}<small>${esc(d.request?.product)} · ${esc(d.request?.duration_months)} mois</small>`, `<div class="mcell">${meter(d.analysis?.completeness?.rate ?? 0, 100)}<span>${d.analysis?.completeness?.rate ?? 0} %</span></div>`,
-      status(d.status), `<small>${esc(d.created_by)}<br>${fdate(d.created_at)}</small>`]), { empty: w ? `<p><b>Aucun dossier.</b> Saisissez une demande de financement : l'analyse de complétude et de cohérence se met à jour pendant la saisie.</p>${btn(`${icon("plus")} Saisir un dossier`, "dos-new", "", "primary")}` : "Aucun dossier saisi." }));
+      `<button class="link" data-act="dos-open" data-id="${d.id}">${d.id}</button> ${demo(d)}`, `${esc(d.company?.name)}<small>${esc(d.company?.sector)}</small>`,
+      `${mad(d.request?.amount)}<small>${esc(d.request?.product)} · ${esc(d.request?.duration_months)} mois</small>`, `<div class="mcell">${meter(d.analysis?.completeness?.rate ?? 0, 100, (d.analysis?.completeness?.rate ?? 0) === 100 ? "ok" : "")}<span>${d.analysis?.completeness?.rate ?? 0} %</span></div>`,
+      status(d.status), `<small>${esc(d.created_by)}<br>${fdate(d.created_at)}</small>`]), { empty: w ? `<p><b>Aucun dossier.</b> Lancez une analyse : la saisie est guidée en six étapes et le résultat se met à jour pendant la saisie.</p>${btn(`${icon("filePlus")}<span>${tr("Analyser un crédit")}</span>`, "dos-new", "", "primary")}` : "Aucun dossier saisi." }));
 }
 
 function dossierEditor(w: boolean) {
-  const d = ui.draft;
-  const T_ = (part: string, k: string, label: string, type = "text", hint = "") =>
-    `<div class="fld"><label for="d_${part}_${k}">${label}</label><input id="d_${part}_${k}" data-d="${part}.${k}" type="${type}" value="${esc(d[part][k])}" ${w ? "" : "disabled"}>${hint ? `<small>${hint}</small>` : ""}</div>`;
-  const S_ = (part: string, k: string, label: string, opts: readonly string[]) =>
-    `<div class="fld"><label for="d_${part}_${k}">${label}</label><select id="d_${part}_${k}" data-d="${part}.${k}" ${w ? "" : "disabled"}>${opts.map((o) => `<option ${o === d[part][k] ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
+  const d = ui.draft, step = ui.step || 1, err: Record<string, string> = ui.errors || {};
+  const fid = (part: string, k: string) => `d_${part}_${k}`;
+  const msg = (part: string, k: string, hint = "") => err[`${part}.${k}`] ? `<small class="ferr" id="${fid(part, k)}_e">${icon("warn")}${esc(err[`${part}.${k}`])}</small>` : hint ? `<small id="${fid(part, k)}_h">${hint}</small>` : "";
+  const T_ = (part: string, k: string, label: string, type = "text", hint = "", req = false, ph = "") => {
+    const bad = !!err[`${part}.${k}`];
+    return `<div class="fld ${bad ? "invalid" : ""}"><label for="${fid(part, k)}">${label}${req ? ` <i aria-hidden="true">*</i>` : ""}</label><input id="${fid(part, k)}" data-d="${part}.${k}" type="${type}" ${type === "number" ? 'inputmode="decimal" min="0"' : ""} value="${esc(d[part][k])}" ${ph ? `placeholder="${esc(ph)}"` : ""} ${req ? 'aria-required="true"' : ""} ${bad ? `aria-invalid="true" aria-describedby="${fid(part, k)}_e"` : hint ? `aria-describedby="${fid(part, k)}_h"` : ""} ${w ? "" : "disabled"}>${msg(part, k, hint)}</div>`;
+  };
+  const S_ = (part: string, k: string, label: string, opts: readonly string[], hint = "") =>
+    `<div class="fld"><label for="${fid(part, k)}">${label}</label><select id="${fid(part, k)}" data-d="${part}.${k}" ${w ? "" : "disabled"}>${opts.map((o) => `<option value="${esc(o)}" ${o === d[part][k] ? "selected" : ""}>${esc(o || "– Choisir –")}</option>`).join("")}</select>${hint ? `<small>${hint}</small>` : ""}</div>`;
   const docs = CHECKLIST.map((c) => {
     const req = c.stage === "avant_avis" && isRequired(c.key, d);
-    return `<div class="chk"><div>${esc(c.label)}<small>${c.stage === "avant_decision" ? "Exigé avant la décision" : req ? "Obligatoire avant l'avis" : "Non requis pour ce dossier"}</small></div><div class="seg sm" role="group" aria-label="${esc(c.label)}">${[["oui", "Oui"], ["non", "Non"], ["na", "N/A"]]
-      .map(([v, l]) => `<button type="button" class="${d.documents[c.key] === v ? "on " + v : ""}" data-act="doc" data-k="${c.key}" data-v="${v}" ${w ? "" : "disabled"}>${l}</button>`).join("")}</div></div>`;
+    return `<div class="chk"><div>${esc(c.label)}<small>${c.stage === "avant_decision" ? "Exigé avant la décision" : req ? "Obligatoire avant l'avis" : "Non requis pour ce dossier"}</small></div><div class="seg sm" role="group" aria-label="${esc(c.label)}">${[["oui", "Reçue"], ["non", "Manquante"], ["na", "Sans objet"]]
+      .map(([v, l]) => `<button type="button" class="${d.documents[c.key] === v ? "on " + v : ""}" aria-pressed="${d.documents[c.key] === v}" data-act="doc" data-k="${c.key}" data-v="${v}" ${w ? "" : "disabled"}>${l}</button>`).join("")}</div></div>`;
   }).join("");
-  return head(ui.dossier ? `Dossier ${ui.dossier}` : "Nouveau dossier", "Saisissez la demande : l'analyse se recalcule à chaque modification.",
-    `${btn("Retour à la liste", "dos-close", "", "ghost")}${w ? btn("Enregistrer", "dos-save", "", "primary") : ""}`) +
-    `<div class="grid g-7-5 top"><div class="form-col">
-      ${panel("Entreprise", `<div class="form f3">${T_("company", "name", "Raison sociale *")}${S_("company", "legal_form", "Forme juridique", ["SARL", "SARLAU", "SA", "SNC", "Entreprise individuelle", "Auto-entrepreneur", "Coopérative"])}${T_("company", "creation_date", "Date de création", "date")}
-        ${T_("company", "rc_number", "Registre de commerce")}${T_("company", "ice", "ICE")}${T_("company", "city", "Ville")}${T_("company", "manager_name", "Dirigeant")}${T_("company", "employees", "Effectif", "number")}${T_("company", "name_on_documents", "Raison sociale sur les pièces", "text", "Sert au contrôle de concordance")}</div>`)}
-      ${panel("Activité et financement", `<div class="form f3">${T_("company", "sector", "Secteur d'activité")}${S_("company", "risk_sector", "Secteur de référence (risque)", ["", ...SECTORS])}${S_("request", "product", "Produit", PRODUCTS)}${T_("request", "amount", "Montant demandé (MAD) *", "number")}
-        ${T_("request", "duration_months", "Durée (mois) *", "number")}${T_("company", "activity", "Activité")}${T_("request", "purpose", "Objet du financement")}</div>`)}
-      ${panel("Données financières (MAD)", `<div class="form f4">${T_("financials", "fiscal_year", "Exercice")}${T_("financials", "revenue_n", "Chiffre d'affaires N", "number")}${T_("financials", "revenue_n1", "Chiffre d'affaires N-1", "number")}
-        ${T_("financials", "revenue_bank", "CA selon relevés bancaires", "number")}${T_("financials", "net_result", "Résultat net", "number")}${T_("financials", "equity", "Fonds propres", "number")}
-        ${T_("financials", "existing_debt", "Dettes financières", "number")}${T_("financials", "existing_monthly_installments", "Mensualités en cours", "number")}</div>`)}
-      ${panel("Pièces justificatives", docs, { sub: "Grille de vérification du contrôle C01" })}
-      ${panel("Garanties", `<div class="form f3">${S_("guarantees", "type", "Nature", GUARANTEE_TYPES)}${T_("guarantees", "value", "Valeur estimée (MAD)", "number")}${T_("guarantees", "description", "Description")}</div>`)}
-      ${panel("Observations de l'analyste", `<textarea data-d="observations" aria-label="Observations" ${w ? "" : "disabled"} placeholder="Éléments vérifiés, points à confirmer, appréciation motivée">${esc(d.observations)}</textarea>`)}
-    </div><div class="sticky" id="analysis">${analysisPanel()}</div></div>`;
+  const a = analyzeDossier(d);
+  const body = [
+    `<div class="form f3">${T_("company", "name", "Raison sociale", "text", "", true, "Ex. Atelier Nour SARL")}${S_("company", "legal_form", "Forme juridique", ["SARL", "SARLAU", "SA", "SNC", "Entreprise individuelle", "Auto-entrepreneur", "Coopérative"])}${T_("company", "creation_date", "Date de création", "date", "Sert à mesurer l'ancienneté : une entreprise jeune est plus risquée.")}
+      ${T_("company", "rc_number", "Registre de commerce", "text", "", false, "Ex. RC 12345")}${T_("company", "ice", "ICE", "text", "Identifiant commun de l'entreprise, 15 chiffres.")}${T_("company", "city", "Ville", "text", "", false, "Ex. Tanger")}${T_("company", "manager_name", "Dirigeant")}${T_("company", "employees", "Effectif", "number")}${T_("company", "name_on_documents", "Raison sociale sur les pièces", "text", "Pour vérifier que les pièces concernent bien la même entreprise.")}</div>`,
+    `<div class="form f3">${T_("request", "amount", "Montant demandé (MAD)", "number", "", true, "Ex. 250000")}${T_("request", "duration_months", "Durée (mois)", "number", "", true, "Ex. 48")}${S_("request", "product", "Produit", PRODUCTS)}
+      ${T_("company", "sector", "Secteur d'activité", "text", "", false, "Ex. Menuiserie")}${S_("company", "risk_sector", "Secteur de référence pour le risque", ["", ...SECTORS], "Permet d'estimer la probabilité de défaut à partir des repères de marché.")}${T_("company", "activity", "Activité")}${T_("request", "purpose", "Objet du financement", "text", "", false, "Ex. achat d'une machine")}</div>`,
+    `<p class="small top0">Montants en MAD, tirés des états financiers et des relevés bancaires. Laissez vide ce que vous n'avez pas encore.</p><div class="form f4">${T_("financials", "fiscal_year", "Exercice", "text", "", false, "Ex. 2025")}${T_("financials", "revenue_n", "Chiffre d'affaires N", "number")}${T_("financials", "revenue_n1", "Chiffre d'affaires N-1", "number")}
+      ${T_("financials", "revenue_bank", "CA selon relevés bancaires", "number", "Un écart important avec le CA déclaré est signalé.")}${T_("financials", "net_result", "Résultat net", "number")}${T_("financials", "equity", "Fonds propres", "number")}
+      ${T_("financials", "existing_debt", "Dettes financières", "number")}${T_("financials", "existing_monthly_installments", "Mensualités en cours", "number")}</div>`,
+    `<p class="small top0">Grille du contrôle ${term("c01", "C01")} : indiquez pour chaque pièce si elle a été reçue.</p>${docs}`,
+    `<div class="form f3">${S_("guarantees", "type", "Nature de la garantie", GUARANTEE_TYPES)}${T_("guarantees", "value", "Valeur estimée (MAD)", "number")}${T_("guarantees", "description", "Description")}</div>
+      <div class="fld full"><label for="d_obs">Observations de l'analyste</label><textarea id="d_obs" data-d="observations" ${w ? "" : "disabled"} placeholder="Éléments vérifiés, points à confirmer, appréciation motivée">${esc(d.observations)}</textarea></div>`,
+    `<dl class="recap">${[["Entreprise", `${esc(d.company.name) || "<i>non renseignée</i>"} · ${esc(d.company.legal_form)} · ${esc(d.company.city) || "ville ?"}`, 1],
+      ["Financement", `${mad(d.request.amount)} · ${esc(d.request.duration_months) || "?"} mois · ${esc(d.request.product)}`, 2],
+      ["Finances", d.financials.revenue_n ? `CA ${mad(d.financials.revenue_n)} · fonds propres ${mad(d.financials.equity)}` : "<i>non renseignées</i>", 3],
+      ["Pièces", `${a.completeness.present}/${a.completeness.required} pièces requises reçues`, 4],
+      ["Garanties", `${esc(d.guarantees.type)}${d.guarantees.value ? ` · ${mad(d.guarantees.value)}` : ""}`, 5]].map(([k, v, st]) => `<div><dt>${k}</dt><dd>${v}</dd><button class="btn ghost sm" data-act="step" data-id="${st}">${icon("edit")}Modifier</button></div>`).join("")}</dl>
+      ${note(a.blocking ? `${icon("warn")} <div><b>Vous pouvez enregistrer ce dossier</b>, mais il sera marqué « présentation suspendue » tant que les points signalés ne sont pas levés.</div>` : `${icon("ok")} <div><b>Le dossier est complet.</b> Enregistrez-le pour le transmettre à la fonction risques.</div>`, a.blocking ? "warn" : "ok")}`,
+  ][step - 1];
+  const errs = Object.values(err);
+  const pct0 = Math.round(((step - 1) / (STEPS.length - 1)) * 100);
+  return head(ui.dossier ? `Dossier ${ui.dossier}` : tr("Nouveau dossier"), ui.dossier ? "Consultez ou modifiez la demande : l'analyse se recalcule à chaque modification." : "Saisie guidée en six étapes. L'analyse, à droite, se met à jour pendant que vous remplissez.",
+    `${btn(`${icon("arrowL", "flip")}<span>${tr("Retour à la liste")}</span>`, "dos-close", "", "ghost")}${w && !ui.dossier ? btn(`${icon("wand")}<span>${tr("Remplir avec un exemple")}</span>`, "dos-example", "", "ghost") : ""}`) +
+    (ui.restored ? note(`${icon("save")} <div>Brouillon repris là où vous l'aviez laissé (${new Date(ui.restored).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}).</div>${btn("Repartir de zéro", "dos-discard", "", "ghost sm")}`, "info") : "") +
+    `<div class="wizard"><div class="prog" role="progressbar" aria-label="Progression de la saisie" aria-valuemin="1" aria-valuemax="6" aria-valuenow="${step}" aria-valuetext="${tr("Étape")} ${step} ${tr("sur")} 6 : ${tr(STEPS[step - 1][0])}"><i style="width:${pct0}%"></i></div>
+      <ol class="stepper">${STEPS.map(([l, ic], i) => `<li class="${i + 1 === step ? "on" : i + 1 < step ? "done" : ""}"><button data-act="step" data-id="${i + 1}" ${i + 1 === step ? 'aria-current="step"' : ""}><span class="sn">${i + 1 < step ? icon("check") : icon(ic)}</span><span class="sl">${tr(l)}</span></button></li>`).join("")}</ol></div>
+    <div class="grid g-7-5 top"><div class="form-col">
+      <section class="panel step-panel"><div class="panel-h"><div><p class="eyebrow">${tr("Étape")} ${step} ${tr("sur")} 6</p><h2>${STEPS[step - 1][2]}</h2></div></div>
+        ${errs.length ? `<div class="note bad" role="alert" id="step-err">${icon("warn")}<div><b>${errs.length === 1 ? "Un point à corriger" : `${errs.length} points à corriger`} avant de continuer :</b><ul>${errs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div>` : ""}
+        ${body}
+        <div class="wiz-a">${step > 1 ? btn(`${icon("arrowL", "flip")}<span>${tr("Précédent")}</span>`, "step", `data-id="${step - 1}"`, "ghost") : "<span></span>"}
+          <span class="autosave" id="autosave" aria-live="polite">${w ? `${icon("save")} Enregistrement automatique du brouillon` : ""}</span>
+          ${step < 6 ? btn(`<span>${tr("Suivant")}</span>${icon("arrowR", "flip")}`, "step-next", "", "primary") : w ? btn(`${icon("save")}<span>${ui.dossier ? "Enregistrer les modifications" : "Enregistrer le dossier"}</span>`, "dos-save", "", "primary") : ""}</div>
+      </section></div><div class="sticky" id="analysis">${analysisPanel()}</div></div>`;
 }
 
 function dossierRisk() {
@@ -575,13 +775,14 @@ function analysisPanel() {
   const a = analyzeDossier(ui.draft);
   const items = (title: string, list: Row[]) =>
     list.length ? `<h3>${title} <span>${list.length}</span></h3><ul class="find">${list.map((i) => `<li class="${i.severity}">${esc(i.message)}${i.risk ? ` <span class="ref">${i.risk}</span>` : ""}</li>`).join("")}</ul>` : "";
-  return `<section class="panel analysis"><div class="panel-h"><div><p class="eyebrow">Aide à l'analyse · aucune décision d'octroi</p><h2>${a.blocking ? "Présentation suspendue" : "Transmissible pour avis"}</h2></div></div>
+  return `<section class="panel analysis"><div class="panel-h"><div><p class="eyebrow">Aide à l'analyse · aucune décision d'octroi</p><h2>${a.blocking ? "Présentation suspendue" : "Transmissible pour avis"}</h2></div><span class="big-ic ${a.blocking ? "bad" : "ok"}">${icon(a.blocking ? "bad" : "ok")}</span></div>
     <div class="verdict ${a.blocking ? "bad" : "ok"}">${a.blocking ? "Le dossier ne peut pas être présenté en l'état : pièce manquante ou incohérence significative (règle de blocage C01)." : "Les pièces requises sont présentes et aucune incohérence significative n'est relevée : le dossier peut être transmis à la fonction risques."}</div>
     <div class="comp"><span>Complétude</span>${meter(a.completeness.rate, 100, a.completeness.rate === 100 ? "ok" : "")}<b>${a.completeness.present}/${a.completeness.required}</b></div>
     ${items("Pièces manquantes", a.completeness.missingDocs.map((m) => ({ message: m, severity: "alerte" })))}${items("Incohérences", a.inconsistencies)}${items("Points de vigilance", a.vigilance)}${items("Informations à compléter", a.missingInfo)}
-    ${a.ratios.length ? `<h3>Ratios <span>seuils indicatifs</span></h3><dl class="kv compact">${a.ratios.map((r) => `<dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd>`).join("")}</dl>` : ""}
-    ${dossierRisk()}
     <h3>Synthèse</h3><p class="small">${esc(a.synthesis)}</p>
+    <details class="xp" ${expert() ? "open" : ""}><summary>${icon("gauge")}Détails pour expert <small>ratios, ${term("pd")}, ${term("lgd")}, ${term("el")}</small></summary>
+    ${a.ratios.length ? `<h3>Ratios <span>seuils indicatifs</span></h3><dl class="kv compact">${a.ratios.map((r) => `<dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd>`).join("")}</dl>` : `<p class="small">Renseignez les données financières pour calculer les ratios.</p>`}
+    ${dossierRisk()}</details>
     <div class="dlg-a">${ui.dossier && can("dossiers.write") ? btn("Supprimer", "dos-del", "", "ghost danger-t") : ""}${ui.dossier && can("anom.create") && a.blocking ? btn("Inscrire l'anomalie", "dos-anom", "", "ghost") : ""}${ui.dossier ? btn(`${icon("advisor")} Synthèse`, "ask", `data-q="Analyse le dossier ${ui.dossier} : complétude, incohérences, vigilance, risques du registre concernés et diligences avant l'avis de la fonction risques."`, "ghost") : ""}</div></section>`;
 }
 
@@ -625,13 +826,14 @@ function pControls() {
         const m = maturity(c.id);
         return `<div class="coso"><p class="eyebrow">${esc(c.principles)}</p><h3>${esc(c.name)}</h3><div class="comp">${meter(m ?? 0, 5, m != null && m < 2 ? "bad" : "")}<b>${m == null ? "–" : `${String(m).replace(".", ",")}/5`}</b></div></div>`;
       }).join("")}</div>` +
-      `<p class="small">Maturité calculée à partir des principes appréciés (déficient 1 ; partiel 2,5 ; satisfaisant 4,5). Les principes non évalués ne comptent pas.</p>` +
-      state.components.map((c) => panel(`${c.id}. ${esc(c.name)}`, table(["Principe", "Intitulé", "Nature", "Diagnostic", "Risques", "Appréciation"], state.principles.filter((p) => p.component_id === c.id).map((p) => [
+      `<p class="small">Maturité calculée à partir des principes appréciés (déficient 1 ; partiel 2,5 ; satisfaisant 4,5). Les principes non évalués ne comptent pas. Une composante sous 2/5 est insuffisante.</p>` +
+      (!expert() ? gate("Les 17 principes du référentiel " + term("coso") + ", leur diagnostic et leur appréciation") : "") +
+      (!expert() ? "" : state.components.map((c) => panel(`${c.id}. ${esc(c.name)}`, table(["Principe", "Intitulé", "Nature", "Diagnostic", "Risques", "Appréciation"], state.principles.filter((p) => p.component_id === c.id).map((p) => [
         `<span class="ref">${p.id}</span>`, esc(p.title), `<small>${esc(p.nature)}</small>`, `<small>${esc(p.diagnostic)}</small>`, ids(p.risk_ids),
         w ? `<select data-ch="assess" data-id="${p.id}" aria-label="Appréciation ${p.id}">${["Non évalué", "Déficient", "Partiel", "Satisfaisant"].map((a) => `<option ${a === p.assessment ? "selected" : ""}>${a}</option>`).join("")}</select>` : status(p.assessment)])),
-        { sub: `Lacunes : ${esc(c.gaps)} — Recommandation : ${esc(c.recommendations)}` })).join("");
+        { sub: `Lacunes : ${esc(c.gaps)} — Recommandation : ${esc(c.recommendations)}` })).join(""));
   }
-  return head("Contrôle interne", "Contrôles organisationnels et diagnostic COSO 2013 : 5 composantes, 17 principes.", `<button class="btn ghost" data-act="${t === "fiches" ? "exp-controls" : "exp-coso"}">${icon("down")} CSV</button>`) +
+  return head(tr("Contrôles"), `Contrôles organisationnels et diagnostic ${term("coso")} : 5 composantes, 17 principes.`, `<button class="btn ghost" data-act="${t === "fiches" ? "exp-controls" : "exp-coso"}">${icon("down")} CSV</button>`) +
     tabs("controls", [["fiches", "Contrôles", state.controls.length], ["coso", "COSO 2013", 17]], t) + body;
 }
 
@@ -681,7 +883,7 @@ function pActions() {
       }), { empty: `<p><b>Aucune anomalie enregistrée.</b> Toute anomalie ou dérogation doit être inscrite le jour de sa détection (charte, article 11).</p>${can("anom.create") ? btn(`${icon("plus")} Déclarer une anomalie`, "anom-new", "", "primary") : ""}` }),
       { aside: can("anom.create") && s.anomalies.length ? btn(`${icon("plus")} Déclarer`, "anom-new", "", "ghost") : "" });
   }
-  return head("Plan d'action", "Actions correctives priorisées, chaînes de recommandations et registre unique des anomalies et dérogations (C04).",
+  return head(t === "anoms" ? tr("Anomalies") : tr("Recommandations"), t === "anoms" ? "Registre unique des anomalies et dérogations (contrôle C04), avec leur escalade." : "Actions correctives priorisées, chaînes de recommandations et registre unique des anomalies et dérogations (C04).",
     `<button class="btn ghost" data-act="${t === "plan" ? "exp-actions" : t === "recos" ? "exp-recos" : "exp-anoms"}">${icon("down")} CSV</button>`) +
     tabs("actions", [["plan", "Actions", s.actions.length], ["recos", "Recommandations", s.recommendations.length], ["anoms", "Anomalies", s.anomalies.filter((a) => a.status !== "Clôturée").length]], t) + body;
 }
@@ -720,7 +922,7 @@ function pFramework() {
         { sub: "R réalise · A valide, responsabilité finale · C consulté · I informé" }) +
       panel("Délégations d'autorisation", table(["Décision", "Réalise", "Valide", "Est informé"], SEED.delegations.map((d: Row) => [`<b>${esc(d.decision)}</b>`, `<small>${esc(d.realise)}</small>`, `<small>${esc(d.valide)}</small>`, `<small>${esc(d.informe)}</small>`])));
   }
-  return head("Appétence et gouvernance", "Charte d'appétence au risque, matrice RACI, délégations, modèle des Trois Lignes et typologie des risques du cours.", "") +
+  return head(tr("Gouvernance"), "Charte d'appétence au risque, matrice RACI, délégations, modèle des Trois Lignes et typologie des risques du cours.", "") +
     tabs("framework", [["charte", "Charte d'appétence"], ["raci", "Gouvernance RACI"], ["lignes", "Trois Lignes"], ["typo", "Typologie des risques"]], t) + body;
 }
 
@@ -918,7 +1120,7 @@ function pLearn() {
   } else {
     body = (["GR", "CI"] as const).map((c) => `<h2 class="sec">${COURSES[c]}</h2>` + EXERCISES.filter((x) => x.course === c).map((x) => `<details class="exo"><summary><b>${esc(x.title)}</b><span class="tag">ch. ${x.chap}</span></summary><p class="small">${esc(x.statement)}</p><ul>${x.solution.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></details>`).join("")).join("");
   }
-  return head("Cours et révision", "Les notions des deux cours (gestion des risques et contrôle interne), leur application dans Crédit Horizon, des moyens mnémotechniques, un quiz et les exercices corrigés.", "") +
+  return head(tab("learn", "projet") === "quiz" ? tr("Quiz") : tr("Cours"), "Les notions des deux cours (gestion des risques et contrôle interne), leur application dans Crédit Horizon, des moyens mnémotechniques, un quiz et les exercices corrigés.", "") +
     tabs("learn", [["projet", "Le projet en une page"], ["schemas", "Carte mentale et schémas"], ["gr", "Gestion des risques", CONCEPTS.filter((c) => c.course === "GR").length], ["ci", "Contrôle interne", CONCEPTS.filter((c) => c.course === "CI").length], ["memo", "Mémo"], ["quiz", "Quiz", QUIZ.length], ["exos", "Exercices corrigés", EXERCISES.length]], t) + body;
 }
 
@@ -933,7 +1135,7 @@ const PROMPTS = [
   ["Préparer le comité des risques", "Prépare l'ordre du jour et les points de décision d'un comité des risques à partir des données de la plateforme."],
 ];
 function pAdvisor() {
-  return head("Risk Advisor", "Assistant d'analyse fondé sur les données de la plateforme et du portefeuille de référence. Il ne prend aucune décision d'octroi.",
+  return head(tr("Assistant"), "Assistant d'analyse fondé sur les données de la plateforme et du portefeuille de référence. Il ne prend aucune décision d'octroi.",
     ui.chat.length ? btn("Nouvelle conversation", "chat-reset", "", "ghost") : "") +
     `<div class="advisor"><div class="chat" id="chat" aria-live="polite">${ui.chat.length ? ui.chat.map((m: Row) => `<div class="msg ${m.role}">${m.role === "user" ? esc(m.content) : `<div class="md">${md(m.content)}</div>`}</div>`).join("") :
       `<div class="starter"><p class="small">${ui.ai ? "Connecté au modèle Claude via claude.ai." : "Moteur d'analyse intégré. Ouverte depuis claude.ai, la plateforme utilise le modèle Claude."}</p><div class="prompts">${PROMPTS.map(([l, q]) => `<button data-act="ask" data-q="${esc(q)}"><b>${l}</b><span>${esc(q)}</span></button>`).join("")}</div></div>`}</div>
@@ -965,55 +1167,167 @@ function pAdmin() {
   if (can("team.manage")) items.push(["team", "Équipe et rôles"]);
   if (can("audit.view")) items.push(["audit", "Journal d'audit"]);
   items.push(["data", "Exports et sauvegardes"]);
-  return head("Administration", "Équipe et rôles, journal d'audit, exports et sauvegardes.", "") + tabs("admin", items, t) + body;
+  return head(tr("Administration"), "Équipe et rôles, journal d'audit, exports et sauvegardes.", "") + tabs("admin", items, t) + body;
 }
 
 /* ================================================================ rendu */
-const NAV: [string, string][] = [
-  ["overview", "Dashboard exécutif"], ["portfolio", "Portefeuille de référence"], ["risks", "Registre des risques"], ["credit", "Risque de crédit"], ["dossiers", "Dossiers TPE"],
-  ["controls", "Contrôle interne"], ["actions", "Plan d'action"], ["framework", "Référentiel"], ["advisor", "Risk Advisor"], ["learn", "Cours et révision"], ["admin", "Administration"],
-];
-const PAGES: Record<string, () => string> = { overview: pOverview, portfolio: pPortfolio, risks: pRisks, credit: pCredit, dossiers: pDossiers, controls: pControls, actions: pActions, framework: pFramework, advisor: pAdvisor, learn: pLearn, admin: pAdmin };
-const MARK = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9"/><path d="M8 27c4-8.5 8-12.5 12-12.5S28 18.5 32 27" fill="none" stroke-width="2.6" stroke-linecap="round"/><path d="M7 31h26" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-const route = () => (PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "overview");
+const PAGES: Record<string, () => string> = { overview: pOverview, activity: pActivity, portfolio: pPortfolio, risks: pRisks, credit: pCredit, dossiers: pDossiers, controls: pControls, actions: pActions, framework: pFramework, advisor: pAdvisor, learn: pLearn, admin: pAdmin, settings: pSettings };
+const MARK = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path d="M9 27c4-8.5 7.5-12.5 11-12.5S27 18.5 31 27" fill="none" stroke-width="2.8" stroke-linecap="round"/><path d="M8 31h24" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const route = () => { const p = location.hash.slice(1).split("/")[0]; return PAGES[p] ? p : "overview"; };
 
-const TREE: [string, [string, string][]][] = [
-  ["Pilotage", [["overview", "Dashboard exécutif"], ["portfolio", "Portefeuille de référence"]]],
-  ["Risques", [["risks", "Registre des risques"], ["credit", "Risque de crédit"], ["dossiers", "Dossiers TPE"]]],
-  ["Contrôle interne", [["controls", "Contrôles et COSO"], ["framework", "Appétence et gouvernance"], ["actions", "Suivi et plan d'action"]]],
-  ["Intelligence", [["advisor", "Risk Advisor IA"], ["learn", "Cours et révision"], ["admin", "Rapports et administration"]]],
+type NavItem = [label: string, href: string, ic: string];
+const TREE: [string, string, NavItem[]][] = [
+  ["Accueil", "home", [["Vue d'ensemble", "#overview", "dashboard"], ["Activités récentes", "#activity", "history"]]],
+  ["Crédits", "wallet", [["Nouveau dossier", "#dossiers/new", "filePlus"], ["Dossiers clients", "#dossiers", "folder"], ["Portefeuille", "#credit/mesure", "briefcase"], ["Repères de marché", "#portfolio", "chart"]]],
+  ["Risques", "risk", [["Cartographie", "#risks/matrix", "grid"], ["Registre", "#risks/table", "table"], ["Simulations", "#credit/stress", "flask"]]],
+  ["Contrôle interne", "shield", [["Contrôles", "#controls/fiches", "clipboard"], ["Anomalies", "#actions/anoms", "alert"], ["Recommandations", "#actions/recos", "list"], ["Gouvernance", "#framework", "scale"]]],
+  ["Apprentissage", "learn", [["Cours", "#learn/projet", "book"], ["Quiz", "#learn/quiz", "bulb"], ["Assistant", "#advisor", "sparkles"]]],
 ];
+const BOTTOM: NavItem[] = [["Paramètres", "#settings", "settings"], ["Administration", "#admin", "users"]];
+const SHORTCUTS: NavItem[] = [TREE[0][2][0], TREE[1][2][0], TREE[1][2][1], TREE[2][2][0], TREE[2][2][1], TREE[2][2][2], TREE[3][2][0], TREE[3][2][1], TREE[4][2][2]];
+
+function activeHref() {
+  const cur = route();
+  switch (cur) {
+    case "dossiers": return ui.draft && !ui.dossier ? "#dossiers/new" : "#dossiers";
+    case "credit": return tab("credit", "mesure") === "stress" ? "#credit/stress" : "#credit/mesure";
+    case "risks": return ui.view === "matrix" ? "#risks/matrix" : "#risks/table";
+    case "controls": return "#controls/fiches";
+    case "actions": return tab("actions", "plan") === "anoms" ? "#actions/anoms" : "#actions/recos";
+    case "learn": return tab("learn", "projet") === "quiz" ? "#learn/quiz" : "#learn/projet";
+    default: return "#" + cur;
+  }
+}
+/** Applique la sous-rubrique demandée par l'adresse (#page/sous-rubrique). */
+function applySub() {
+  const [p, sub] = location.hash.slice(1).split("/");
+  if (!sub) return;
+  if (p === "risks") ui.view = sub === "matrix" ? "matrix" : "table";
+  else if (p === "dossiers" && sub === "new") startDossier();
+  else if (PAGES[p]) ui.tab[p] = sub;
+}
 
 function render() {
   const app = document.getElementById("app")!;
   if (!session.ready) {
-    app.innerHTML = `<div class="boot">${MARK}<p>Démarrage de Crédit Horizon…</p></div>`;
+    app.innerHTML = `<div class="boot" role="status">${MARK}<span class="spinner" aria-hidden="true"></span><p>Démarrage de Crédit Horizon…</p></div>`;
     return;
   }
-  const cur = route();
+  const cur = route(), act = activeHref();
   const badge: Record<string, number> = {
-    actions: state.anomalies.filter((a) => a.status !== "Clôturée" && a.due_on && a.due_on < today()).length,
-    dossiers: state.dossiers.filter((d) => d.analysis?.blocking).length,
+    "#actions/anoms": state.anomalies.filter((a) => a.status !== "Clôturée" && a.due_on && a.due_on < today()).length,
+    "#dossiers": state.dossiers.filter((d) => d.analysis?.blocking).length,
   };
-  const label = NAV.find((n) => n[0] === cur)![1];
-  const syncTxt = session.me?.mode === "local" ? "Copie locale" : sharedStore() ? "Synchronisé avec l'équipe" : "Hors ligne";
+  const group = TREE.find(([, , items]) => items.some((i) => i[1] === act));
+  const item = [...TREE.flatMap((g) => g[2]), ...BOTTOM].find((i) => i[1] === act);
+  const syncTxt = session.me?.mode === "local" ? tr("Copie locale") : sharedStore() ? tr("Synchronisé avec l'équipe") : tr("Hors ligne");
   const initials = esc((session.me?.name || "?").split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase());
-  app.innerHTML = `<div class="shell">
-    <aside class="side" id="side" aria-label="Navigation">
-      <div class="logo">${MARK}<div><b>CRÉDIT HORIZON</b><small>RISK INTELLIGENCE</small></div></div>
-      <nav>${TREE.map(([g, items]) => `<div class="ng">${g}</div>${items.map(([k, l]) => `<a href="#${k}" class="${k === cur ? "on" : ""}" ${k === cur ? 'aria-current="page"' : ""}>${icon(k)}<span>${l}</span>${badge[k] ? `<em>${badge[k]}</em>` : ""}</a>`).join("")}`).join("")}</nav>
-      <div class="me"><span class="av">${initials}</span><div><b>${esc(session.me?.name)}</b><small>${ROLES[session.role]}</small></div></div>
+  const link = ([l, h, ic]: NavItem) => `<a href="${h}" class="${h === act ? "on" : ""}" ${h === act ? 'aria-current="page"' : ""} title="${esc(tr(l))}">${icon(ic)}<span>${tr(l)}</span>${badge[h] ? `<em aria-label="${badge[h]} à traiter">${badge[h]}</em>` : ""}</a>`;
+  app.innerHTML = `<a class="skip" href="#content" data-act="skip">Aller au contenu</a><div class="shell">
+    <aside class="side" id="side" aria-label="Navigation principale">
+      <div class="logo">${MARK}<div class="logo-t"><b>Crédit Horizon</b><small>Risk Intelligence</small></div></div>
+      <nav class="nav">${TREE.map(([g, gi, items]) => `<div class="ng ${ui.closed?.[g] ? "closed" : ""}"><button class="ng-h" data-act="group" data-id="${esc(g)}" aria-expanded="${!ui.closed?.[g]}">${icon(gi)}<span>${tr(g)}</span>${icon("chevDown", "chev")}</button><div class="ng-i">${items.map(link).join("")}</div></div>`).join("")}</nav>
+      <nav class="nav bottom" aria-label="Paramètres">${BOTTOM.map(link).join("")}
+        <button class="collapse" data-act="collapse" aria-label="${tr(prefs.collapsed ? "Déployer le menu" : "Réduire le menu")}" title="${tr(prefs.collapsed ? "Déployer le menu" : "Réduire le menu")}">${icon(prefs.collapsed ? "expand" : "collapse", "flip")}<span>${tr("Réduire le menu")}</span></button></nav>
     </aside>
     <div class="main">
-      <header class="top"><button class="burger" data-act="menu" aria-label="Ouvrir la navigation">${icon("menu")}</button>${MARK}<b>CRÉDIT HORIZON</b><span>${label}</span></header>
-      <div class="demo-bar"><span><b>Environnement de démonstration</b> – cas académique fictif EMSI. Les éléments marqués « Démo » sont des données de démonstration.</span><span class="sync ${sharedStore() ? "on" : ""}">${syncTxt}</span></div>
-      <main id="content" tabindex="-1">${session.storeError ? note(esc(session.storeError), "bad") : ""}${session.role === "lecteur" && session.me?.mode === "claude" ? note(`${icon("lock")} Lecture seule : l'administrateur peut vous attribuer un rôle.`, "lock") : ""}${PAGES[cur]()}</main>
-      <footer class="foot">CRÉDIT HORIZON RISK INTELLIGENCE · Projet EMSI – F. Z. Chakib et I. Mouichou · Aide à la décision : aucune décision d'octroi automatique</footer>
+      <header class="top">
+        <button class="icon-btn burger" data-act="menu" aria-label="${tr("Ouvrir la navigation")}">${icon("menu")}</button>
+        <div class="crumb">${group ? `<span>${tr(group[0])}</span>${icon("right", "flip")}` : ""}<b>${tr(item?.[0] ?? "Vue d'ensemble")}</b></div>
+        <div class="gsearch" role="search"><label class="sr" for="gsearch">${tr("Rechercher")}</label>${icon("search")}<input id="gsearch" type="search" autocomplete="off" placeholder="${tr("Rechercher un risque, un dossier, une page…")}" aria-controls="gres" aria-expanded="false"><kbd>/</kbd><div id="gres" class="gres" role="listbox" hidden></div></div>
+        <div class="seg mode" role="group" aria-label="${tr("Niveau d'utilisation")}"><button class="${expert() ? "" : "on"}" data-act="pref" data-k="mode" data-v="simple" aria-pressed="${!expert()}">${tr("Mode simplifié").replace("Mode ", "")}</button><button class="${expert() ? "on" : ""}" data-act="pref" data-k="mode" data-v="expert" aria-pressed="${expert()}">${tr("Mode expert").replace("Mode ", "")}</button></div>
+        <button class="icon-btn" data-act="theme" aria-label="${tr(document.documentElement.dataset.theme === "dark" ? "Thème clair" : "Thème sombre")}" title="${tr(document.documentElement.dataset.theme === "dark" ? "Thème clair" : "Thème sombre")}">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")}</button>
+        <button class="icon-btn" data-act="help" aria-label="${tr("Aide")}" title="${tr("Aide")}">${icon("help")}</button>
+        <details class="mnu prof"><summary aria-label="${tr("Profil")}"><span class="av">${initials}</span></summary><div class="mnu-p">
+          <div class="who"><span class="av">${initials}</span><div><b>${esc(session.me?.name)}</b><small>${ROLES[session.role]}</small></div></div>
+          <p class="sync ${sharedStore() ? "on" : ""}"><i></i>${syncTxt}</p>
+          <a href="#settings" data-act="menu-close">${icon("settings")}${tr("Paramètres")}</a>
+          <button data-act="pref" data-k="lang" data-v="${prefs.lang === "fr" ? "ar" : "fr"}">${icon("lang")}${prefs.lang === "fr" ? "العربية" : "Français"}</button>
+          <button data-act="help-keys">${icon("keyboard")}${tr("Raccourcis clavier")}</button>
+          <button data-act="help-about">${icon("info")}${tr("À propos")}</button></div></details>
+      </header>
+      <div class="demo-bar" role="note">${icon("flask")}<span><b>${tr("Environnement de démonstration")}</b> · cas académique fictif EMSI. Les éléments marqués <span class="demo-tag">${tr("Démo")}</span> sont des données de démonstration ; vos saisies n'en portent pas.${prefs.lang === "ar" ? ` · ${tr("Contenu académique en français")}` : ""}</span></div>
+      <main id="content" tabindex="-1" class="page">${session.storeError ? note(esc(session.storeError), "bad") : ""}${session.role === "lecteur" && session.me?.mode === "claude" ? note(`${icon("lock")} Lecture seule : l'administrateur peut vous attribuer un rôle.`, "lock") : ""}${PAGES[cur]()}</main>
+      <footer class="foot">Crédit Horizon · Projet EMSI – F. Z. Chakib et I. Mouichou · Outil d'aide à la décision : aucune décision d'octroi automatique</footer>
     </div></div>`;
   if (cur === "risks") applyFilter();
   const c = document.getElementById("chat");
   if (c) c.scrollTop = c.scrollHeight;
   if (cur === "admin" && tab("admin", "team") === "team" && session.me?.mode === "claude") loadNames();
+  enhanceTables();
+}
+
+/* ---------------------------------------------------------------- tableaux : tri et filtre */
+function enhanceTables() {
+  document.querySelectorAll<HTMLTableElement>("#content .tw table:not(.raci):not(.center)").forEach((tb) => {
+    if (tb.dataset.ok) return;
+    tb.dataset.ok = "1";
+    const rows = tb.tBodies[0]?.rows.length ?? 0;
+    if (rows < 2) return;
+    tb.querySelectorAll<HTMLTableCellElement>("thead th").forEach((th, i) => {
+      if (!th.textContent!.trim()) return;
+      th.innerHTML = `<button class="th-sort" data-act="sort" data-col="${i}">${th.innerHTML}${icon("sort", "s-ic")}</button>`;
+      th.setAttribute("aria-sort", "none");
+    });
+    if (rows >= 8 && !tb.closest(".panel")?.querySelector("#q")) {
+      const f = document.createElement("div");
+      f.className = "tfilter";
+      f.innerHTML = `${icon("search")}<input type="search" data-tf aria-label="Filtrer ce tableau" placeholder="Filtrer ce tableau (${rows} lignes)">`;
+      tb.parentElement!.before(f);
+    }
+  });
+}
+const cellVal = (td?: HTMLTableCellElement) => {
+  const tx = (td?.innerText ?? "").trim();
+  const n = tx.replace(/\s| | /g, "").replace(",", ".").match(/^-?\d+(\.\d+)?/);
+  return n && /^[-\d\s  ,.%]+(M MAD|MAD|%|mois|k\$|M\$|Md\$|\$)?$/.test(tx) ? Number(n[0]) : tx.toLowerCase();
+};
+function sortTable(th: HTMLTableCellElement, col: number) {
+  const tb = th.closest("table")!, body = tb.tBodies[0];
+  const dir = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+  tb.querySelectorAll("thead th").forEach((x) => x.setAttribute("aria-sort", "none"));
+  th.setAttribute("aria-sort", dir);
+  const rows = [...body.rows];
+  const total = rows.filter((r) => /^Total/.test(r.cells[0]?.innerText ?? ""));
+  rows.filter((r) => !total.includes(r)).sort((a, b) => {
+    const x = cellVal(a.cells[col]), y = cellVal(b.cells[col]);
+    const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "fr", { numeric: true });
+    return dir === "ascending" ? c : -c;
+  }).concat(total).forEach((r) => body.appendChild(r));
+}
+
+/* ---------------------------------------------------------------- recherche globale */
+type Hit = { group: string; label: string; sub: string; href?: string; act?: string };
+function searchIndex(): Hit[] {
+  const pages: Hit[] = [...TREE.flatMap(([g, , items]) => items.map(([l, h]) => ({ group: tr("Pages"), label: tr(l), sub: tr(g), href: h }))), ...BOTTOM.map(([l, h]) => ({ group: tr("Pages"), label: tr(l), sub: "", href: h }))];
+  return [
+    ...pages,
+    ...snapshot().risks.map((r) => ({ group: "Risques", label: `${r.id} · ${r.title}`, sub: `${r.level} ${r.score} · ${r.category} · ${r.owner}`, act: `data-act="sel" data-id="${r.id}"` })),
+    ...state.dossiers.map((d) => ({ group: "Dossiers", label: `${d.id} · ${d.company?.name ?? ""}`, sub: `${d.status} · ${d.company?.sector ?? ""}`, act: `data-act="dos-open" data-id="${d.id}" data-go-page="dossiers"` })),
+    ...state.controls.map((c) => ({ group: "Contrôles", label: `${c.id} · ${c.name}`, sub: `${c.nature} · ${c.status}`, href: "#controls/fiches" })),
+    ...state.actions.map((a) => ({ group: "Actions", label: `${a.id} · ${a.title}`, sub: `${a.priority} · ${a.status} · ${a.owner}`, href: "#actions/plan" })),
+    ...state.anomalies.map((a) => ({ group: "Anomalies", label: `${a.id} · ${String(a.nature).slice(0, 70)}`, sub: `${a.status} · ${a.severity}`, href: "#actions/anoms" })),
+    ...CONCEPTS.map((c) => ({ group: "Cours", label: c.title, sub: `${COURSES[c.course]}, ch. ${c.chap}`, href: `#learn/${c.course === "GR" ? "gr" : "ci"}` })),
+    ...Object.values(GLOSSARY).map(([l, d]) => ({ group: tr("Glossaire"), label: l, sub: d, act: `data-act="help"` })),
+  ];
+}
+const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function runSearch(q: string) {
+  const box = document.getElementById("gres")!, inp = document.getElementById("gsearch")!;
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  if (!words.length) { box.hidden = true; inp.setAttribute("aria-expanded", "false"); return; }
+  const hits = searchIndex().filter((h) => { const t = norm(h.label + " " + h.sub); return words.every((w) => t.includes(w)); }).slice(0, 12);
+  let g = "";
+  box.innerHTML = hits.length ? hits.map((h, i) => { const head = h.group !== g ? `<p class="gh">${esc((g = h.group))}</p>` : "";
+    return head + (h.href ? `<a role="option" id="hit${i}" href="${h.href}" class="hit" data-act="search-go">` : `<button role="option" id="hit${i}" class="hit" ${h.act} data-search="1">`) + `<b>${esc(h.label)}</b><small>${esc(h.sub)}</small>` + (h.href ? "</a>" : "</button>"); }).join("")
+    : `<p class="none">${tr("Aucun résultat.")}</p>`;
+  box.hidden = false;
+  inp.setAttribute("aria-expanded", "true");
+}
+function closeSearch() {
+  const box = document.getElementById("gres"), inp = document.getElementById("gsearch") as HTMLInputElement | null;
+  if (box) box.hidden = true;
+  if (inp) { inp.value = ""; inp.setAttribute("aria-expanded", "false"); }
 }
 
 function infoBox(title: string, html: string) {
@@ -1133,6 +1447,7 @@ function crud(kind: string, rows: Row[], fields: Field[], label: string, prefix:
 /* ================================================================ événements */
 document.addEventListener("click", (e) => {
   if (!(e.target as HTMLElement).closest("details.mnu")) document.querySelectorAll("details.mnu[open]").forEach((d) => d.removeAttribute("open"));
+  if (!(e.target as HTMLElement).closest(".gsearch")) { const b = document.getElementById("gres"); if (b && !b.hidden) closeSearch(); }
   const el = (e.target as HTMLElement).closest<HTMLElement>("[data-act]");
   if (!el) {
     if (document.body.classList.contains("nav-open") && !(e.target as HTMLElement).closest("#side")) document.body.classList.remove("nav-open");
@@ -1142,6 +1457,22 @@ document.addEventListener("click", (e) => {
   const find = (rows: Row[]) => rows.find((r) => String(r.id) === id) || null;
   switch (act) {
     case "menu": return void document.body.classList.toggle("nav-open");
+    case "skip": e.preventDefault(); return void document.getElementById("content")?.focus();
+    case "menu-close": document.querySelectorAll("details.mnu[open]").forEach((d) => d.removeAttribute("open")); return;
+    case "search-go": return closeSearch();
+    case "pref": setPref(el.dataset.k as keyof Prefs, el.dataset.v as any); document.querySelectorAll("details.mnu[open]").forEach((d) => d.removeAttribute("open")); toast(el.dataset.k === "mode" ? (el.dataset.v === "expert" ? "Mode expert : calculs détaillés affichés." : "Mode simplifié : l'essentiel, expliqué simplement.") : el.dataset.k === "lang" ? (el.dataset.v === "ar" ? "تم تغيير اللغة." : "Langue : français.") : "Thème mis à jour."); return render();
+    case "theme": setPref("theme", document.documentElement.dataset.theme === "dark" ? "light" : "dark"); return render();
+    case "collapse": setPref("collapsed", !prefs.collapsed); return render();
+    case "group": ui.closed[id] = !ui.closed[id]; return render();
+    case "sort": return sortTable(el.closest("th") as HTMLTableCellElement, Number(el.dataset.col));
+    case "expert-on": setPref("mode", "expert"); toast("Mode expert : calculs détaillés affichés."); return render();
+    case "help":
+      return infoBox(tr("Comment utiliser Crédit Horizon"), `<ol class="guide"><li><b>Analyser un crédit.</b> Le bouton vert lance une saisie guidée en six étapes ; l'analyse se met à jour pendant que vous remplissez, et votre brouillon est conservé sur cet appareil.</li>
+        <li><b>Suivre les risques.</b> La cartographie place chaque risque selon sa probabilité et sa gravité ; cliquez sur un risque pour ouvrir sa fiche.</li>
+        <li><b>Traiter les anomalies.</b> La rubrique Contrôle interne regroupe les contrôles, les anomalies et les recommandations.</li>
+        <li><b>Comprendre.</b> Les termes soulignés en pointillé s'expliquent au survol ou au clavier ; le mode expert affiche les calculs détaillés.</li></ol>
+        <h4>${tr("Glossaire")}</h4><dl class="kv compact gl-list">${Object.values(GLOSSARY).map(([l, d]) => `<dt>${esc(l)}</dt><dd>${esc(d)}</dd>`).join("")}</dl>
+        <p class="small"><kbd>/</kbd> ouvre la recherche · <button class="link" data-act="help-keys">tous les raccourcis</button></p>`);
     case "menu-go": {
       document.querySelectorAll("details.mnu[open]").forEach((d) => d.removeAttribute("open"));
       const go = el.dataset.go!;
@@ -1156,13 +1487,13 @@ document.addEventListener("click", (e) => {
       return;
     }
     case "help-keys":
-      return infoBox("Raccourcis clavier", `<table><tbody>${NAV.map(([, l], i) => `<tr><td><kbd>Alt+${i + 1}</kbd></td><td>${l}</td></tr>`).join("")}<tr><td><kbd>Échap</kbd></td><td>Fermer une fenêtre ou un menu</td></tr><tr><td><kbd>Entrée</kbd></td><td>Ouvrir la fiche du risque sélectionné</td></tr></tbody></table>`);
+      return infoBox(tr("Raccourcis clavier"), `<table class="keys"><tbody><tr><td><kbd>/</kbd> ou <kbd>Ctrl+K</kbd></td><td>${tr("Rechercher")}</td></tr>${SHORTCUTS.map(([l], i) => `<tr><td><kbd>Alt+${i + 1}</kbd></td><td>${tr(l)}</td></tr>`).join("")}<tr><td><kbd>Échap</kbd></td><td>Fermer une fenêtre ou un menu</td></tr><tr><td><kbd>Entrée</kbd></td><td>Ouvrir la fiche du risque sélectionné</td></tr></tbody></table>`);
     case "help-about":
       return infoBox("À propos", `<p><b>Crédit Horizon · Risk Intelligence</b><br>Gestion des risques financiers d'un organisme de financement des TPE : registre P × G, dossiers, contrôle interne COSO 2013, gouvernance, plan d'action et portefeuille de référence SBA.</p><p class="small">Projet EMSI Tanger · Génie financier, 5<sup>e</sup> année · Fatima Zahrae Chakib et Inass Mouichou. Outil d'aide à la décision, sans décision automatique d'octroi. Les anomalies, dossiers et avancements sont des données de démonstration.</p>`);
     case "close": return close();
     case "tab": ui.tab[el.dataset.page!] = id; return render();
-    case "view": ui.view = id; if (route() !== "risks") location.hash = "risks"; return render();
-    case "sel": ui.sel = id || null; if (route() !== "risks" && id) location.hash = "risks"; return render();
+    case "view": ui.view = id; if (location.hash !== `#risks/${id}`) { location.hash = `risks/${id}`; return; } return render();
+    case "sel": ui.sel = id || null; if (el.dataset.search) closeSearch(); if (route() !== "risks" && id) { location.hash = "risks/table"; return; } return render();
     case "risk-new": return crud("risk", state.risks, RISK_FIELDS, "Risque", "R", 2, "", null, { category: "Crédit", basis: "Constat", probability: 3, gravity: 3 });
     case "risk-edit": return crud("risk", state.risks, RISK_FIELDS, "Risque", "R", 2, "", find(state.risks));
     case "risk-del":
@@ -1209,23 +1540,43 @@ document.addEventListener("click", (e) => {
     case "rec-edit": return crud("rec", state.recommendations, REC_FIELDS, "Recommandation", "REC", 2, "", find(state.recommendations));
     case "anom-new": return crud("anom", state.anomalies, ANOM_FIELDS, "Anomalie", "AN", 3, "-", null, { detected_on: today(), severity: "Significative", status: "Ouverte", escalation: 1 });
     case "anom-edit": return crud("anom", state.anomalies, ANOM_FIELDS, "Anomalie", "AN", 3, "-", find(state.anomalies));
-    case "dos-new": ui.dossier = null; ui.draft = EMPTY_D(); if (route() !== "dossiers") location.hash = "dossiers"; return render();
+    case "dos-new": if (location.hash !== "#dossiers/new") { location.hash = "dossiers/new"; return; } startDossier(); return render();
+    case "dos-example": {
+      const go = () => { ui.draft = EXAMPLE(); ui.errors = {}; saveDraft(); toast("Exemple fictif chargé : modifiez-le librement."); render(); };
+      return String(ui.draft?.company?.name ?? "").trim() ? confirmBox("Remplacer votre saisie par l'exemple fictif ? Ce que vous avez saisi sera perdu.", go, "Remplacer") : go();
+    }
+    case "dos-discard": return confirmBox("Effacer ce brouillon et repartir d'un dossier vide ?", () => { dropDraft(); startDossier(); render(); }, "Effacer");
+    case "step": case "step-next": {
+      const target = act === "step-next" ? (ui.step || 1) + 1 : Number(id);
+      if (target > (ui.step || 1)) for (let k = ui.step || 1; k < target; k++) {
+        const er = stepErrors(k);
+        if (Object.keys(er).length) { ui.step = k; ui.errors = er; render(); return void (document.querySelector<HTMLElement>(".fld.invalid input")?.focus()); }
+      }
+      ui.step = Math.max(1, Math.min(6, target)); ui.errors = {};
+      saveDraft(); render();
+      document.querySelector(".wizard")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      return void document.querySelector<HTMLElement>(".step-panel input, .step-panel select, .step-panel button")?.focus({ preventScroll: true });
+    }
     case "dos-open": {
       const d = find(state.dossiers);
       if (!d) return;
       ui.dossier = d.id;
       ui.draft = JSON.parse(JSON.stringify({ company: d.company, request: d.request, financials: d.financials, documents: d.documents, guarantees: d.guarantees, observations: d.observations }));
+      ui.step = 6; ui.errors = {}; ui.restored = 0;
+      if (el.dataset.search) closeSearch();
+      if (location.hash !== "#dossiers/view") { ui.keep = true; location.hash = "dossiers/view"; return; }
       return render();
     }
-    case "dos-close": ui.draft = null; ui.dossier = null; return render();
+    case "dos-close": ui.draft = null; ui.dossier = null; ui.errors = {}; if (location.hash !== "#dossiers") { location.hash = "dossiers"; return; } return render();
     case "doc":
       ui.draft.documents[el.dataset.k!] = el.dataset.v;
       el.parentElement!.querySelectorAll("button").forEach((b) => (b.className = ""));
       el.className = "on " + el.dataset.v;
+      el.parentElement!.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === el)));
       document.getElementById("analysis")!.innerHTML = analysisPanel();
-      return;
+      return saveDraft();
     case "dos-save": {
-      if (!String(ui.draft.company.name).trim()) return toast("Indiquez la raison sociale.", true);
+      for (const k of [1, 2, 3]) { const er = stepErrors(k); if (Object.keys(er).length) { ui.step = k; ui.errors = er; toast("Un champ obligatoire est à corriger avant l'enregistrement.", true); return render(); } }
       const a = analyzeDossier(ui.draft);
       if (ui.dossier) {
         Object.assign(state.dossiers.find((x) => x.id === ui.dossier)!, JSON.parse(JSON.stringify(ui.draft)), { analysis: a, status: a.status, updated_at: today() });
@@ -1236,6 +1587,7 @@ document.addEventListener("click", (e) => {
         state.dossiers.unshift({ id: ui.dossier, ...JSON.parse(JSON.stringify(ui.draft)), analysis: a, status: a.status, created_by: session.me!.name, created_at: today() });
         record("Création", "Dossier TPE", ui.dossier, a.status);
       }
+      dropDraft(); ui.restored = 0;
       toast(`Dossier ${ui.dossier} enregistré.`);
       return render();
     }
@@ -1256,12 +1608,12 @@ document.addEventListener("click", (e) => {
     }
     case "ask": return void ask(el.dataset.q!);
     case "chat-reset": ui.chat = []; return render();
-    case "member-del": {
+    case "member-del": return confirmBox("Retirer ce membre ? Il perdra son rôle et consultera la plateforme en lecture seule.", () => {
       delete session.members[id];
       saveRoles({ ...session.members }).then(() => toast("Membre retiré.")).catch(() => toast("Modification des rôles impossible.", true));
       record("Retrait", "Membre", "");
-      return render();
-    }
+      render();
+    }, "Retirer");
     case "member-add": {
       session.members[id] = "lecteur";
       ui.names[id] = el.dataset.name;
@@ -1293,9 +1645,22 @@ document.addEventListener("keydown", (e) => {
     if (document.getElementById("modal")!.className) close();
     document.querySelectorAll("details.mnu[open]").forEach((d) => d.removeAttribute("open"));
   }
-  if (e.altKey && /^[1-9]$/.test(e.key) && NAV[+e.key - 1]) {
+  if (e.altKey && /^[1-9]$/.test(e.key) && SHORTCUTS[+e.key - 1]) {
     e.preventDefault();
-    location.hash = NAV[+e.key - 1][0];
+    location.hash = SHORTCUTS[+e.key - 1][1].slice(1);
+  }
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
+  if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+    const g = document.getElementById("gsearch") as HTMLInputElement | null;
+    if (g) { e.preventDefault(); g.focus(); }
+  }
+  if (t.id === "gsearch" || t.closest?.("#gres")) {
+    const hits = [...document.querySelectorAll<HTMLElement>("#gres .hit")];
+    const i = hits.indexOf(t);
+    if (e.key === "ArrowDown") { e.preventDefault(); hits[Math.min(hits.length - 1, i + 1)]?.focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); (i <= 0 ? (document.getElementById("gsearch") as HTMLElement) : hits[i - 1]).focus(); }
+    if (e.key === "Enter" && t.id === "gsearch" && hits[0]) { e.preventDefault(); hits[0].click(); }
+    if (e.key === "Escape") { closeSearch(); (document.getElementById("gsearch") as HTMLElement)?.focus(); }
   }
   if (e.key === "Enter" && !e.shiftKey && t.id === "askq") {
     e.preventDefault();
@@ -1313,7 +1678,12 @@ document.addEventListener("submit", (e) => {
   if (f.id === "mform" && onSubmit) {
     const v: Row = Object.fromEntries(new FormData(f).entries());
     const err = onSubmit(v);
-    if (err) return void (document.getElementById("merr")!.textContent = err);
+    if (err) {
+      document.getElementById("merr")!.textContent = err;
+      let first: HTMLElement | null = null;
+      f.querySelectorAll<HTMLInputElement>("[required]").forEach((x) => { const bad = !x.value.trim(); x.toggleAttribute("aria-invalid", bad); x.closest(".fld")?.classList.toggle("invalid", bad); if (bad && !first) first = x; });
+      return void (first as HTMLElement | null)?.focus();
+    }
     close();
     render();
   } else if (f.id === "askf") {
@@ -1327,6 +1697,13 @@ document.addEventListener("input", (e) => {
   if (t.id === "q") {
     ui.filter = t.value;
     return applyFilter();
+  }
+  if (t.id === "gsearch") return runSearch(t.value);
+  if (t.dataset.tf !== undefined) {
+    const q = norm(t.value.trim());
+    const tb = t.closest(".tfilter")!.nextElementSibling!.querySelector("tbody")!;
+    [...tb.rows].forEach((r) => (r.hidden = !!q && !norm(r.innerText).includes(q)));
+    return;
   }
   if (t.dataset.st) {
     const k = t.dataset.st;
@@ -1349,7 +1726,14 @@ document.addEventListener("input", (e) => {
     const [part, key] = path.split(".");
     if (key) ui.draft[part][key] = t.value;
     else ui.draft[part] = t.value;
+    if (ui.errors?.[path] && !stepErrors(ui.step)[path]) {
+      delete ui.errors[path];
+      t.removeAttribute("aria-invalid");
+      t.closest(".fld")?.classList.remove("invalid");
+      t.parentElement?.querySelector(".ferr")?.remove();
+    }
     document.getElementById("analysis")!.innerHTML = analysisPanel();
+    saveDraft();
   }
 });
 
@@ -1367,6 +1751,7 @@ document.addEventListener("change", (e) => {
   if (t.dataset.d && ui.draft) {
     const [part, key] = t.dataset.d.split(".");
     ui.draft[part][key] = t.value;
+    saveDraft();
     return key === "type" || key === "product" ? render() : void (document.getElementById("analysis")!.innerHTML = analysisPanel());
   }
   if (t.dataset.ch === "assess") {
@@ -1401,16 +1786,22 @@ document.addEventListener("toggle", (e) => {
 
 window.addEventListener("hashchange", () => {
   document.body.classList.remove("nav-open");
-  if (route() !== "dossiers") {
+  closeSearch();
+  if (route() !== "dossiers" || (location.hash === "#dossiers" && !ui.keep)) {
     ui.draft = null;
     ui.dossier = null;
   }
+  ui.keep = false;
+  applySub();
   render();
   window.scrollTo(0, 0);
+  document.getElementById("content")?.focus({ preventScroll: true });
 });
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (prefs.theme === "system") { applyPrefs(); render(); } });
 
 /* ================================================================ démarrage */
 (async function boot() {
+  applyPrefs();
   render();
   session.me = await identity();
   resolveRole();
@@ -1432,5 +1823,6 @@ window.addEventListener("hashchange", () => {
     capability("sample").then((s) => (ui.ai = !!s));
   }
   session.ready = true;
+  applySub();
   render();
 })();

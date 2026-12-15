@@ -17,3 +17,15 @@ node build.mjs          # écrit ../credit_horizon_site.html
 
 Les moteurs (`src/logic/`) sont les mêmes que ceux de la version Next.js ; les données (`src/seed.json`) sont celles du rapport EMSI.
 Le rapport PDF complet est fourni à part : `../Credit_Horizon_Rapport_Risques.pdf`.
+
+## Interface (refonte décembre 2026)
+
+- **Navigation** : barre latérale bleu nuit, rétractable (Accueil, Crédits, Risques, Contrôle interne, Apprentissage ; Paramètres et Administration en bas). Barre du haut : recherche globale (`/` ou `Ctrl+K`), mode simplifié / expert, thème, aide, profil.
+- **Tableau de bord** : message d'accueil, bouton « Analyser un crédit », 4 indicateurs interprétés, liste « À traiter », actions rapides ; les indicateurs détaillés s'ouvrent à la demande (ouverts d'office en mode expert).
+- **Nouveau dossier** : saisie en 6 étapes avec barre de progression, messages d'erreur par champ, exemple prérempli **fictif**, brouillon conservé dans le navigateur, récapitulatif avant enregistrement.
+- **Mode simplifié** (par défaut) / **mode expert** (PD, LGD, EAD, perte attendue, IFRS 9, COSO détaillés).
+- **Tableaux** : tri par colonne et filtre pour les tableaux de 8 lignes ou plus.
+- **Accessibilité** : clavier (Alt+1…9, Échap), focus visible, infobulles sur les termes techniques, thème clair/sombre, réduction des animations respectée, interface en arabe (affichage de droite à gauche ; le contenu académique reste en français).
+- **Autonomie** : police Inter et icônes Lucide intégrées dans le fichier HTML ; aucune ressource externe n'est nécessaire.
+
+Construction : `npm install` puis `node build.mjs` (génère `../credit_horizon_site.html`).
