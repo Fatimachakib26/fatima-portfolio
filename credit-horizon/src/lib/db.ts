@@ -73,6 +73,12 @@ async function init(): Promise<Driver> {
   await d.exec(SCHEMA_SQL);
   const [{ n }] = await d.query<{ n: number }>("select count(*)::int as n from users");
   if (n === 0) await seed(d);
+  // Nettoyage des risques créés par d'anciens tests automatiques (ex. « R09 · … (test E2E) »)
+  const testRisks = await d.query<{ id: string }>("select id from risks where title ilike '%(test e2e)%'");
+  for (const { id } of testRisks) {
+    await d.query("delete from risk_history where risk_id = $1", [id]);
+    await d.query("delete from risks where id = $1", [id]);
+  }
   return d;
 }
 
