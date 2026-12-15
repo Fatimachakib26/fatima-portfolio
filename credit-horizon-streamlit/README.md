@@ -12,7 +12,7 @@ cd credit-horizon-streamlit
 python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-streamlit run app.py               # http://localhost:8501
+streamlit run app.py               # http://localhost:8510
 ```
 
 Comptes de démonstration (mot de passe commun `Horizon2026!`) — boutons de pré-remplissage sur la page de connexion :
