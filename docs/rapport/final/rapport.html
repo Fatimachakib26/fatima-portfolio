@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Crédit Horizon – Rapport de projet</title>
+<style>
+@page { size: A4; margin: 22mm 20mm 19mm 23mm; }
+@page cover { margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Liberation Serif", "Times New Roman", serif; font-size: 11pt; line-height: 1.3; color: #222; margin: 0; }
+p { margin: 0 0 5pt 0; text-align: justify; hyphens: auto; }
+h1 { color: #57369a; font-size: 16pt; margin: 0 0 6pt 0; line-height: 1.15; break-after: avoid; }
+h2 { color: #57369a; font-size: 12.5pt; margin: 8pt 0 4pt 0; break-after: avoid; }
+h3 { font-size: 11pt; margin: 6pt 0 3pt 0; break-after: avoid; }
+ul, ol { margin: 0 0 5pt 0; padding-left: 15pt; }
+li { margin-bottom: 1.5pt; text-align: justify; }
+.chap { break-before: page; }
+table { width: 100%; border-collapse: collapse; margin: 2pt 0 7pt 0; font-size: 10pt; line-height: 1.2; break-inside: auto; }
+caption { caption-side: top; text-align: left; font-weight: bold; font-size: 10pt; padding-bottom: 2pt; color: #222; }
+th { background: #57369a; color: #fff; text-align: left; padding: 2.5pt 3pt; font-weight: bold; vertical-align: bottom; }
+td { padding: 2.5pt 3pt; border-bottom: 0.5pt solid #d8d0e8; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f2fa; }
+tr { break-inside: avoid; }
+table.keep { break-inside: avoid; }
+td.c, th.c { text-align: center; }
+.src { font-size: 10pt; font-style: italic; margin: -4pt 0 6pt 0; color: #444; }
+figure { margin: 3pt 0 6pt 0; text-align: center; break-inside: avoid; }
+figure img, figure svg { max-width: 100%; }
+figcaption { font-weight: bold; font-size: 10pt; margin-bottom: 3pt; text-align: left; }
+.note { border-left: 3pt solid #57369a; background: #f5f2fa; padding: 4pt 7pt; font-size: 10.5pt; margin: 3pt 0 7pt 0; }
+.note p { margin: 0 0 2pt 0; }
+.prob { text-align: center; font-weight: bold; font-size: 12pt; color: #57369a; margin: 4pt 18pt 6pt; }
+.lv { display: inline-block; padding: 0 4pt; border-radius: 5pt; font-weight: bold; }
+.crit { background: #fbd5d5; color: #9b1c1c; } .elev { background: #fde3c8; color: #9a4a00; } .mod { background: #fdf3c4; color: #7a5d00; }
+.toc { font-size: 11pt; }
+.toc div { display: flex; align-items: baseline; margin: 2.5pt 0; }
+.toc div span.t { flex: none; max-width: 88%; }
+.toc div span.d { flex: 1; border-bottom: 1pt dotted #888; margin: 0 4pt; transform: translateY(-3pt); }
+.toc div.s { padding-left: 16pt; font-size: 10.5pt; margin: 1pt 0; }
+.toc div.m { font-weight: bold; margin-top: 6pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
+.box { border: 1.2pt solid #57369a; border-radius: 4pt; padding: 6pt 9pt; margin: 6pt 0; break-inside: avoid; }
+.box h3 { color: #57369a; margin-top: 0; font-size: 12pt; }
+.exec h2 { margin-top: 7pt; }
+.exec ul li { margin-bottom: 3pt; }
+.fiche td:first-child { width: 24%; font-weight: bold; }
+.grp td { background: #e9e2f5 !important; font-weight: bold; color: #3d2670; }
+.chk { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; white-space: nowrap; }
+.cover { page: cover; height: 297mm; width: 210mm; padding: 24mm 25mm 20mm; text-align: center; position: relative; }
+.cover .logo { width: 60mm; }
+.cover .school { font-size: 13pt; font-weight: bold; margin-top: 5mm; }
+.cover .campus { color: #57369a; font-size: 11pt; }
+.cover .rule { width: 40mm; border-top: 1.2pt solid #57369a; margin: 8mm auto 6mm; }
+.cover .kind { color: #57369a; letter-spacing: 4pt; font-weight: bold; font-size: 12pt; }
+.cover .module { font-style: italic; font-size: 11pt; margin-top: 2mm; }
+.cover .title { font-size: 34pt; font-weight: bold; margin-top: 14mm; color: #1f1b2e; }
+.cover .subtitle { color: #57369a; font-size: 15pt; margin-top: 2mm; }
+.cover .doc { font-style: italic; margin-top: 8mm; font-size: 11pt; }
+.cover .org { font-size: 10.5pt; margin-top: 1mm; }
+.cover .by { color: #57369a; letter-spacing: 3pt; font-weight: bold; font-size: 10pt; margin-top: 14mm; }
+.cover .names { font-weight: bold; font-size: 12.5pt; margin-top: 2mm; line-height: 1.35; }
+.cover .grp { font-size: 12pt; margin-top: 3mm; }
+.cover .sup { font-size: 11pt; margin-top: 5mm; }
+.cover .date { position: absolute; left: 0; right: 0; bottom: 22mm; font-size: 11pt; }
+.cover .date span { display: block; color: #555; font-size: 10.5pt; }
+svg text { font-family: "Liberation Sans", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ============================== PAGE DE GARDE ============================== -->
+<section class="cover">
+  <img class="logo" src="logo_cover.png" alt="Logo EMSI">
+  <div class="school">École Marocaine des Sciences de l’Ingénieur</div>
+  <div class="campus">EMSI Tanger</div>
+  <div class="rule"></div>
+  <div class="kind">RAPPORT DE PROJET</div>
+  <div class="module">Contrôle interne et Gestion des risques financiers · Fiche projet 05/06</div>
+  <div>Filière : Génie Financier – Actuariat &amp; Finance · 5<sup>e</sup> année</div>
+  <div class="title">Crédit Horizon</div>
+  <div class="subtitle">Risque de crédit, responsabilités et appétence qualitative au risque</div>
+  <div class="doc">Dossier d’analyse, de diagnostic et de recommandations</div>
+  <div class="org">Organisme étudié : Crédit Horizon (cas fictif de financement des très petites entreprises)</div>
+  <div class="by">RÉALISÉ PAR</div>
+  <div class="names">Fatima Zahrae CHAKIB<br>Inass MOUICHOU</div>
+  <div class="grp">Groupe : <b>[À COMPLÉTER]</b></div>
+  <div class="sup">Encadré par : <b>Mme Zineb ELMENZHI</b></div>
+  <div class="date">Tanger · Décembre 2026<span>Année universitaire 2026-2027</span></div>
+</section>
+
+<!-- ============================== RÉSUMÉ EXÉCUTIF ============================== -->
+<section class="chap exec">
+<h1>Résumé exécutif</h1>
+<h2>Problématique</h2>
+<p>Comment Crédit Horizon, organisme de financement de TPE engagé dans une stratégie de croissance, peut-il réconcilier croissance et prudence en structurant son appétence au risque et ses contrôles internes ?</p>
+<h2>Diagnostic</h2>
+<ul>
+<li><b>Deux risques prioritaires.</b> Sur huit risques cotés qualitativement (probabilité × gravité), deux sont critiques : R03, dégradation du portefeuille sous la pression des volumes (criticité 20), et R07, décision hors délégation ou contournement du circuit (16). Cinq risques sont élevés, un est modéré.</li>
+<li><b>Deux composantes COSO faibles.</b> L’environnement de contrôle (responsabilités d’autorisation imprécises) et les activités de contrôle (pièces incomplètes, critères non harmonisés) sont les plus exposés ; le pilotage reste réactif, faute de registre des anomalies.</li>
+<li><b>Un conflit volume/qualité non arbitré.</b> L’avis de la fonction risques n’est pas opposable, aucune règle écrite ne fixe ce qui est accepté ou refusé et aucun arbitrage n’est tracé : sous pression commerciale, le volume l’emporte par défaut.</li>
+</ul>
+<h2>Recommandations clés</h2>
+<table>
+<tr><th style="width:5%">N°</th><th>Recommandation</th><th style="width:30%">Responsable</th></tr>
+<tr><td class="c">1</td><td>Formaliser par écrit les délégations d’autorisation et confier l’autorisation à la DG / au comité de crédit (contre R07).</td><td>Directeur général</td></tr>
+<tr><td class="c">2</td><td>Imposer une checklist de pièces obligatoires avec règle de blocage, vérifiée par la fonction risques (C01, contre R01).</td><td>Directeur commercial et directeur des risques</td></tr>
+<tr><td class="c">3</td><td>Instaurer la double validation (avis risques motivé puis autorisation) et la séparation des fonctions (C02, C03, contre R03 et R07).</td><td>Directeur général et directeur des risques</td></tr>
+<tr><td class="c">4</td><td>Ouvrir un registre unique des anomalies et dérogations, revu chaque mois (C04, contre R08).</td><td>Directeur des risques</td></tr>
+<tr><td class="c">5</td><td>Adopter la charte d’appétence et intégrer un critère de qualité dans les objectifs commerciaux (contre R03).</td><td>Directeur général</td></tr>
+</table>
+<p><b>Méthode.</b> Analyse strictement qualitative, sans modèle PD/LGD ni donnée chiffrée sur le portefeuille. Les faits du cas, les hypothèses de travail (H1 à H6) et les propositions sont distingués tout au long du rapport. Les trois décisions attendues de la direction figurent à la fin de la conclusion.</p>
+</section>
+
+<!-- ============================== SOMMAIRE ============================== -->
+<section class="chap toc">
+<h1>Sommaire</h1>
+<div class="m"><span class="t">Introduction</span><span class="d"></span><span class="pg" data-h="Introduction">0</span></div>
+<div class="m"><span class="t">1. Présentation de l’organisation et méthode</span><span class="d"></span><span class="pg" data-h="1. Présentation de l’organisation et méthode">0</span></div>
+<div class="s"><span class="t">1.1 Faits du cas</span><span class="d"></span><span class="pg" data-h="1.1 Faits du cas">0</span></div>
+<div class="s"><span class="t">1.2 Informations complémentaires et hypothèses</span><span class="d"></span><span class="pg" data-h="1.2 Informations complémentaires et hypothèses">0</span></div>
+<div class="s"><span class="t">1.3 Méthode et référentiels</span><span class="d"></span><span class="pg" data-h="1.3 Méthode et référentiels">0</span></div>
+<div class="s"><span class="t">1.4 Échelles de cotation et seuils</span><span class="d"></span><span class="pg" data-h="1.4 Échelles de cotation et seuils">0</span></div>
+<div class="m"><span class="t">2. Analyse des risques</span><span class="d"></span><span class="pg" data-h="2. Analyse des risques">0</span></div>
+<div class="s"><span class="t">2.1 Identification et typologie</span><span class="d"></span><span class="pg" data-h="2.1 Identification et typologie">0</span></div>
+<div class="s"><span class="t">2.2 Registre des risques</span><span class="d"></span><span class="pg" data-h="2.2 Registre des risques">0</span></div>
+<div class="s"><span class="t">2.3 Cartographie et priorités</span><span class="d"></span><span class="pg" data-h="2.3 Cartographie et priorités">0</span></div>
+<div class="m"><span class="t">3. Gouvernance</span><span class="d"></span><span class="pg" data-h="3. Gouvernance">0</span></div>
+<div class="s"><span class="t">3.1 Parties prenantes et responsabilités</span><span class="d"></span><span class="pg" data-h="3.1 Parties prenantes et responsabilités">0</span></div>
+<div class="s"><span class="t">3.2 Circuits de validation et d’alerte</span><span class="d"></span><span class="pg" data-h="3.2 Circuits de validation et d’alerte">0</span></div>
+<div class="s"><span class="t">3.3 Schéma de gouvernance : actuel et proposé</span><span class="d"></span><span class="pg" data-h="3.3 Schéma de gouvernance : actuel et proposé">0</span></div>
+<div class="s"><span class="t">3.4 Matrice RACI des décisions</span><span class="d"></span><span class="pg" data-h="3.4 Matrice RACI des décisions">0</span></div>
+<div class="m"><span class="t">4. Diagnostic du contrôle interne</span><span class="d"></span><span class="pg" data-h="4. Diagnostic du contrôle interne">0</span></div>
+<div class="s"><span class="t">4.1 Les cinq composantes COSO</span><span class="d"></span><span class="pg" data-h="4.1 Les cinq composantes COSO">0</span></div>
+<div class="s"><span class="t">4.2 Textes marocains : références conditionnelles</span><span class="d"></span><span class="pg" data-h="4.2 Textes marocains : références conditionnelles">0</span></div>
+<div class="m"><span class="t">5. Plan d’amélioration</span><span class="d"></span><span class="pg" data-h="5. Plan d’amélioration">0</span></div>
+<div class="s"><span class="t">5.1 Charte qualitative d’appétence au risque</span><span class="d"></span><span class="pg" data-h="5.1 Charte qualitative d’appétence au risque">0</span></div>
+<div class="s"><span class="t">5.2 Contrôles organisationnels</span><span class="d"></span><span class="pg" data-h="5.2 Contrôles organisationnels">0</span></div>
+<div class="s"><span class="t">5.3 Grille de vérification des dossiers</span><span class="d"></span><span class="pg" data-h="5.3 Grille de vérification des dossiers">0</span></div>
+<div class="s"><span class="t">5.4 Recommandations</span><span class="d"></span><span class="pg" data-h="5.4 Recommandations">0</span></div>
+<div class="s"><span class="t">5.5 Plan d’action et indicateurs</span><span class="d"></span><span class="pg" data-h="5.5 Plan d’action et indicateurs">0</span></div>
+<div class="s"><span class="t">5.6 Articulation des deux enseignements</span><span class="d"></span><span class="pg" data-h="5.6 Articulation des deux enseignements">0</span></div>
+<div class="m"><span class="t">Conclusion</span><span class="d"></span><span class="pg" data-h="Conclusion">0</span></div>
+<div class="m"><span class="t">Références bibliographiques</span><span class="d"></span><span class="pg" data-h="Références bibliographiques">0</span></div>
+<div class="m"><span class="t">Annexes</span><span class="d"></span><span class="pg" data-h="Annexe A – Registre détaillé des risques">0</span></div>
+<div class="s"><span class="t">Annexe A – Registre détaillé des risques</span><span class="d"></span><span class="pg" data-h="Annexe A – Registre détaillé des risques">0</span></div>
+<div class="s"><span class="t">Annexe B – Fiches des huit contrôles</span><span class="d"></span><span class="pg" data-h="Annexe B – Fiches des huit contrôles">0</span></div>
+<div class="s"><span class="t">Annexe C – Diagnostic des dix-sept principes COSO</span><span class="d"></span><span class="pg" data-h="Annexe C – Diagnostic des dix-sept principes COSO">0</span></div>
+<div class="s"><span class="t">Annexe D – Matrice des acteurs</span><span class="d"></span><span class="pg" data-h="Annexe D – Matrice des acteurs">0</span></div>
+<div class="s"><span class="t">Annexe E – Check-list de conformité au livret</span><span class="d"></span><span class="pg" data-h="Annexe E – Check-list de conformité au livret">0</span></div>
+<p style="margin-top:14pt;font-size:10.5pt"><b>Sigles.</b> C01–C08 : contrôles proposés ; COSO : Committee of Sponsoring Organizations of the Treadway Commission ; D1–D5 : dysfonctionnements du cas ; DG : direction générale ; G : gravité ; H1–H6 : hypothèses de travail ; P : probabilité ; PD/LGD : probabilité de défaut / perte en cas de défaut (hors périmètre) ; R01–R08 : risques ; RACI : Réalise, Assume, Consulté, Informé ; TPE : très petites entreprises.</p>
+</section>
+
+<!-- ============================== INTRODUCTION + PARTIE 1 ============================== -->
+<section class="chap">
+<h1>Introduction</h1>
+<p>Le financement des très petites entreprises (TPE) exige de répondre vite, sur des dossiers souvent peu documentés, sans dégrader la qualité des engagements. Crédit Horizon, organisme fictif étudié ici, est dans cette situation : ses équipes commerciales veulent accélérer les décisions pour augmenter les volumes, tandis que sa fonction risques insiste sur la qualité des dossiers. Le sujet relie les deux enseignements du semestre : la gouvernance de l’octroi relève du contrôle interne ; les risques de crédit, de liquidité et opérationnels qui en découlent relèvent de la gestion des risques financiers.</p>
+<p class="prob">Comment réconcilier les objectifs de croissance et de prudence en structurant l’appétence au risque et les contrôles internes ?</p>
+<p>Notre thèse est que le conflit entre croissance et prudence n’est pas une fatalité : il devient dangereux lorsqu’aucune règle ne l’arbitre. Le rapport présente l’organisation et la méthode (partie 1), analyse et hiérarchise les risques (partie 2), examine la gouvernance de l’octroi (partie 3), diagnostique le contrôle interne selon COSO (partie 4) et propose un plan d’amélioration (partie 5).</p>
+
+<h1 style="break-before:page">1. Présentation de l’organisation et méthode</h1>
+<h2>1.1 Faits du cas</h2>
+<p>Crédit Horizon finance des TPE et poursuit une stratégie de croissance. Le cas ne fournit ni historique, ni taille, ni chiffre d’activité : aucun n’est inventé. Il établit cinq dysfonctionnements.</p>
+<table>
+<caption>Tableau 1.1 – Dysfonctionnements constatés dans le cas</caption>
+<tr><th style="width:7%">N°</th><th style="width:47%">Fait du cas</th><th>Lecture de contrôle interne</th></tr>
+<tr><td><b>D1</b></td><td>Dossiers présentant des pièces incomplètes</td><td>Contrôle documentaire défaillant avant décision</td></tr>
+<tr><td><b>D2</b></td><td>Décisions prises selon des critères non harmonisés</td><td>Pas de politique d’octroi commune et opposable</td></tr>
+<tr><td><b>D3</b></td><td>Suivi des anomalies insuffisamment formalisé</td><td>Remontée et pilotage des anomalies défaillants</td></tr>
+<tr><td><b>D4</b></td><td>Objectifs de volumes en tension avec la qualité du portefeuille</td><td>Conflit d’objectifs non arbitré</td></tr>
+<tr><td><b>D5</b></td><td>Informations incohérentes et responsabilités d’autorisation imprécises</td><td>Données non fiabilisées ; délégations non établies</td></tr>
+</table>
+<h2>1.2 Informations complémentaires et hypothèses</h2>
+<p>Le périmètre couvre l’octroi (de la demande au décaissement), le suivi des remboursements, le traitement des anomalies et la gouvernance associée. La modélisation quantitative (PD, LGD), la tarification, le contentieux et la comptabilité sont exclus. Les informations absentes du cas sont posées comme hypothèses de travail et signalées comme telles dans tout le rapport.</p>
+<table>
+<caption>Tableau 1.2 – Hypothèses de travail (informations non fournies par le cas)</caption>
+<tr><th style="width:7%">N°</th><th>Hypothèse</th><th style="width:33%">Conséquence pour l’analyse</th></tr>
+<tr><td><b>H1</b></td><td>Une direction générale et des fonctions commerciale, finance et risques distinctes existent.</td><td>Base de l’analyse des acteurs et du RACI</td></tr>
+<tr><td><b>H2</b></td><td>Le statut juridique n’est pas connu.</td><td>Aucun texte marocain n’est présumé applicable</td></tr>
+<tr><td><b>H3</b></td><td>Un comité de crédit existe ou peut être institué.</td><td>Instance d’autorisation proposée</td></tr>
+<tr><td><b>H4</b></td><td>Une fonction de contrôle interne ou d’audit indépendante existe ou peut être créée.</td><td>Revue des contrôles (« troisième ligne »)</td></tr>
+<tr><td><b>H5</b></td><td>Les objectifs commerciaux sont suivis par le volume, sans critère de qualité.</td><td>Mécanisme de dégradation de R03</td></tr>
+<tr><td><b>H6</b></td><td>Aucune donnée chiffrée sur le portefeuille n’est disponible.</td><td>Cotations P et G qualitatives</td></tr>
+</table>
+<h2>1.3 Méthode et référentiels</h2>
+<p>La démarche suit cinq étapes : identification et cotation des risques ; analyse des acteurs et RACI ; diagnostic COSO ; conception de la charte, des contrôles et de la grille ; recommandations et plan d’action. Trois natures d’énoncés sont distinguées : les <b>faits du cas</b> (D1 à D5), les <b>hypothèses</b> (H1 à H6 et mentions « à vérifier ») et les <b>propositions</b> de bonnes pratiques, qui ne sont pas présentées comme des obligations.</p>
+<p><b>Référentiels.</b> Le diagnostic suit le cadre COSO 2013 (cinq composantes, dix-sept principes). La cotation probabilité × gravité est cohérente avec ISO 31000:2018. Les principes du Comité de Bâle sur le risque de crédit (2025) et les orientations de l’EBA sur l’octroi (2020) servent de sources de bonnes pratiques, non de normes applicables. Le modèle des trois lignes de l’IIA (2020) sert de grille de lecture des rôles. Les textes marocains sont traités sous condition de statut (section 4.2).</p>
+<h2>1.4 Échelles de cotation et seuils</h2>
+<p>Chaque risque reçoit une probabilité (P) et une gravité (G) de 1 à 5. Ces échelles sont des conventions du dossier, fondées sur des critères qualitatifs.</p>
+<table>
+<caption>Tableau 1.3 – Échelles de probabilité (P) et de gravité (G)</caption>
+<tr><th class="c" style="width:6%">Note</th><th style="width:47%">Probabilité (P)</th><th>Gravité (G)</th></tr>
+<tr><td class="c">1</td><td><b>Très improbable</b> : aucun indice dans le cas</td><td><b>Mineure</b> : absorbable, correction simple</td></tr>
+<tr><td class="c">2</td><td><b>Peu probable</b> : possible, non établi par le cas</td><td><b>Limitée</b> : impact local (un dossier, une équipe)</td></tr>
+<tr><td class="c">3</td><td><b>Possible</b> : indices indirects dans le cas</td><td><b>Significative</b> : plusieurs dossiers ou fiabilité du suivi</td></tr>
+<tr><td class="c">4</td><td><b>Probable</b> : dysfonctionnement établi par le cas</td><td><b>Majeure</b> : qualité du portefeuille, liquidité, conformité</td></tr>
+<tr><td class="c">5</td><td><b>Quasi certain</b> : défaut déjà observé</td><td><b>Critique</b> : menace durable sur la stratégie ou la continuité</td></tr>
+</table>
+<table>
+<caption>Tableau 1.4 – Seuils de criticité (criticité = P × G)</caption>
+<tr><th style="width:14%">Criticité</th><th style="width:14%">Niveau</th><th>Traitement attendu</th></tr>
+<tr><td>1 à 4</td><td>Faible</td><td>Acceptable ; surveillance courante</td></tr>
+<tr><td>5 à 9</td><td><span class="lv mod">Modéré</span></td><td>Acceptable sous contrôle ; indicateur de suivi attribué</td></tr>
+<tr><td>10 à 15</td><td><span class="lv elev">Élevé</span></td><td>Mesure de maîtrise prioritaire ; revue trimestrielle par la direction des risques</td></tr>
+<tr><td>16 à 25</td><td><span class="lv crit">Critique</span></td><td>Renforcement immédiat ; plan d’action suivi par la direction générale</td></tr>
+</table>
+</section>
+
+<!-- ============================== PARTIE 2 ============================== -->
+<section class="chap">
+<h1>2. Analyse des risques</h1>
+<h2>2.1 Identification et typologie</h2>
+<p>Chaque risque est décrit par sa cause, l’événement redouté et sa conséquence. Le registre compte quatre risques de crédit (R01 à R04), deux de liquidité (R05, R06) et deux opérationnels (R07, R08). Cinq risques découlent directement d’un fait du cas (R01, R02, R03, R07, R08) ; trois reposent en partie sur une hypothèse (R04, R05, R06). Les justifications détaillées des notes figurent en annexe A.</p>
+<h2>2.2 Registre des risques</h2>
+<table>
+<caption>Tableau 2.1 – Registre des risques (modèle A du livret)</caption>
+<tr><th style="width:5%">ID</th><th style="width:15%">Événement</th><th style="width:8%">Catég.</th><th style="width:16%">Cause principale</th><th style="width:16%">Conséquence</th><th class="c" style="width:3%">P</th><th class="c" style="width:3%">G</th><th class="c" style="width:9%">P × G</th><th style="width:11%">Responsable</th><th>Mesure de contrôle associée</th></tr>
+<tr><td><b>R01</b></td><td>Octroi sur dossier incomplet ou incohérent</td><td>Crédit</td><td>Pièces incomplètes ; informations incohérentes (faits)</td><td>Pertes sur créances ; garanties non mobilisables</td><td class="c">5</td><td class="c">3</td><td class="c"><span class="lv elev">15</span></td><td>Dir. risques ; dir. commercial</td><td>C01 ; C04</td></tr>
+<tr><td><b>R02</b></td><td>Décisions selon des critères non harmonisés</td><td>Crédit</td><td>Pas de grille commune (fait)</td><td>Sélection adverse ; décisions inexplicables</td><td class="c">4</td><td class="c">3</td><td class="c"><span class="lv elev">12</span></td><td>DG ; dir. risques</td><td>C02 ; C06</td></tr>
+<tr><td><b>R03</b></td><td>Dégradation du portefeuille sous pression des volumes</td><td>Crédit</td><td>Objectifs de volume en tension avec la qualité (fait) ; sans critère qualité (H5)</td><td>Hausse différée des impayés ; pertes</td><td class="c">4</td><td class="c">5</td><td class="c"><span class="lv crit">20</span></td><td>DG</td><td>C02 ; C03 ; C06 ; C07</td></tr>
+<tr><td><b>R04</b></td><td>Retards de remboursement détectés tardivement</td><td>Crédit</td><td>Suivi peu formalisé (fait) ; pas de calendrier d’alerte (hyp.)</td><td>Créances en souffrance ; coûts de recouvrement</td><td class="c">3</td><td class="c">3</td><td class="c"><span class="lv mod">9</span></td><td>Dir. financier</td><td>C05</td></tr>
+<tr><td><b>R05</b></td><td>Tension de trésorerie liée à l’accélération des décaissements</td><td>Liquidité</td><td>Accélération voulue (fait) ; production non reliée à la trésorerie (hyp.)</td><td>Financements d’urgence coûteux ; gel de décaissements</td><td class="c">3</td><td class="c">4</td><td class="c"><span class="lv elev">12</span></td><td>Dir. financier</td><td>C05 ; C08</td></tr>
+<tr><td><b>R06</b></td><td>Inadéquation entre échéances des crédits et ressources</td><td>Liquidité</td><td>Croissance sans cadrage des ressources (hyp.)</td><td>Refinancement récurrent ; dépendance à peu de financeurs</td><td class="c">2</td><td class="c">5</td><td class="c"><span class="lv elev">10</span></td><td>Dir. financier ; DG</td><td>C05</td></tr>
+<tr><td><b>R07</b></td><td>Décision hors délégation ou contournement du circuit</td><td>Opérat.</td><td>Responsabilités d’autorisation imprécises (fait)</td><td>Décisions non opposables ; fraude interne possible</td><td class="c">4</td><td class="c">4</td><td class="c"><span class="lv crit">16</span></td><td>DG ; dir. risques</td><td>C02 ; C03</td></tr>
+<tr><td><b>R08</b></td><td>Anomalies non remontées et données de mauvaise qualité</td><td>Opérat.</td><td>Suivi non formalisé ; informations incohérentes (faits)</td><td>Dérives non mesurées ; décisions sur données peu fiables</td><td class="c">4</td><td class="c">3</td><td class="c"><span class="lv elev">12</span></td><td>Dir. risques</td><td>C01 ; C04 ; C08</td></tr>
+</table>
+<p>Les risques fondés sur un fait du cas ont une probabilité de 4 ou 5, ceux fondés sur une hypothèse de 2 ou 3 ; la gravité 5 vise R03 et R06, qui menacent la stratégie ou la continuité.</p>
+<h2>2.3 Cartographie et priorités</h2>
+<figure><figcaption>Figure 2.1 – Cartographie P × G des huit risques</figcaption><img src="fig41.png" style="width:112mm" alt="Matrice probabilité-gravité des huit risques"></figure>
+<p class="src">Source : élaboration propre à partir du tableau 2.1.</p>
+<p>La matrice place deux risques en zone critique (R03 : 20 ; R07 : 16), cinq en zone élevée (R01 : 15 ; R02, R05, R08 : 12 ; R06 : 10) et un en zone modérée (R04 : 9). Aucun risque n’est faible, ce qui est cohérent avec un cas construit sur des dysfonctionnements déjà constatés.</p>
+<ul>
+<li><b>Priorité 1 – R03 et R07.</b> R03 est le risque central : il traduit la tension volume/qualité et agit sur tout le portefeuille, avec retard. R07 en est la porte d’entrée : tant que personne n’est clairement habilité à autoriser, la pression commerciale peut s’exercer sur la décision.</li>
+<li><b>Priorité 2 – R01</b> (probabilité maximale), puis <b>R02, R05, R08</b> (12) et <b>R06</b> (gravité maximale malgré une probabilité faible).</li>
+<li><b>Interactions.</b> R07 permet R01, qui alimente R02 puis R03 ; R08 empêche de voir cette chaîne se former. R03 et R04 réduisent les encaissements et aggravent R05 ; une tension de liquidité peut à son tour pousser à produire davantage, ce qui réalimente R03.</li>
+</ul>
+<p>Les risques R01 à R04 et R07 ont donc une origine commune : une gouvernance de l’octroi incomplète. C’est elle que la partie 3 examine.</p>
+</section>
+
+<!-- ============================== PARTIE 3 ============================== -->
+<section class="chap">
+<h1>3. Gouvernance</h1>
+<h2>3.1 Parties prenantes et responsabilités</h2>
+<table>
+<caption>Tableau 3.1 – Objectifs, conflits et responsabilités des parties prenantes (H1, H3, H4)</caption>
+<tr><th style="width:15%">Acteur</th><th style="width:22%">Objectif</th><th style="width:29%">Risque de conflit</th><th>Responsabilité de maîtrise proposée</th></tr>
+<tr><td><b>Fonction commerciale</b></td><td>Augmenter les volumes ; décider vite</td><td>Présenter les dossiers sous un jour favorable ; contourner les contrôles pour gagner du temps</td><td>Dossier complet et sincère ; aucune autorisation</td></tr>
+<tr><td><b>Fonction risques</b></td><td>Préserver la qualité des dossiers et du portefeuille</td><td>Perçue comme un frein ; avis contourné sans trace</td><td>Vérification des pièces ; avis motivé ; registre des anomalies</td></tr>
+<tr><td><b>Fonction finance</b></td><td>Équilibrer encaissements et décaissements</td><td>Pression pour décaisser vite ; voit les retards tard</td><td>Décaissement après autorisation conforme ; suivi des retards et de la trésorerie</td></tr>
+<tr><td><b>DG / comité de crédit</b> (H3)</td><td>Croissance durable</td><td>Arbitrer en faveur du volume sans le tracer</td><td>Délégations écrites ; autorisation ; arbitrage tracé ; charte</td></tr>
+<tr><td><b>Contrôle interne / audit</b> (H4)</td><td>Assurance indépendante</td><td>Absence ou manque d’indépendance (à vérifier)</td><td>Revue périodique des contrôles et des droits</td></tr>
+</table>
+<p>Le conflit central oppose la fonction commerciale (volume, rapidité) et la fonction risques (qualité, prudence). Seule la direction générale peut le trancher, à condition que ses arbitrages soient écrits. La fonction risques n’est utile que si son avis ne peut pas être écarté sans motivation ; la finance, qui ne voit les mauvaises décisions qu’à travers les retards, ne peut pas être le seul filet de sécurité.</p>
+<h2>3.2 Circuits de validation et d’alerte</h2>
+<p><b>Circuit de validation proposé.</b> (1) Le chargé d’affaires constitue le dossier et coche la checklist ; (2) un analyste de la fonction risques, distinct, vérifie les pièces et la cohérence (C01) ; (3) la fonction risques émet un avis motivé ; (4) la DG ou le comité de crédit autorise dans la limite de sa délégation écrite (C02) ; un avis défavorable ne peut être écarté qu’au niveau supérieur et par écrit ; (5) la finance décaisse uniquement sur décision conforme.</p>
+<p><b>Circuit d’alerte proposé.</b> <b>N1</b> : toute anomalie est inscrite au registre le jour de sa détection (C04). <b>N2</b> : en l’absence de régularisation ou en cas de répétition, remontée au directeur des risques puis au directeur commercial. <b>N3</b> : remontée immédiate à la DG pour une anomalie significative, un avis contesté, un dépassement de délégation ou une tension de liquidité.</p>
+<h2>3.3 Schéma de gouvernance : actuel et proposé</h2>
+<figure>
+<figcaption>Figure 3.1 – Gouvernance de l’octroi : situation actuelle (faits du cas) → organisation proposée</figcaption>
+<svg viewBox="0 0 640 372" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="ap" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#57369a"/></marker>
+<marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker>
+<marker id="ag" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#999"/></marker>
+<marker id="ao" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#e08a00"/></marker>
+</defs>
+<!-- ===== Panneau actuel ===== -->
+<rect x="2" y="2" width="296" height="318" rx="8" fill="#fdf6f6" stroke="#e3c4c4"/>
+<text x="150" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#9b1c1c">SITUATION ACTUELLE</text>
+<text x="150" y="34" text-anchor="middle" font-size="10" fill="#555">d’après les faits du cas</text>
+<rect x="75" y="44" width="150" height="38" rx="5" fill="#fff" stroke="#57369a"/>
+<text x="150" y="60" text-anchor="middle" font-size="11" font-weight="bold">Direction générale</text>
+<text x="150" y="74" text-anchor="middle" font-size="10">objectifs de volume (D4)</text>
+<line x1="150" y1="82" x2="150" y2="186" stroke="#c0392b" stroke-width="3.5" marker-end="url(#ar)"/>
+<text x="157" y="100" font-size="9.5" fill="#c0392b" font-weight="bold">pression commerciale</text>
+<rect x="8" y="110" width="132" height="50" rx="5" fill="#fff" stroke="#57369a"/>
+<text x="74" y="126" text-anchor="middle" font-size="11" font-weight="bold">Fonction commerciale</text>
+<text x="74" y="140" text-anchor="middle" font-size="10">constitue et défend</text>
+<text x="74" y="153" text-anchor="middle" font-size="10">pièces incomplètes (D1)</text>
+<rect x="160" y="110" width="132" height="50" rx="5" fill="#fff" stroke="#57369a"/>
+<text x="226" y="126" text-anchor="middle" font-size="11" font-weight="bold">Fonction risques</text>
+<text x="226" y="140" text-anchor="middle" font-size="10">avis consultatif,</text>
+<text x="226" y="153" text-anchor="middle" font-size="10">non opposable</text>
+<rect x="70" y="188" width="160" height="52" rx="5" fill="#fff" stroke="#c0392b" stroke-dasharray="5 3" stroke-width="1.5"/>
+<text x="150" y="204" text-anchor="middle" font-size="11" font-weight="bold">Autorisation : qui décide ?</text>
+<text x="150" y="218" text-anchor="middle" font-size="10">responsabilités imprécises (D5)</text>
+<text x="150" y="231" text-anchor="middle" font-size="10">critères non harmonisés (D2)</text>
+<line x1="74" y1="160" x2="104" y2="186" stroke="#57369a" stroke-width="1.6" marker-end="url(#ap)"/>
+<line x1="226" y1="160" x2="196" y2="186" stroke="#999" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ag)"/>
+<rect x="8" y="262" width="132" height="46" rx="5" fill="#fff" stroke="#57369a"/>
+<text x="74" y="278" text-anchor="middle" font-size="11" font-weight="bold">Fonction finance</text>
+<text x="74" y="292" text-anchor="middle" font-size="10">décaisse ; voit les</text>
+<text x="74" y="304" text-anchor="middle" font-size="10">retards tardivement</text>
+<line x1="104" y1="240" x2="80" y2="260" stroke="#57369a" stroke-width="1.6" marker-end="url(#ap)"/>
+<rect x="160" y="262" width="132" height="46" rx="5" fill="#f3f3f3" stroke="#999" stroke-dasharray="4 3"/>
+<text x="226" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#777">Registre des anomalies</text>
+<text x="226" y="296" text-anchor="middle" font-size="10" fill="#9b1c1c">absent (D3)</text>
+<line x1="166" y1="266" x2="286" y2="304" stroke="#c0392b" stroke-width="1.4"/>
+<line x1="286" y1="266" x2="166" y2="304" stroke="#c0392b" stroke-width="1.4"/>
+<!-- flèche centrale -->
+<path d="M302 160 L336 160" stroke="#57369a" stroke-width="4"/><path d="M332 151 L340 160 L332 169 z" fill="#57369a"/>
+<!-- ===== Panneau proposé ===== -->
+<rect x="340" y="2" width="296" height="318" rx="8" fill="#f6f3fb" stroke="#cfc3e6"/>
+<text x="488" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#57369a">ORGANISATION PROPOSÉE</text>
+<text x="488" y="34" text-anchor="middle" font-size="10" fill="#555">hypothèses H1, H3, H4</text>
+<rect x="408" y="42" width="160" height="50" rx="5" fill="#57369a"/>
+<text x="488" y="57" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">DG / comité de crédit (A/R)</text>
+<text x="488" y="72" text-anchor="middle" font-size="10" fill="#fff">autorise dans la délégation</text>
+<text x="488" y="85" text-anchor="middle" font-size="10" fill="#fff">écrite ; arbitrage tracé</text>
+<rect x="346" y="110" width="128" height="50" rx="5" fill="#fff" stroke="#57369a"/>
+<text x="410" y="126" text-anchor="middle" font-size="11" font-weight="bold">Fonction commerciale</text>
+<text x="410" y="140" text-anchor="middle" font-size="10">dossier complet,</text>
+<text x="410" y="153" text-anchor="middle" font-size="10">checklist (C01)</text>
+<rect x="502" y="110" width="128" height="50" rx="5" fill="#fff" stroke="#57369a"/>
+<text x="566" y="126" text-anchor="middle" font-size="11" font-weight="bold">Fonction risques</text>
+<text x="566" y="140" text-anchor="middle" font-size="10">vérifie les pièces ;</text>
+<text x="566" y="153" text-anchor="middle" font-size="10">avis motivé (C01, C02)</text>
+<line x1="474" y1="135" x2="500" y2="135" stroke="#57369a" stroke-width="1.6" marker-end="url(#ap)"/>
+<line x1="560" y1="110" x2="545" y2="94" stroke="#57369a" stroke-width="1.6" marker-end="url(#ap)"/>
+<path d="M488 92 L488 212 L478 212" fill="none" stroke="#57369a" stroke-width="1.6" marker-end="url(#ap)"/>
+<text x="484" y="176" font-size="9.5" fill="#57369a" text-anchor="end">décision</text>
+<text x="484" y="187" font-size="9.5" fill="#57369a" text-anchor="end">conforme</text>
+<rect x="346" y="190" width="128" height="46" rx="5" fill="#fff" stroke="#57369a"/>
+<text x="410" y="206" text-anchor="middle" font-size="11" font-weight="bold">Fonction finance</text>
+<text x="410" y="220" text-anchor="middle" font-size="10">décaisse après</text>
+<text x="410" y="232" text-anchor="middle" font-size="10">autorisation (C05)</text>
+<rect x="502" y="190" width="128" height="46" rx="5" fill="#fff6e6" stroke="#e08a00"/>
+<text x="566" y="206" text-anchor="middle" font-size="11" font-weight="bold">Registre des anomalies</text>
+<text x="566" y="220" text-anchor="middle" font-size="10">et dérogations (C04)</text>
+<text x="566" y="232" text-anchor="middle" font-size="10">tenu par les risques</text>
+<line x1="474" y1="226" x2="500" y2="226" stroke="#e08a00" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#ao)"/>
+<line x1="474" y1="156" x2="520" y2="188" stroke="#e08a00" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#ao)"/>
+<path d="M630 213 L636 213 L636 66 L570 66" fill="none" stroke="#e08a00" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#ao)"/>
+<text x="603" y="50" font-size="9" fill="#b36b00" text-anchor="middle">escalade</text><text x="603" y="60" font-size="9" fill="#b36b00" text-anchor="middle">N1–N3</text>
+<rect x="408" y="262" width="160" height="46" rx="5" fill="#fff" stroke="#57369a" stroke-dasharray="1 0"/>
+<text x="488" y="278" text-anchor="middle" font-size="11" font-weight="bold">Contrôle interne / audit (H4)</text>
+<text x="488" y="292" text-anchor="middle" font-size="10">revue indépendante des</text>
+<text x="488" y="304" text-anchor="middle" font-size="10">contrôles et des droits (C03)</text>
+<line x1="540" y1="262" x2="556" y2="238" stroke="#57369a" stroke-width="1" stroke-dasharray="1 2"/>
+<line x1="436" y1="262" x2="420" y2="238" stroke="#57369a" stroke-width="1" stroke-dasharray="1 2"/>
+<!-- ===== Légende ===== -->
+<g font-size="10">
+<line x1="10" y1="340" x2="38" y2="340" stroke="#57369a" stroke-width="1.6" marker-end="url(#ap)"/><text x="43" y="344">circuit de décision</text>
+<line x1="150" y1="340" x2="178" y2="340" stroke="#c0392b" stroke-width="3" marker-end="url(#ar)"/><text x="183" y="344">pression commerciale</text>
+<line x1="300" y1="340" x2="328" y2="340" stroke="#999" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ag)"/><text x="333" y="344">avis non opposable</text>
+<line x1="450" y1="340" x2="478" y2="340" stroke="#e08a00" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#ao)"/><text x="483" y="344">alerte / escalade</text>
+<rect x="10" y="354" width="28" height="12" fill="#fff" stroke="#c0392b" stroke-dasharray="5 3"/><text x="43" y="364">responsabilité imprécise</text>
+<line x1="150" y1="354" x2="178" y2="366" stroke="#c0392b" stroke-width="1.4"/><line x1="178" y1="354" x2="150" y2="366" stroke="#c0392b" stroke-width="1.4"/><text x="183" y="364">élément absent</text>
+<line x1="300" y1="360" x2="328" y2="360" stroke="#57369a" stroke-width="1" stroke-dasharray="1 2"/><text x="333" y="364">revue indépendante</text>
+<rect x="450" y="354" width="28" height="12" fill="#57369a"/><text x="483" y="364">instance qui autorise (A)</text>
+</g>
+</svg>
+</figure>
+<p class="src">Source : élaboration propre. Panneau de gauche : faits du cas D1 à D5 uniquement ; panneau de droite : proposition fondée sur les hypothèses H1, H3 et H4.</p>
+<p>Le passage de l’actuel au proposé tient en quatre changements : l’autorisation est attribuée à une instance identifiée (et non plus diffuse), l’avis des risques devient un passage obligatoire, la finance ne décaisse que sur décision conforme et les anomalies sont tracées puis escaladées.</p>
+<h2 style="break-before:page">3.4 Matrice RACI des décisions</h2>
+<table class="keep">
+<caption>Tableau 3.2 – Matrice RACI (R : réalise ; A : assume la responsabilité finale ; C : consulté ; I : informé)</caption>
+<tr><th>Activité</th><th class="c">Chargé d’affaires</th><th class="c">Dir. commerciale</th><th class="c">Fonction finance</th><th class="c">Fonction risques</th><th class="c">DG / comité de crédit</th><th class="c">Contrôle interne</th></tr>
+<tr><td>1. Réception de la demande</td><td class="c">R</td><td class="c"><b>A</b></td><td class="c">–</td><td class="c">I</td><td class="c">–</td><td class="c">–</td></tr>
+<tr><td>2. Constitution du dossier</td><td class="c">R</td><td class="c"><b>A</b></td><td class="c">–</td><td class="c">C</td><td class="c">–</td><td class="c">–</td></tr>
+<tr><td>3. Vérification des pièces</td><td class="c">C</td><td class="c">C</td><td class="c">–</td><td class="c"><b>A/R</b></td><td class="c">I</td><td class="c">–</td></tr>
+<tr><td>4. Analyse commerciale</td><td class="c">R</td><td class="c"><b>A</b></td><td class="c">C</td><td class="c">I</td><td class="c">–</td><td class="c">–</td></tr>
+<tr><td>5. Analyse des risques</td><td class="c">C</td><td class="c">I</td><td class="c">C</td><td class="c"><b>A/R</b></td><td class="c">–</td><td class="c">–</td></tr>
+<tr><td>6. Avis de la fonction risques</td><td class="c">I</td><td class="c">I</td><td class="c">–</td><td class="c"><b>A/R</b></td><td class="c">I</td><td class="c">–</td></tr>
+<tr><td>7. Autorisation du crédit</td><td class="c">–</td><td class="c">C</td><td class="c">C</td><td class="c">C</td><td class="c"><b>A/R</b></td><td class="c">I</td></tr>
+<tr><td>8. Décaissement</td><td class="c">I</td><td class="c">I</td><td class="c"><b>A/R</b></td><td class="c">C</td><td class="c">I</td><td class="c">I</td></tr>
+<tr><td>9. Suivi des remboursements</td><td class="c">C</td><td class="c">I</td><td class="c"><b>A/R</b></td><td class="c">I</td><td class="c">I</td><td class="c">–</td></tr>
+<tr><td>10. Déclaration d’un incident</td><td class="c">R</td><td class="c">C</td><td class="c">R</td><td class="c"><b>A</b></td><td class="c">I</td><td class="c">I</td></tr>
+<tr><td>11. Traitement des anomalies</td><td class="c">C</td><td class="c">R</td><td class="c">R</td><td class="c"><b>A</b></td><td class="c">I</td><td class="c">C</td></tr>
+<tr><td>12. Priorisation des corrections</td><td class="c">–</td><td class="c">C</td><td class="c">C</td><td class="c">R</td><td class="c"><b>A</b></td><td class="c">C</td></tr>
+<tr><td>13. Suivi des recommandations</td><td class="c">I</td><td class="c">R</td><td class="c">R</td><td class="c">C</td><td class="c"><b>A</b></td><td class="c">R</td></tr>
+<tr><td>14. Révision des procédures</td><td class="c">–</td><td class="c">C</td><td class="c">C</td><td class="c">R</td><td class="c"><b>A</b></td><td class="c">C</td></tr>
+</table>
+<p>Chacune des quatorze activités compte exactement un A. Aucun acteur ne cumule de rôle R ou A sur la constitution (1, 2, 4), le contrôle (3, 5, 6) et l’autorisation (7) ; l’autorisation (DG) est distincte de l’exécution du décaissement (finance). La matrice simplifiée « Réalise / Valide / Est informé » figure en annexe D.</p>
+</section>
+
+<!-- ============================== PARTIE 4 ============================== -->
+<section class="chap">
+<h1>4. Diagnostic du contrôle interne</h1>
+<h2>4.1 Les cinq composantes COSO</h2>
+<p>Chaque composante est appréciée à partir des faits du cas (« constat ») ou, à défaut, d’une « hypothèse à vérifier ». Le détail des dix-sept principes figure en annexe C.</p>
+<table>
+<caption>Tableau 4.1 – Diagnostic du contrôle interne par composante COSO</caption>
+<tr><th style="width:16%">Composante</th><th style="width:27%">Constat (C) / hypothèse (H)</th><th style="width:11%">Appréciation</th><th style="width:9%">Risques</th><th>Recommandations (§ 5.4)</th></tr>
+<tr><td><b>Environnement de contrôle</b> (P1–P5)</td><td>C : responsabilités d’autorisation imprécises ; volume en tension avec la qualité. H : pas de règle de conflits d’intérêts.</td><td><span class="lv crit">Insuffisant</span></td><td>R03, R07</td><td>n° 3, 4 : délégations écrites, charte, critère de qualité dans les objectifs</td></tr>
+<tr><td><b>Évaluation des risques</b> (P6–P9)</td><td>C : objectifs non alignés sur la qualité. H : pas de cartographie documentée ; fraude non évaluée.</td><td><span class="lv elev">Partiel</span></td><td>R02, R03, R05, R06</td><td>n° 2, 3, 7, 8 : registre P × G revu chaque trimestre</td></tr>
+<tr><td><b>Activités de contrôle</b> (P10–P12)</td><td>C : pièces incomplètes ; critères non harmonisés.</td><td><span class="lv crit">Insuffisant</span></td><td>R01, R02, R07</td><td>n° 1, 2, 4 : contrôles C01 à C03 ; grille commune</td></tr>
+<tr><td><b>Information et communication</b> (P13–P15)</td><td>C : informations incohérentes. H : pas de canal d’alerte formalisé.</td><td><span class="lv elev">Partiel</span></td><td>R04, R05, R08</td><td>n° 5, 6, 7 : registre des anomalies, reporting contrôlé</td></tr>
+<tr><td><b>Pilotage et surveillance</b> (P16–P17)</td><td>C : suivi des anomalies peu formalisé. H : pas de plan correctif suivi jusqu’à clôture.</td><td><span class="lv elev">Réactif</span></td><td>R04, R08</td><td>n° 5, 6 : plan d’action daté, revue des contrôles par le contrôle interne</td></tr>
+</table>
+<p>Sur les dix-sept principes, sept reposent sur un constat, deux associent constat et hypothèse, huit sont des hypothèses à vérifier. Le cas établit donc avec certitude les faiblesses d’organisation et de documentation, mais pas celles qui touchent à l’éthique, à la fraude ou aux systèmes d’information. Les deux composantes les plus faibles, l’environnement de contrôle et les activités de contrôle, sont précisément celles qui portent les deux risques critiques (R07 et R03).</p>
+<h2>4.2 Textes marocains : références conditionnelles</h2>
+<p>Le statut de Crédit Horizon n’étant pas connu (H2), aucune obligation réglementaire n’est affirmée. S’il s’agit d’un établissement relevant de Bank Al-Maghrib, la loi n° 103-12, la circulaire n° 4/W/2014 sur le contrôle interne et la directive n° 1W2024 sur le risque de liquidité devraient être examinées en priorité. S’il relève de l’AMMC, la circulaire n° 02/2022 ne vise que la vigilance (LBC-FT) et la circulaire n° 01/23 que le financement collaboratif. À défaut, COSO, Bâle et l’EBA restent des références de bonne pratique.</p>
+</section>
+
+<!-- ============================== PARTIE 5 ============================== -->
+<section class="chap">
+<h1>5. Plan d’amélioration</h1>
+<h2>5.1 Charte qualitative d’appétence au risque</h2>
+<p>La charte proposée est qualitative : elle ne repose sur aucun modèle PD/LGD et les éventuels seuils chiffrés seront fixés par la direction à partir de données réelles. Elle pose quatre principes : la qualité du portefeuille prime sur le volume à court terme ; toute décision respecte une délégation écrite ; toute dérogation est motivée, validée au bon niveau et tracée ; l’avis de la fonction risques ne peut être modifié par la fonction commerciale. Elle est approuvée par la direction générale, revue chaque année et vérifiée par le contrôle interne.</p>
+<table>
+<caption>Tableau 5.1 – Niveaux d’acceptation du risque par catégorie</caption>
+<tr><th style="width:13%">Catégorie</th><th style="width:29%">Accepté sous contrôle</th><th style="width:29%">Soumis à autorisation renforcée</th><th>Inacceptable</th></tr>
+<tr><td><b>Crédit</b></td><td>Dossier complet, analysé par les risques, autorisé dans la délégation</td><td>Dérogation motivée ; avis défavorable porté au niveau supérieur</td><td>Décaissement sans pièce obligatoire ou sans avis des risques</td></tr>
+<tr><td><b>Liquidité</b></td><td>Décaissements prévus dans le plan de trésorerie validé</td><td>Accélération des décaissements au-delà du plan</td><td>Décaissement sans visibilité de trésorerie</td></tr>
+<tr><td><b>Opérationnel</b></td><td>Rôles séparés ; décisions et dérogations tracées</td><td>Remplacement temporaire d’un décideur, documenté</td><td>Cumul constitution–analyse–autorisation ; anomalie dissimulée ; décision hors délégation</td></tr>
+</table>
+<h2>5.2 Contrôles organisationnels</h2>
+<table>
+<caption>Tableau 5.2 – Les huit contrôles organisationnels (fiches détaillées en annexe B)</caption>
+<tr><th style="width:31%">Contrôle</th><th style="width:13%">Nature</th><th style="width:12%">Risques</th><th style="width:20%">Responsable</th><th>Fréquence</th></tr>
+<tr><td><b>C01</b> – Complétude des dossiers</td><td>Préventif</td><td>R01, R08</td><td>Analyste risques</td><td>Chaque dossier, avant l’avis</td></tr>
+<tr><td><b>C02</b> – Double validation des décisions</td><td>Préventif</td><td>R02, R03, R07</td><td>Instance délégataire</td><td>Chaque décision</td></tr>
+<tr><td><b>C03</b> – Séparation des fonctions</td><td>Préventif</td><td>R03, R07</td><td>DG (rôles) ; contrôle interne (revue)</td><td>Attribution des droits ; revue semestrielle</td></tr>
+<tr><td><b>C04</b> – Anomalies et dérogations</td><td>Détectif et correctif</td><td>R01, R08</td><td>Fonction risques</td><td>Continue ; revue mensuelle</td></tr>
+<tr><td><b>C05</b> – Retards et liquidité</td><td>Détectif</td><td>R04, R05, R06</td><td>Fonction finance</td><td>Hebdomadaire (retards) ; mensuelle (liquidité)</td></tr>
+<tr><td><b>C06</b> – Qualité du portefeuille</td><td>Détectif et correctif</td><td>R02, R03</td><td>Fonction risques</td><td>Trimestrielle</td></tr>
+<tr><td><b>C07</b> – Concentration</td><td>Détectif</td><td>R03</td><td>Fonction risques</td><td>Mensuelle</td></tr>
+<tr><td><b>C08</b> – Contrôle du reporting</td><td>Détectif</td><td>R05, R08</td><td>Fonction finance</td><td>Chaque clôture</td></tr>
+</table>
+<p>Chaque risque est couvert par au moins un contrôle ; R03 l’est par quatre. R04 et R06 ne dépendent que de C05, point de fragilité à surveiller. Les contrôles insuffisants aujourd’hui sont ceux de l’octroi : il n’existe ni vérification indépendante des pièces, ni double validation, ni registre des anomalies (C01, C02, C04).</p>
+<h2>5.3 Grille de vérification des dossiers</h2>
+<p>Renseignée par l’analyste de la fonction risques pour chaque demande, avant l’avis, la grille outille le contrôle C01 et alimente le registre des anomalies (C04).</p>
+<table class="keep">
+<caption>Tableau 5.3 – Grille de vérification d’un dossier de crédit</caption>
+<tr><th style="width:30%">Pièce / contrôle</th><th style="width:15%">Type de crédit</th><th class="c" style="width:17%">Présente (Oui/Non/N/A)</th><th class="c" style="width:11%">Cohérence vérifiée</th><th class="c" style="width:10%">Visa / date</th><th>Observation</th></tr>
+<tr><td>Formulaire de demande signé</td><td>Tous</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+<tr><td>Pièce d’identité du dirigeant</td><td>Tous</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+<tr><td>Documents d’identification de l’entreprise</td><td>Tous</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+<tr><td>Justificatifs d’activité et de revenus</td><td>Tous</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+<tr><td>Relevés financiers</td><td>Selon le produit</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+<tr><td>Objet du financement et échéancier</td><td>Tous</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+<tr><td>Justificatifs des garanties</td><td>Crédit garanti</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+<tr><td>Pièces propres au type de crédit</td><td>Liste à fixer par produit</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+<tr><td>Concordance des noms, montants et dates</td><td>Tous</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+<tr><td>Avis motivé de la fonction risques joint</td><td>Tous</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+<tr><td>Décision conforme à la délégation</td><td>Tous</td><td class="c chk">☐ O ☐ N ☐ N/A</td><td class="c chk">☐</td><td></td><td></td></tr>
+</table>
+<div class="note"><p><b>Règle de blocage.</b> Toute pièce obligatoire absente ou toute incohérence significative suspend la présentation du dossier à la décision jusqu’à régularisation, ou jusqu’à une dérogation autorisée au niveau de la délégation et inscrite au registre (C04).</p></div>
+<h2>5.4 Recommandations</h2>
+<p>Chaque recommandation suit la chaîne risque → faiblesse → action → responsable → critère de suivi. Les recommandations 1 à 4 et 6 reposent sur des constats du cas ; 5, 7 et 8 sur des hypothèses à vérifier.</p>
+<table>
+<caption>Tableau 5.4 – Huit recommandations</caption>
+<tr><th style="width:8%">N° · risque</th><th style="width:22%">Faiblesse (composante COSO)</th><th style="width:29%">Action</th><th style="width:17%">Responsable</th><th>Critère de suivi</th></tr>
+<tr><td><b>1 · R01</b></td><td>Complétude non vérifiée (activités de contrôle ; constat)</td><td>Checklist obligatoire et règle de blocage (C01, grille 5.3)</td><td>Dir. commercial ; dir. risques</td><td>Part des dossiers complets au premier contrôle</td></tr>
+<tr><td><b>2 · R02</b></td><td>Critères non harmonisés (évaluation des risques ; constat)</td><td>Grille d’analyse commune ; revue des dérogations (C02, C06)</td><td>Dir. risques ; comité de crédit</td><td>Décisions documentées ; nombre de dérogations</td></tr>
+<tr><td><b>3 · R03</b></td><td>Volume contre qualité (environnement de contrôle ; constat)</td><td>Charte ; critère de qualité dans les objectifs ; revue trimestrielle ; concentration (C06, C07)</td><td>Directeur général</td><td>Part des dérogations ; concentration par segment</td></tr>
+<tr><td><b>4 · R07</b></td><td>Autorisations imprécises (environnement de contrôle ; constat)</td><td>Délégations écrites ; double validation ; séparation des rôles (C02, C03)</td><td>Directeur général</td><td>Autorisations hors délégation (cible : aucune)</td></tr>
+<tr><td><b>5 · R04</b></td><td>Pas de circuit d’alerte (information ; hypothèse)</td><td>État des échéances par ancienneté ; alerte attribuée (C05)</td><td>Dir. financier</td><td>Retards par ancienneté ; délai d’alerte</td></tr>
+<tr><td><b>6 · R08</b></td><td>Anomalies non tracées (pilotage ; constat)</td><td>Registre unique ; revue mensuelle ; reporting contrôlé (C04, C08)</td><td>Dir. risques</td><td>Anomalies clôturées dans le délai</td></tr>
+<tr><td><b>7 · R05</b></td><td>Prévision de liquidité absente (évaluation ; hypothèse)</td><td>Prévision glissante de trésorerie ; seuil d’escalade (C05, C08)</td><td>Dir. financier ; DG</td><td>Écart prévision / réalisé</td></tr>
+<tr><td><b>8 · R06</b></td><td>Échéances non confrontées (évaluation ; hypothèse)</td><td>Tableau des échéances crédits / ressources (C05)</td><td>Dir. financier ; DG</td><td>Écarts de maturité signalés</td></tr>
+</table>
+<h2>5.5 Plan d’action et indicateurs</h2>
+<table>
+<caption>Tableau 5.5 – Plan d’action sur douze semaines (échéances indicatives)</caption>
+<tr><th class="c" style="width:7%">Prio.</th><th style="width:42%">Action</th><th style="width:19%">Responsable</th><th style="width:11%">Échéance</th><th>Livrable / preuve</th></tr>
+<tr><td class="c"><b>P1</b></td><td>Formaliser les délégations et désigner l’instance d’autorisation</td><td>Directeur général</td><td>Sem. 1–2</td><td>Matrice des pouvoirs signée</td></tr>
+<tr><td class="c"><b>P1</b></td><td>Mettre en service la checklist et la règle de blocage (C01)</td><td>Dir. commercial et dir. risques</td><td>Sem. 1–2</td><td>Grille signée par dossier</td></tr>
+<tr><td class="c"><b>P1</b></td><td>Instaurer la double validation et la séparation des rôles (C02, C03)</td><td>DG et dir. risques</td><td>Sem. 2–3</td><td>Procédure ; droits par rôle</td></tr>
+<tr><td class="c"><b>P1</b></td><td>Ouvrir le registre des anomalies et dérogations (C04)</td><td>Dir. risques</td><td>Sem. 2–3</td><td>Registre ; règles d’escalade</td></tr>
+<tr><td class="c"><b>P2</b></td><td>Adopter la grille commune d’analyse</td><td>Dir. risques</td><td>Sem. 3–5</td><td>Grille validée</td></tr>
+<tr><td class="c"><b>P2</b></td><td>Suivi des retards et prévision de trésorerie (C05)</td><td>Dir. financier</td><td>Sem. 3–6</td><td>État des échéances ; prévision</td></tr>
+<tr><td class="c"><b>P2</b></td><td>Suivi de la concentration (C07)</td><td>Dir. risques</td><td>Sem. 5–7</td><td>Tableau de concentration</td></tr>
+<tr><td class="c"><b>P3</b></td><td>Tableau de bord et contrôle du reporting (C08)</td><td>Dir. risques et dir. financier</td><td>Sem. 7–9</td><td>Reporting validé</td></tr>
+<tr><td class="c"><b>P3</b></td><td>Approuver la charte et sensibiliser les équipes</td><td>Directeur général</td><td>Sem. 9–10</td><td>Charte signée</td></tr>
+<tr><td class="c"><b>P3</b></td><td>Évaluer l’efficacité des contrôles</td><td>Contrôle interne (H4)</td><td>Sem. 10–12</td><td>Rapport de revue</td></tr>
+</table>
+<table>
+<caption>Tableau 5.6 – Indicateurs de pilotage (seuils à fixer par la direction à partir de données réelles)</caption>
+<tr><th style="width:30%">Indicateur</th><th style="width:46%">Calcul</th><th>Contrôle suivi</th></tr>
+<tr><td>Dossiers complets au premier contrôle</td><td>Dossiers complets ÷ dossiers reçus</td><td>C01</td></tr>
+<tr><td>Décisions conformes</td><td>Décisions respectant délégation et double validation ÷ décisions</td><td>C02, C03</td></tr>
+<tr><td>Part des dérogations</td><td>Décisions dérogatoires ÷ décisions</td><td>C04</td></tr>
+<tr><td>Taux de clôture des anomalies</td><td>Anomalies clôturées dans le délai ÷ anomalies échues</td><td>C04</td></tr>
+<tr><td>Retards de remboursement</td><td>Dossiers en retard par tranche d’ancienneté</td><td>C05</td></tr>
+<tr><td>Écart de trésorerie</td><td>Flux réalisés − flux prévus</td><td>C05, C08</td></tr>
+<tr><td>Concentration</td><td>Exposition d’un segment ÷ exposition totale</td><td>C07</td></tr>
+<tr><td>Délais de reporting</td><td>Reportings transmis à temps ÷ reportings attendus</td><td>C08</td></tr>
+</table>
+<h2>5.6 Articulation des deux enseignements</h2>
+<p>Le tableau 5.7 relie chaque défaut de gouvernance de l’octroi (contrôle interne) aux risques et au conflit d’objectifs qu’il produit (gestion des risques financiers), puis à sa parade.</p>
+<table class="keep">
+<caption>Tableau 5.7 – Du fait du cas à l’indicateur</caption>
+<tr><th style="width:17%">Fait du cas</th><th style="width:12%">Risques</th><th style="width:22%">Conflit d’objectifs</th><th style="width:20%">Parade</th><th style="width:13%">Contrôles · reco.</th><th>Indicateur</th></tr>
+<tr><td>D1 – Pièces incomplètes</td><td>R01, R08</td><td>Vitesse de décision contre vérification</td><td>Checklist et blocage</td><td>C01, C04 · 1</td><td>Dossiers complets</td></tr>
+<tr><td>D2 – Critères non harmonisés</td><td>R02</td><td>Refuser coûte au décideur exposé au volume</td><td>Grille commune ; revue des dérogations</td><td>C02, C06 · 2</td><td>Dérogations</td></tr>
+<tr><td>D3 – Anomalies non formalisées</td><td>R04, R08</td><td>Aucun arbitre ne voit la dérive</td><td>Registre ; escalade</td><td>C04, C05, C08 · 5, 6</td><td>Clôture des anomalies</td></tr>
+<tr><td>D4 – Volume contre qualité</td><td>R03, R05, R06</td><td>Croissance contre prudence</td><td>Charte ; critère de qualité</td><td>C02, C03, C06, C07 · 3, 7, 8</td><td>Concentration ; écart de trésorerie</td></tr>
+<tr><td>D5 – Autorisations imprécises</td><td>R07, R01, R02</td><td>Le commercial peut instruire et valider</td><td>Délégations ; autorisation distincte</td><td>C01, C02, C03, C08 · 1, 4, 6</td><td>Décisions conformes</td></tr>
+</table>
+</section>
+
+<!-- ============================== CONCLUSION ============================== -->
+<section class="chap">
+<h1>Conclusion</h1>
+<p>La question posée était de savoir comment Crédit Horizon peut réconcilier croissance et prudence. Les cinq parties convergent vers la même réponse.</p>
+<ul>
+<li><b>Risques prioritaires.</b> R03, dégradation du portefeuille sous la pression des volumes (20), et R07, décision hors délégation (16), sont critiques ; R01 (15) les suit de près. Ils ont une origine commune : une gouvernance de l’octroi incomplète.</li>
+<li><b>Contrôles insuffisants.</b> Il n’existe aujourd’hui ni vérification indépendante des pièces, ni double validation, ni registre des anomalies ; l’environnement de contrôle et les activités de contrôle sont les composantes COSO les plus faibles.</li>
+<li><b>Décisions à prendre.</b> La direction doit écrire les règles qu’elle applique aujourd’hui de façon implicite : qui autorise, sur quelles pièces, avec quel avis, et comment les écarts sont tracés.</li>
+</ul>
+<p>La croissance reste donc possible, à condition d’être encadrée : le conflit entre croissance et prudence n’est pas une fatalité dès lors qu’une charte, des délégations écrites et quelques contrôles ciblés l’arbitrent. Ces conclusions restent conditionnées par les limites du cas : statut juridique inconnu, cotations qualitatives, informations complémentaires posées comme hypothèses. Avant une mise en œuvre réelle, il faudrait qualifier juridiquement l’organisme, tester la grille sur un échantillon de dossiers et fixer des seuils chiffrés à partir de données réelles.</p>
+<div class="box">
+<h3>Décisions attendues de la direction</h3>
+<table>
+<tr><th style="width:5%">N°</th><th>Décision</th><th style="width:25%">Responsable</th><th style="width:16%">Échéance indicative</th></tr>
+<tr><td class="c">1</td><td>Signer la matrice des délégations et confier l’autorisation de tout crédit à la DG / au comité de crédit (R07).</td><td>Directeur général</td><td>Semaines 1–2</td></tr>
+<tr><td class="c">2</td><td>Rendre obligatoires la checklist des pièces et la règle de blocage avant tout passage en décision (C01 ; R01, R08).</td><td>Directeur commercial et directeur des risques</td><td>Semaines 1–2</td></tr>
+<tr><td class="c">3</td><td>Imposer la double validation (avis risques motivé puis autorisation), séparer les rôles et ouvrir le registre des anomalies (C02, C03, C04 ; R03, R07, R08).</td><td>Directeur général et directeur des risques</td><td>Semaines 2–3</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============================== RÉFÉRENCES ============================== -->
+<section class="chap">
+<h1>Références bibliographiques</h1>
+<p style="font-size:10pt"><i>Format APA 7. Intitulés et dates relevés sur les sites officiels en novembre 2026 ; les textes marocains n’ont pas tous été lus dans leur intégralité.</i></p>
+<p>Autorité bancaire européenne. (2020). <i>Orientations relatives à l’octroi et au suivi des prêts</i> (EBA/GL/2020/06). https://www.eba.europa.eu/</p>
+<p>Autorité Marocaine du Marché des Capitaux. (2022). <i>Circulaire n° 02/2022 relative aux obligations de vigilance et de veille interne</i>. https://www.ammc.ma/</p>
+<p>Autorité Marocaine du Marché des Capitaux. (2023). <i>Circulaire n° 01/23 relative aux sociétés de financement collaboratif</i>. https://www.ammc.ma/</p>
+<p>Bank Al-Maghrib. (2014). <i>Circulaire n° 4/W/2014 relative au contrôle interne des établissements de crédit</i>. https://www.bkam.ma/</p>
+<p>Bank Al-Maghrib. (2024). <i>Directive n° 1W2024 relative à la gestion du risque de liquidité et à l’évaluation de l’adéquation de la liquidité interne</i>. https://www.bkam.ma/</p>
+<p>Basel Committee on Banking Supervision. (2021). <i>Revisions to the principles for the sound management of operational risk</i> (BCBS d515). Bank for International Settlements. https://www.bis.org/bcbs/publ/d515.htm</p>
+<p>Basel Committee on Banking Supervision. (2025). <i>Principles for the management of credit risk</i> (BCBS d595). Bank for International Settlements. https://www.bis.org/bcbs/publ/d595.htm</p>
+<p>Committee of Sponsoring Organizations of the Treadway Commission. (2013). <i>Internal control – Integrated framework</i>. COSO. https://www.coso.org/</p>
+<p>École Marocaine des Sciences de l’Ingénieur. (2026). <i>Livret de projet – Génie Financier, 5<sup>e</sup> année : fiche projet 05/06, annexes méthodologiques et grille d’évaluation</i> [Document pédagogique non publié]. EMSI Tanger.</p>
+<p>École Marocaine des Sciences de l’Ingénieur. (2026). <i>Contrôle interne ; Gestion des risques financiers</i> [Supports de cours et de travaux dirigés non publiés]. EMSI Tanger.</p>
+<p>Institute of Internal Auditors. (2020). <i>The IIA’s three lines model: An update of the three lines of defense</i>. https://www.theiia.org/</p>
+<p>International Organization for Standardization. (2018). <i>Management du risque – Lignes directrices</i> (ISO 31000:2018). https://www.iso.org/</p>
+<p>Royaume du Maroc. (2014). <i>Loi n° 103-12 relative aux établissements de crédit et organismes assimilés</i>, promulguée par le dahir n° 1-14-193 du 24 décembre 2014. Bulletin officiel. https://adala.justice.gov.ma/</p>
+</section>
+
+<!-- ============================== ANNEXE A ============================== -->
+<section class="chap">
+<h1>Annexe A – Registre détaillé des risques</h1>
+<p>Toutes les colonnes du modèle A du livret sont reprises pour chaque risque. « Fait » renvoie aux dysfonctionnements D1 à D5 ; « hypothèse » signale un élément à vérifier.</p>
+<table class="fiche">
+<caption>Tableau A.1 – Registre détaillé des huit risques</caption>
+<tr><th>Rubrique</th><th>Contenu</th></tr>
+<tr class="grp"><td>R01</td><td>Octroi sur dossier incomplet ou incohérent</td></tr>
+<tr><td>Événement</td><td>Un crédit est autorisé et décaissé alors que des pièces obligatoires manquent ou que les informations du dossier se contredisent (identité, activité, revenus, garanties).</td></tr>
+<tr><td>Catégorie</td><td>Crédit : incapacité de l’emprunteur à rembourser, d’origine documentaire.</td></tr>
+<tr><td>Causes</td><td>Directes : pièces incomplètes ; informations incohérentes (faits). Indirectes : pression sur les délais ; pas de liste de pièces opposable (hypothèse).</td></tr>
+<tr><td>Conséquences</td><td>Pertes sur créances ; garanties non mobilisables ; recouvrement difficile ; observations d’audit ; atteinte à la réputation.</td></tr>
+<tr><td>P · G · P × G</td><td>5 · 3 · <b>15 – Élevé</b></td></tr>
+<tr><td>Justification</td><td>P = 5 : le défaut de complétude est un fait du cas, donc déjà observé. G = 3 : impact limité par dossier mais cumulatif.</td></tr>
+<tr><td>Responsable</td><td>Directeur des risques (contrôle) ; directeur commercial (constitution)</td></tr>
+<tr><td>Mesure de contrôle</td><td>C01 – Complétude indépendante avant décision ; C04 – Registre des anomalies et dérogations</td></tr>
+<tr class="grp"><td>R02</td><td>Décisions selon des critères non harmonisés</td></tr>
+<tr><td>Événement</td><td>Des dossiers comparables reçoivent des décisions différentes selon le décideur, sans grille commune.</td></tr>
+<tr><td>Catégorie</td><td>Crédit : qualité de l’octroi dégradée par l’hétérogénéité des critères.</td></tr>
+<tr><td>Causes</td><td>Directe : critères non harmonisés (fait). Indirectes : politique de crédit non formalisée ; pas de comité structuré (hypothèse).</td></tr>
+<tr><td>Conséquences</td><td>Sélection adverse ; portefeuille hétérogène ; contestations ; décisions inexplicables à l’audit.</td></tr>
+<tr><td>P · G · P × G</td><td>4 · 3 · <b>12 – Élevé</b></td></tr>
+<tr><td>Justification</td><td>P = 4 : l’hétérogénéité est un fait du cas, de fréquence inconnue. G = 3 : effet progressif sur la qualité du portefeuille.</td></tr>
+<tr><td>Responsable</td><td>Directeur général (politique) ; directeur des risques (grille)</td></tr>
+<tr><td>Mesure de contrôle</td><td>C02 – Double validation selon grille commune ; C06 – Revue de la qualité du portefeuille</td></tr>
+<tr class="grp"><td>R03</td><td>Dégradation du portefeuille sous pression des volumes</td></tr>
+<tr><td>Événement</td><td>Des objectifs fondés sur le volume conduisent à accepter des dossiers plus risqués ; la qualité se dégrade avec un décalage dans le temps.</td></tr>
+<tr><td>Catégorie</td><td>Crédit, au niveau du portefeuille.</td></tr>
+<tr><td>Causes</td><td>Directe : volumes en tension avec la qualité (fait). Indirectes : évaluation des commerciaux sans critère de qualité ; croissance sans suivi de la concentration (hypothèses) ; arbitrage non formalisé.</td></tr>
+<tr><td>Conséquences</td><td>Hausse des impayés à moyen terme ; pertes ; tension sur la rentabilité et la liquidité.</td></tr>
+<tr><td>P · G · P × G</td><td>4 · 5 · <b>20 – Critique</b></td></tr>
+<tr><td>Justification</td><td>P = 4 : la tension est un fait du cas et les incitations jouent vers le volume. G = 5 : atteinte potentielle à la viabilité de la stratégie et, par cascade, à la liquidité.</td></tr>
+<tr><td>Responsable</td><td>Directeur général</td></tr>
+<tr><td>Mesure de contrôle</td><td>C02 – Double validation ; C03 – Séparation des fonctions ; C06 – Revue du portefeuille et objectifs incluant la qualité ; C07 – Concentration</td></tr>
+<tr class="grp"><td>R04</td><td>Retards de remboursement détectés tardivement</td></tr>
+<tr><td>Événement</td><td>Des échéances impayées ne sont pas repérées ou escaladées à temps ; le traitement amiable intervient trop tard.</td></tr>
+<tr><td>Catégorie</td><td>Crédit, après l’octroi.</td></tr>
+<tr><td>Causes</td><td>Directe : suivi des anomalies insuffisamment formalisé (fait). Indirectes : pas de calendrier d’alerte ; relances mal réparties (hypothèses).</td></tr>
+<tr><td>Conséquences</td><td>Créances en souffrance ; coûts de recouvrement ; garanties moins efficaces ; tension de trésorerie.</td></tr>
+<tr><td>P · G · P × G</td><td>3 · 3 · <b>9 – Modéré</b></td></tr>
+<tr><td>Justification</td><td>P = 3 : indice indirect ; le cas ne mentionne pas de retards déjà détectés tardivement. G = 3 : impact croissant avec la durée du retard.</td></tr>
+<tr><td>Responsable</td><td>Directeur financier</td></tr>
+<tr><td>Mesure de contrôle</td><td>C05 – Surveillance des retards et de la liquidité</td></tr>
+<tr class="grp"><td>R05</td><td>Tension de trésorerie liée à l’accélération des décaissements</td></tr>
+<tr><td>Événement</td><td>La cadence des décaissements dépasse les encaissements et les ressources, sans anticipation par la finance.</td></tr>
+<tr><td>Catégorie</td><td>Liquidité : incapacité à honorer des engagements à court terme.</td></tr>
+<tr><td>Causes</td><td>Directe : volonté d’accélérer les décisions (fait). Indirecte : plan de production non relié au plan de trésorerie (hypothèse).</td></tr>
+<tr><td>Conséquences</td><td>Financements d’urgence plus coûteux ; gel de décaissements ; image de fragilité.</td></tr>
+<tr><td>P · G · P × G</td><td>3 · 4 · <b>12 – Élevé</b></td></tr>
+<tr><td>Justification</td><td>P = 3 : la croissance accroît l’exposition, mais aucune donnée de trésorerie n’est fournie. G = 4 : une rupture de liquidité affecte toute l’activité.</td></tr>
+<tr><td>Responsable</td><td>Directeur financier</td></tr>
+<tr><td>Mesure de contrôle</td><td>C05 – Surveillance des retards et de la liquidité ; C08 – Contrôle du reporting</td></tr>
+<tr class="grp"><td>R06</td><td>Inadéquation entre échéances des crédits et ressources</td></tr>
+<tr><td>Événement</td><td>Les crédits accordés ont des échéances plus longues que les ressources mobilisées, d’où un besoin de refinancement récurrent.</td></tr>
+<tr><td>Catégorie</td><td>Liquidité structurelle.</td></tr>
+<tr><td>Causes</td><td>Directe : financement développé sans cadrage des ressources (hypothèse). Indirecte : concentration des sources de refinancement (hypothèse).</td></tr>
+<tr><td>Conséquences</td><td>Dépendance à peu de financeurs ; coût de refinancement accru ; croissance contrainte.</td></tr>
+<tr><td>P · G · P × G</td><td>2 · 5 · <b>10 – Élevé</b></td></tr>
+<tr><td>Justification</td><td>P = 2 : situation non établie par le cas, retenue comme risque structurel de la croissance. G = 5 : une impasse de refinancement pourrait interrompre l’activité.</td></tr>
+<tr><td>Responsable</td><td>Directeur financier ; direction générale</td></tr>
+<tr><td>Mesure de contrôle</td><td>C05 – Suivi de la liquidité ; charte d’appétence (§ 5.1)</td></tr>
+<tr class="grp"><td>R07</td><td>Décision hors délégation ou contournement du circuit</td></tr>
+<tr><td>Événement</td><td>Un crédit est autorisé par une personne non habilitée, ou un même collaborateur constitue, analyse et valide un dossier.</td></tr>
+<tr><td>Catégorie</td><td>Opérationnel : processus et responsabilités mal définis.</td></tr>
+<tr><td>Causes</td><td>Directe : responsabilités d’autorisation imprécises (fait). Indirectes : pas de matrice de délégation signée ; conflit d’intérêts lié aux objectifs commerciaux.</td></tr>
+<tr><td>Conséquences</td><td>Décisions non opposables ; exposition à la fraude interne ; observations d’audit ; responsabilité des dirigeants.</td></tr>
+<tr><td>P · G · P × G</td><td>4 · 4 · <b>16 – Critique</b></td></tr>
+<tr><td>Justification</td><td>P = 4 : l’imprécision des responsabilités est un fait du cas. G = 4 : le contournement touche à la fois le crédit, la conformité et la réputation.</td></tr>
+<tr><td>Responsable</td><td>Directeur général (délégations) ; directeur des risques (contrôle)</td></tr>
+<tr><td>Mesure de contrôle</td><td>C02 – Double validation ; C03 – Séparation des fonctions</td></tr>
+<tr class="grp"><td>R08</td><td>Anomalies non remontées et données de mauvaise qualité</td></tr>
+<tr><td>Événement</td><td>Des anomalies relevées sur les dossiers ne sont ni tracées ni escaladées ; les mêmes erreurs se répètent.</td></tr>
+<tr><td>Catégorie</td><td>Opérationnel : processus de suivi déficient et information peu fiable.</td></tr>
+<tr><td>Causes</td><td>Directes : suivi insuffisamment formalisé ; informations incohérentes (faits). Indirectes : pas d’outil de registre ; pas de culture de remontée (hypothèse).</td></tr>
+<tr><td>Conséquences</td><td>Dérives non mesurées ; décisions fondées sur des données peu fiables ; réponses tardives aux alertes.</td></tr>
+<tr><td>P · G · P × G</td><td>4 · 3 · <b>12 – Élevé</b></td></tr>
+<tr><td>Justification</td><td>P = 4 : la formalisation insuffisante est un fait du cas. G = 3 : pas de perte directe, mais effet multiplicateur sur les autres risques.</td></tr>
+<tr><td>Responsable</td><td>Directeur des risques</td></tr>
+<tr><td>Mesure de contrôle</td><td>C04 – Registre des anomalies et dérogations ; C08 – Contrôle du reporting ; C01</td></tr>
+</table>
+</section>
+
+<!-- ============================== ANNEXE B ============================== -->
+<section class="chap">
+<h1>Annexe B – Fiches des huit contrôles</h1>
+<p>Les fréquences proposées sont indicatives ; aucune cible chiffrée n’est inventée : elles seront fixées par la direction.</p>
+<table class="fiche">
+<caption>Tableau B.1 – Fiches synthétiques des contrôles C01 à C08</caption>
+<tr><th>Élément</th><th>Description</th></tr>
+<tr class="grp"><td>C01</td><td>Contrôle de complétude des dossiers</td></tr>
+<tr><td>Nature · objectif</td><td>Préventif. Empêcher qu’un dossier incomplet ou incohérent n’atteigne la décision.</td></tr>
+<tr><td>Risques · responsable</td><td>R01, R08. Analyste de la fonction risques, distinct du chargé d’affaires ; supervision : directeur des risques.</td></tr>
+<tr><td>Fréquence · preuve</td><td>Chaque dossier, avant l’avis. Grille de vérification signée et datée ; motif de retour tracé.</td></tr>
+<tr><td>Indicateur</td><td>Part des dossiers complets au premier contrôle ; retours par motif.</td></tr>
+<tr><td>En cas d’anomalie</td><td>Retour du dossier ; inscription au registre (C04) ; escalade au directeur commercial si répétition.</td></tr>
+<tr class="grp"><td>C02</td><td>Double validation des décisions de crédit</td></tr>
+<tr><td>Nature · objectif</td><td>Préventif. Éviter qu’une seule personne décide et garantir le respect des délégations.</td></tr>
+<tr><td>Risques · responsable</td><td>R02, R03, R07. Instance délégataire (DG ou comité de crédit) ; supervision : directeur général.</td></tr>
+<tr><td>Fréquence · preuve</td><td>Chaque décision. Fiche de décision signée, avis risques joint.</td></tr>
+<tr><td>Indicateur</td><td>Part des décisions conformes à la délégation ; avis défavorables outrepassés.</td></tr>
+<tr><td>En cas d’anomalie</td><td>Décision suspendue ; décaissement bloqué ; remontée à la DG.</td></tr>
+<tr class="grp"><td>C03</td><td>Séparation des fonctions commerciales, de risques et d’autorisation</td></tr>
+<tr><td>Nature · objectif</td><td>Préventif. Empêcher qu’un même collaborateur constitue, analyse et autorise un crédit.</td></tr>
+<tr><td>Risques · responsable</td><td>R03, R07. DG (attribution des rôles) ; contrôle interne (revue).</td></tr>
+<tr><td>Fréquence · preuve</td><td>À l’attribution des droits ; revue semestrielle. Tableau des droits par rôle ; compte rendu de revue.</td></tr>
+<tr><td>Indicateur</td><td>Cumuls de rôles détectés lors de la revue.</td></tr>
+<tr><td>En cas d’anomalie</td><td>Retrait immédiat des droits cumulés ; analyse des décisions concernées.</td></tr>
+<tr class="grp"><td>C04</td><td>Suivi des anomalies et des dérogations</td></tr>
+<tr><td>Nature · objectif</td><td>Détectif et correctif. Tracer chaque anomalie et dérogation et en assurer la correction.</td></tr>
+<tr><td>Risques · responsable</td><td>R01, R08. Fonction risques (tenue du registre) ; supervision : DG.</td></tr>
+<tr><td>Fréquence · preuve</td><td>Tenue continue ; revue mensuelle. Registre à jour ; compte rendu de revue.</td></tr>
+<tr><td>Indicateur</td><td>Anomalies ouvertes par ancienneté ; dérogations régularisées dans le délai.</td></tr>
+<tr><td>En cas d’anomalie</td><td>Escalade à la DG au-delà du délai fixé ; plan d’action avec responsable.</td></tr>
+<tr class="grp"><td>C05</td><td>Surveillance des retards et de la liquidité</td></tr>
+<tr><td>Nature · objectif</td><td>Détectif. Repérer tôt les impayés et les tensions de trésorerie.</td></tr>
+<tr><td>Risques · responsable</td><td>R04, R05, R06. Fonction finance ; supervision : DG.</td></tr>
+<tr><td>Fréquence · preuve</td><td>Hebdomadaire (retards) ; mensuelle (liquidité). État des retards daté ; plan de trésorerie validé.</td></tr>
+<tr><td>Indicateur</td><td>Dossiers en retard par ancienneté ; décaissements prévus rapportés aux ressources.</td></tr>
+<tr><td>En cas d’anomalie</td><td>Alerte à la direction ; ajustement ou gel des décaissements ; relance renforcée.</td></tr>
+<tr class="grp"><td>C06</td><td>Revue périodique de la qualité du portefeuille</td></tr>
+<tr><td>Nature · objectif</td><td>Détectif et correctif. Vérifier que la croissance ne se fait pas au détriment de la qualité.</td></tr>
+<tr><td>Risques · responsable</td><td>R02, R03. Fonction risques ; supervision : DG.</td></tr>
+<tr><td>Fréquence · preuve</td><td>Trimestrielle. Rapport trimestriel ; procès-verbal d’arbitrage.</td></tr>
+<tr><td>Indicateur</td><td>Respect de la charte et des délégations ; ancienneté des anomalies.</td></tr>
+<tr><td>En cas d’anomalie</td><td>Plan correctif : resserrement des critères, révision des objectifs commerciaux.</td></tr>
+<tr class="grp"><td>C07</td><td>Suivi de la concentration du portefeuille</td></tr>
+<tr><td>Nature · objectif</td><td>Détectif. Repérer une exposition excessive à un secteur, une activité, une zone ou une clientèle.</td></tr>
+<tr><td>Risques · responsable</td><td>R03. Fonction risques ; supervision : DG.</td></tr>
+<tr><td>Fréquence · preuve</td><td>Mensuelle. Tableau de concentration commenté.</td></tr>
+<tr><td>Indicateur</td><td>Part des expositions par segment (seuils à définir à partir de données réelles).</td></tr>
+<tr><td>En cas d’anomalie</td><td>Analyse renforcée ; proposition de limites à la direction.</td></tr>
+<tr class="grp"><td>C08</td><td>Contrôle du reporting</td></tr>
+<tr><td>Nature · objectif</td><td>Détectif. Garantir que la direction décide sur des informations cohérentes, complètes et à jour.</td></tr>
+<tr><td>Risques · responsable</td><td>R05, R08. Fonction finance ; supervision : DG.</td></tr>
+<tr><td>Fréquence · preuve</td><td>Chaque clôture. Reporting validé ; rapprochements ; journal des corrections.</td></tr>
+<tr><td>Indicateur</td><td>Anomalies de reporting détectées ; respect des délais de transmission.</td></tr>
+<tr><td>En cas d’anomalie</td><td>Correction, documentation de l’écart et diffusion d’une version rectifiée.</td></tr>
+</table>
+</section>
+
+<!-- ============================== ANNEXE C ============================== -->
+<section class="chap">
+<h1>Annexe C – Diagnostic des dix-sept principes COSO</h1>
+<table>
+<caption>Tableau C.1 – Diagnostic provisoire par principe (intitulés en traduction libre)</caption>
+<tr><th style="width:6%">N°</th><th style="width:27%">Principe</th><th style="width:15%">Composante</th><th style="width:13%">Nature</th><th>Diagnostic provisoire</th></tr>
+<tr><td>P1</td><td>Engagement envers l’intégrité et l’éthique</td><td>Environnement</td><td>Hypothèse</td><td>Code d’éthique et règles de conflits d’intérêts à vérifier ; la pression sur les volumes accroît l’enjeu.</td></tr>
+<tr><td>P2</td><td>Surveillance par l’organe de gouvernance</td><td>Environnement</td><td>Hypothèse</td><td>Organe compétent selon le statut juridique (H2).</td></tr>
+<tr><td>P3</td><td>Structures, pouvoirs et responsabilités</td><td>Environnement</td><td>Constat</td><td>Responsabilités d’autorisation imprécises (D5).</td></tr>
+<tr><td>P4</td><td>Engagement envers la compétence</td><td>Environnement</td><td>Hypothèse</td><td>Formation des chargés d’affaires à la qualité documentaire.</td></tr>
+<tr><td>P5</td><td>Responsabilisation de chacun</td><td>Environnement</td><td>Constat et hypothèse</td><td>Tension volume/qualité (D4) ; performance mesurée sans critère de qualité (H5).</td></tr>
+<tr><td>P6</td><td>Objectifs adaptés</td><td>Évaluation</td><td>Constat</td><td>Objectifs de volume non alignés sur la qualité (D4).</td></tr>
+<tr><td>P7</td><td>Identification et analyse des risques</td><td>Évaluation</td><td>Constat</td><td>Critères non harmonisés (D2) ; cartographie inexistante (hypothèse).</td></tr>
+<tr><td>P8</td><td>Évaluation du risque de fraude</td><td>Évaluation</td><td>Hypothèse</td><td>Dossiers falsifiés, collusion : non évalués.</td></tr>
+<tr><td>P9</td><td>Analyse des changements importants</td><td>Évaluation</td><td>Hypothèse</td><td>Effets de la croissance sur les risques non analysés.</td></tr>
+<tr><td>P10</td><td>Activités de contrôle</td><td>Activités</td><td>Constat</td><td>Dossiers incomplets : contrôles à l’octroi insuffisants (D1).</td></tr>
+<tr><td>P11</td><td>Contrôles généraux informatiques</td><td>Activités</td><td>Hypothèse</td><td>Droits d’accès et traçabilité dans l’outil de gestion.</td></tr>
+<tr><td>P12</td><td>Politiques et procédures</td><td>Activités</td><td>Constat</td><td>Procédures non appliquées de façon homogène (D2).</td></tr>
+<tr><td>P13</td><td>Information pertinente et de qualité</td><td>Information</td><td>Constat</td><td>Informations incohérentes (D5).</td></tr>
+<tr><td>P14</td><td>Communication interne</td><td>Information</td><td>Hypothèse</td><td>Circuit d’alerte entre fonctions non défini.</td></tr>
+<tr><td>P15</td><td>Communication externe</td><td>Information</td><td>Hypothèse</td><td>Clients, financeurs, autorités selon le statut.</td></tr>
+<tr><td>P16</td><td>Évaluations continues ou ponctuelles</td><td>Pilotage</td><td>Constat</td><td>Suivi des anomalies insuffisamment formalisé (D3).</td></tr>
+<tr><td>P17</td><td>Évaluation et communication des déficiences</td><td>Pilotage</td><td>Constat et hypothèse</td><td>Formalisation insuffisante (D3) ; pas de plan correctif suivi (hypothèse).</td></tr>
+</table>
+<p style="font-size:10.5pt">Bilan : 7 constats, 2 constats et hypothèses, 8 hypothèses. Les intitulés doivent être confrontés au texte officiel du COSO avant toute citation.</p>
+</section>
+
+<!-- ============================== ANNEXE D ============================== -->
+<section class="chap">
+<h1>Annexe D – Matrice des acteurs</h1>
+<p>Cette matrice traduit le RACI (tableau 3.2) : « Réalise » regroupe les rôles R, « Valide » le rôle A, « Est informé » les rôles I (les rôles C, consultés, sont indiqués entre parenthèses).</p>
+<table>
+<caption>Tableau D.1 – Matrice Réalise / Valide / Est informé</caption>
+<tr><th style="width:24%">Décision / activité</th><th style="width:24%">Réalise</th><th style="width:21%">Valide</th><th>Est informé</th></tr>
+<tr><td>1. Réception de la demande</td><td>Chargé d’affaires</td><td>Direction commerciale</td><td>Fonction risques</td></tr>
+<tr><td>2. Constitution du dossier</td><td>Chargé d’affaires</td><td>Direction commerciale</td><td>(Fonction risques consultée)</td></tr>
+<tr><td>3. Vérification des pièces</td><td>Fonction risques (analyste)</td><td>Fonction risques (A/R)</td><td>DG ; (chargé d’affaires et dir. commerciale consultés)</td></tr>
+<tr><td>4. Analyse commerciale</td><td>Chargé d’affaires</td><td>Direction commerciale</td><td>Fonction risques ; (finance consultée)</td></tr>
+<tr><td>5. Analyse des risques</td><td>Fonction risques</td><td>Fonction risques (A/R)</td><td>Dir. commerciale ; (chargé d’affaires et finance consultés)</td></tr>
+<tr><td>6. Avis de la fonction risques</td><td>Fonction risques</td><td>Fonction risques (A/R)</td><td>Chargé d’affaires ; dir. commerciale ; DG</td></tr>
+<tr><td><b>7. Autorisation du crédit</b></td><td><b>DG / comité de crédit</b>, sur la base de l’avis des risques</td><td><b>DG / comité de crédit (A/R)</b></td><td>Contrôle interne ; (dir. commerciale, finance et risques consultées)</td></tr>
+<tr><td>8. Décaissement</td><td>Fonction finance</td><td>Fonction finance (A/R)</td><td>Chargé d’affaires ; dir. commerciale ; DG ; contrôle interne ; (risques consultés)</td></tr>
+<tr><td>9. Suivi des remboursements</td><td>Fonction finance</td><td>Fonction finance (A/R)</td><td>Dir. commerciale ; risques ; DG ; (chargé d’affaires consulté)</td></tr>
+<tr><td>10. Déclaration d’un incident</td><td>Chargé d’affaires ; fonction finance</td><td>Fonction risques</td><td>DG ; contrôle interne ; (dir. commerciale consultée)</td></tr>
+<tr><td>11. Traitement des anomalies</td><td>Dir. commerciale ; fonction finance</td><td>Fonction risques</td><td>DG ; (chargé d’affaires et contrôle interne consultés)</td></tr>
+<tr><td>12. Priorisation des corrections</td><td>Fonction risques</td><td>DG / comité de crédit</td><td>(Dir. commerciale, finance et contrôle interne consultés)</td></tr>
+<tr><td>13. Suivi des recommandations</td><td>Dir. commerciale ; finance ; contrôle interne</td><td>DG / comité de crédit</td><td>Chargé d’affaires ; (risques consultés)</td></tr>
+<tr><td>14. Révision des procédures</td><td>Fonction risques</td><td>DG / comité de crédit</td><td>(Dir. commerciale, finance et contrôle interne consultés)</td></tr>
+</table>
+</section>
+
+<!-- ============================== ANNEXE E ============================== -->
+<section class="chap">
+<h1>Annexe E – Check-list de conformité au livret</h1>
+<table>
+<caption>Tableau E.1 – Conformité aux consignes du livret et de la fiche projet 05/06</caption>
+<tr><th style="width:42%">Exigence</th><th style="width:38%">Où dans le dossier</th><th>Statut</th></tr>
+<tr><td>Corps du rapport de 12 à 16 pages, hors annexes</td><td>Introduction → conclusion</td><td>Respecté</td></tr>
+<tr><td>Page de garde : sujet, noms, groupe, filière, année</td><td>Page de garde</td><td>Groupe à compléter</td></tr>
+<tr><td>Résumé exécutif d’une page au plus</td><td>Résumé exécutif</td><td>Respecté</td></tr>
+<tr><td>Huit risques (crédit, liquidité, opérationnel) avec causes et conséquences</td><td>§ 2.2 ; annexe A</td><td>Respecté</td></tr>
+<tr><td>Cartographie P × G avec échelles et seuils expliqués</td><td>§ 1.4 ; § 2.3</td><td>Respecté</td></tr>
+<tr><td>Analyse des quatre fonctions et des conflits d’objectifs</td><td>§ 3.1 ; § 5.6</td><td>Respecté</td></tr>
+<tr><td>Schéma de gouvernance actuel et proposé</td><td>§ 3.3 (figure 3.1)</td><td>Respecté</td></tr>
+<tr><td>RACI : un seul A par activité, séparation des fonctions</td><td>§ 3.4 ; annexe D</td><td>Respecté</td></tr>
+<tr><td>Cinq composantes COSO ; textes marocains sous condition</td><td>§ 4.1 ; § 4.2 ; annexe C</td><td>Respecté</td></tr>
+<tr><td>Charte d’appétence qualitative, sans PD/LGD</td><td>§ 5.1</td><td>Respecté</td></tr>
+<tr><td>Au moins cinq contrôles organisationnels</td><td>§ 5.2 ; annexe B (huit contrôles)</td><td>Respecté</td></tr>
+<tr><td>Grille de vérification des dossiers</td><td>§ 5.3</td><td>Respecté</td></tr>
+<tr><td>Au moins cinq recommandations avec responsables et suivi</td><td>§ 5.4 (huit)</td><td>Respecté</td></tr>
+<tr><td>Plan d’action et indicateurs</td><td>§ 5.5</td><td>Respecté</td></tr>
+<tr><td>Articulation des deux enseignements</td><td>§ 5.6</td><td>Respecté</td></tr>
+<tr><td>Hypothèses signalées ; aucune donnée chiffrée inventée</td><td>§ 1.2 et tout le rapport</td><td>Respecté</td></tr>
+<tr><td>Tableaux et figures titrés et numérotés ; pages numérotées</td><td>Ensemble du document</td><td>Respecté</td></tr>
+<tr><td>Bibliographie au format APA 7</td><td>Références bibliographiques</td><td>Respecté</td></tr>
+<tr><td>Fichier Excel : registre, cartographie, classement, justifications</td><td>Fichier Credit_Horizon_Registre_Risques.xlsx</td><td>Livré séparément</td></tr>
+<tr><td>Note de décision d’une page pour la direction</td><td>Fichier Credit_Horizon_Note_de_decision.pdf</td><td>Livrée séparément</td></tr>
+<tr><td>Soutenance orale</td><td>Plan de présentation (10–12 diapositives, 12 min)</td><td>À préparer et répéter</td></tr>
+</table>
+</section>
+</body>
+</html>
