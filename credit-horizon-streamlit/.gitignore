@@ -2,3 +2,5 @@
 __pycache__/
 data/*.db
 .streamlit/secrets.toml
+data/plateforme_donnees.json
+.composant_plateforme/

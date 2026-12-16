@@ -86,3 +86,18 @@ powerbi/               guide, mesures DAX, script et jeu de données
 Données : les risques, contrôles, diagnostic COSO, RACI, charte, recommandations et plan d'action proviennent du rapport ;
 les anomalies, dossiers TPE, historiques et avancements sont **fictifs** (marqués « Démo »). Les seuils des ratios d'analyse
 des dossiers sont **indicatifs** (`core/analysis.py`, `THRESHOLDS`).
+
+## Nouvelle interface dans Streamlit, avec enregistrement sur le serveur
+
+```bash
+cd credit-horizon-streamlit
+python3 -m streamlit run plateforme_html.py      # puis http://localhost:8510
+```
+(ou double-clic sur `LANCER-PLATEFORME-MAC.command` / `LANCER-PLATEFORME-WINDOWS.bat`)
+
+- Affiche la nouvelle interface (`../credit_horizon_site.html`) en plein écran.
+- Chaque saisie (dossiers, risques, contrôles, anomalies, actions, brouillon, préférences) est écrite dans
+  `data/plateforme_donnees.json` sur l'ordinateur qui lance Streamlit. Elle est retrouvée après un rechargement,
+  un redémarrage de Streamlit ou depuis un autre navigateur.
+- Pour repartir des données de démonstration : arrêter Streamlit et supprimer `data/plateforme_donnees.json`
+  (ou utiliser la réinitialisation de la page Administration).
