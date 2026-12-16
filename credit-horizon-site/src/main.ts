@@ -1171,21 +1171,21 @@ function pAdmin() {
 }
 
 /* ================================================================ rendu */
-const PAGES: Record<string, () => string> = { overview: pOverview, activity: pActivity, portfolio: pPortfolio, risks: pRisks, credit: pCredit, dossiers: pDossiers, controls: pControls, actions: pActions, framework: pFramework, advisor: pAdvisor, learn: pLearn, admin: pAdmin, settings: pSettings };
+void pLearn; // page Cours retirée de la plateforme (demande du 16/12) ; le code reste disponible
+const PAGES: Record<string, () => string> = { overview: pOverview, activity: pActivity, portfolio: pPortfolio, risks: pRisks, credit: pCredit, dossiers: pDossiers, controls: pControls, actions: pActions, framework: pFramework, advisor: pAdvisor, admin: pAdmin, settings: pSettings };
 const MARK = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path d="M9 27c4-8.5 7.5-12.5 11-12.5S27 18.5 31 27" fill="none" stroke-width="2.8" stroke-linecap="round"/><path d="M8 31h24" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const route = () => { const p = location.hash.slice(1).split("/")[0]; return PAGES[p] ? p : "overview"; };
 
 type NavItem = [label: string, href: string, ic: string];
 const TREE: [string, string, NavItem[]][] = [
-  ["Accueil", "home", [["Vue d'ensemble", "#overview", "dashboard"], ["Activités récentes", "#activity", "history"]]],
+  ["Accueil", "home", [["Vue d'ensemble", "#overview", "dashboard"], ["Activités récentes", "#activity", "history"], ["Assistant", "#advisor", "sparkles"]]],
   ["Analyser un crédit", "filePlus", [["Nouveau dossier", "#dossiers/new", "filePlus"]]],
   ["Dossiers", "folder", [["Dossiers clients", "#dossiers", "folder"]]],
   ["Risques", "risk", [["Cartographie", "#risks/matrix", "grid"], ["Registre", "#risks/table", "table"], ["Simulations", "#credit/stress", "flask"], ["Portefeuille", "#credit/mesure", "briefcase"], ["Repères de marché", "#portfolio", "chart"]]],
   ["Contrôle interne", "shield", [["Contrôles", "#controls/fiches", "clipboard"], ["Anomalies", "#actions/anoms", "alert"], ["Recommandations", "#actions/recos", "list"], ["Gouvernance", "#framework", "scale"]]],
-  ["Cours", "learn", [["Cours", "#learn/projet", "book"], ["Quiz", "#learn/quiz", "bulb"], ["Assistant", "#advisor", "sparkles"]]],
 ];
 const BOTTOM: NavItem[] = [["Paramètres", "#settings", "settings"], ["Administration", "#admin", "users"]];
-const SHORTCUTS: NavItem[] = [TREE[0][2][0], TREE[1][2][0], TREE[2][2][0], TREE[3][2][0], TREE[3][2][1], TREE[3][2][2], TREE[4][2][0], TREE[4][2][1], TREE[5][2][2]];
+const SHORTCUTS: NavItem[] = [TREE[0][2][0], TREE[1][2][0], TREE[2][2][0], TREE[3][2][0], TREE[3][2][1], TREE[3][2][2], TREE[4][2][0], TREE[4][2][1], TREE[0][2][2]];
 
 function activeHref() {
   const cur = route();
@@ -1309,7 +1309,6 @@ function searchIndex(): Hit[] {
     ...state.controls.map((c) => ({ group: "Contrôles", label: `${c.id} · ${c.name}`, sub: `${c.nature} · ${c.status}`, href: "#controls/fiches" })),
     ...state.actions.map((a) => ({ group: "Actions", label: `${a.id} · ${a.title}`, sub: `${a.priority} · ${a.status} · ${a.owner}`, href: "#actions/plan" })),
     ...state.anomalies.map((a) => ({ group: "Anomalies", label: `${a.id} · ${String(a.nature).slice(0, 70)}`, sub: `${a.status} · ${a.severity}`, href: "#actions/anoms" })),
-    ...CONCEPTS.map((c) => ({ group: "Cours", label: c.title, sub: `${COURSES[c.course]}, ch. ${c.chap}`, href: `#learn/${c.course === "GR" ? "gr" : "ci"}` })),
     ...Object.values(GLOSSARY).map(([l, d]) => ({ group: tr("Glossaire"), label: l, sub: d, act: `data-act="help"` })),
   ];
 }
