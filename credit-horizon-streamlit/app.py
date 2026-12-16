@@ -1,117 +1,110 @@
-"""Crédit Horizon – nouvelle interface ouverte dans Streamlit, avec enregistrement des saisies sur le serveur.
+"""CRÉDIT HORIZON RISK INTELLIGENCE – application Streamlit (projet EMSI).
 
-Lancement : python3 -m streamlit run app.py   (puis http://localhost:8510)
-L'ancienne application (connexion par rôles) : python3 -m streamlit run app_classique.py
-
-La page affichée est ../credit_horizon_site.html (reconstruite par credit-horizon-site/build.mjs).
-Les calculs, règles métier (C01…), modes simplifié/expert, thème et arabe tournent dans la page.
-Chaque saisie (dossiers, risques, contrôles, anomalies, actions, brouillon, préférences, quiz)
-est envoyée à Streamlit, qui l'écrit dans data/plateforme_donnees.json. Au lancement suivant,
-même depuis un autre navigateur, la plateforme repart de ces données.
+Lancement : streamlit run app.py
+(Nouvelle interface : streamlit run plateforme_html.py)
 """
-import json
-import os
-import tempfile
 import time
-from pathlib import Path
 
 import streamlit as st
-import streamlit.components.v1 as components
 
-ICI = Path(__file__).resolve().parent
-SITE = ICI.parent / "credit_horizon_site.html"
-DONNEES = ICI / "data" / "plateforme_donnees.json"
-COMPOSANT = ICI / ".composant_plateforme"
+from core import auth, db, ui
+from core.advisor import status as ai_status
 
-st.set_page_config(page_title="Crédit Horizon", page_icon="🛡️", layout="wide", initial_sidebar_state="collapsed")
-st.markdown(
-    """<style>
-    header[data-testid="stHeader"], [data-testid="stToolbar"], footer, [data-testid="stSidebarCollapsedControl"] { display: none !important; }
-    .block-container, [data-testid="stMainBlockContainer"] { padding: 0 !important; max-width: 100% !important; }
-    [data-testid="stAppViewContainer"] { background: #f8fafc; }
-    iframe { display: block; border: 0; }
-    </style>""",
-    unsafe_allow_html=True,
-)
+st.set_page_config(page_title="CRÉDIT HORIZON · Risk Intelligence", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
+db.init()
+ui.inject_css()
 
-if not SITE.exists():
-    st.error(f"Fichier introuvable : {SITE}. Reconstruisez-le avec `node build.mjs` dans credit-horizon-site.")
+
+def login_page():
+    left, right = st.columns([1.15, 1], gap="large")
+    with left:
+        st.markdown(
+            """<div style="background:linear-gradient(135deg,#4a0f2e,#651a41 55%,#0d6047);border-radius:22px;padding:34px 30px;color:#fff;min-height:430px">
+            <div style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 64 64" width="44" height="44"><rect width="64" height="64" rx="14" fill="#83224f"/>
+            <path d="M12 42 Q32 14 52 42" fill="none" stroke="#ec7fae" stroke-width="5" stroke-linecap="round"/><path d="M8 46h48" stroke="#fce7f1" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="32" cy="24" r="5" fill="#f5a3c7"/></svg><div><b style="font-size:1.25rem;letter-spacing:.03em">CRÉDIT HORIZON</b>
+            <div style="font-size:.7rem;letter-spacing:.3em;color:#f5a3c7;font-weight:700">RISK INTELLIGENCE</div></div></div>
+            <h2 style="color:#fff;margin-top:46px;font-size:2rem;line-height:1.2">Maîtriser le risque,<br>accompagner la croissance des TPE.</h2>
+            <p style="color:#fce7f1;opacity:.85">Registre P × G, cartographie 5 × 5, diagnostic COSO 2013, contrôle interne, gouvernance RACI,
+            appétence au risque, assistant IA « Risk Advisor » et tableaux de bord Power BI.</p>
+            <p style="color:#a7f3d0;opacity:.7;font-size:.8rem;margin-top:40px">Projet EMSI · Génie Financier – Contrôle interne &amp; gestion des risques financiers</p></div>""",
+            unsafe_allow_html=True,
+        )
+    with right:
+        st.subheader("Connexion")
+        with st.form("login"):
+            email = st.text_input("Adresse e-mail", value=st.session_state.get("prefill", ""))
+            pwd = st.text_input("Mot de passe", type="password", value=db.SEED["demo_password"] if st.session_state.get("prefill") else "")
+            ok = st.form_submit_button("Se connecter", type="primary", use_container_width=True)
+        if ok:
+            tries = st.session_state.get("tries", 0)
+            if tries >= 5 and time.time() - st.session_state.get("last_try", 0) < 120:
+                st.error("Trop de tentatives. Réessayez dans deux minutes.")
+            else:
+                rows = db.query("select * from users where email = ?", [email.strip().lower()])
+                u = rows[0] if rows else None
+                if u and u["active"] and auth.check_password(pwd, u["password_hash"]):
+                    st.session_state.user = {k: u[k] for k in ("id", "email", "name", "role")}
+                    st.session_state.tries = 0
+                    db.audit(st.session_state.user, "Connexion", "Session", str(u["id"]))
+                    st.rerun()
+                else:
+                    st.session_state.tries = tries + 1
+                    st.session_state.last_try = time.time()
+                    st.error("Identifiants incorrects ou compte désactivé.")
+        st.markdown(f'<div class="ch-demo"><b>Comptes de démonstration</b> – mot de passe commun : <code>{db.SEED["demo_password"]}</code><br>'
+                    "Cliquez sur un rôle pour pré-remplir le formulaire.</div>", unsafe_allow_html=True)
+        cols = st.columns(2)
+        for i, u in enumerate(db.SEED["demo_users"]):
+            if cols[i % 2].button(auth.ROLES[u["role"]], key=f"demo_{u['role']}", use_container_width=True):
+                st.session_state.prefill = u["email"]
+                st.rerun()
+
+
+if not ui.user():
+    login_page()
     st.stop()
 
-# Pont entre la page et Streamlit (protocole des composants Streamlit, sans bibliothèque externe).
-# 1. La page attend les données enregistrées sur le serveur et les place dans son stockage local.
-# 2. Elle démarre ensuite l'application.
-# 3. Chaque écriture « credit-horizon-* » est renvoyée à Streamlit (regroupée toutes les 0,4 s).
-PONT = """<script>
-(function () {
-  var PREFIX = "credit-horizon", started = false, timer = null, rev = 0;
-  function send(type, extra) { var m = { isStreamlitMessage: true, type: type }; for (var k in extra) m[k] = extra[k]; window.parent.postMessage(m, "*"); }
-  function snapshot() { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(PREFIX) === 0) o[k] = localStorage.getItem(k); } return o; }
-  function push() { timer = null; send("streamlit:setComponentValue", { value: { rev: Date.now() + "-" + (++rev), data: snapshot() }, dataType: "json" }); }
-  function schedule() { if (started && !timer) timer = setTimeout(push, 400); }
-  var set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
-  Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (String(k).indexOf(PREFIX) === 0) schedule(); };
-  Storage.prototype.removeItem = function (k) { del.call(this, k); if (String(k).indexOf(PREFIX) === 0) schedule(); };
-  window.addEventListener("message", function (e) {
-    var d = e.data; if (!d || d.type !== "streamlit:render" || started) return;
-    var a = d.args || {}, saved = a.donnees;
-    if (saved && typeof saved === "object") {
-      Object.keys(snapshot()).forEach(function (k) { if (!(k in saved)) del.call(localStorage, k); });
-      Object.keys(saved).forEach(function (k) { set.call(localStorage, k, saved[k]); });
-    }
-    send("streamlit:setFrameHeight", { height: a.hauteur || 900 });
-    var s = document.createElement("script"); s.textContent = document.getElementById("app-js").textContent; document.body.appendChild(s);
-    started = true;
-    if (!saved) schedule();
-  });
-  send("streamlit:componentReady", { apiVersion: 1 });
-})();
-</script>"""
+u = ui.user()
+P = lambda path, title, icon, default=False: st.Page(path, title=title, icon=icon, default=default)  # noqa: E731
+pages = {
+    "Pilotage": [
+        P("views/dashboard.py", "Dashboard exécutif", "📊", True),
+        P("views/powerbi.py", "Power BI", "📈"),
+    ],
+    "Risques": [
+        P("views/registre.py", "Registre des risques", "📋"),
+        P("views/cartographie.py", "Cartographie", "🟥"),
+        P("views/dossiers.py", "Dossiers TPE", "📁"),
+        P("views/appetence.py", "Appétence au risque", "🎯"),
+    ],
+    "Contrôle interne": [
+        P("views/coso.py", "Diagnostic COSO", "🏛️"),
+        P("views/controles.py", "Fiches de contrôle", "🛡️"),
+        P("views/suivi.py", "Suivi & anomalies", "🧾"),
+        P("views/gouvernance.py", "Gouvernance RACI", "🧭"),
+    ],
+    "Intelligence": [
+        P("views/assistant.py", "Risk Advisor IA", "✨"),
+        P("views/rapports.py", "Rapports & exports", "📥"),
+    ],
+}
+if auth.can(u["role"], "audit.view"):
+    pages["Intelligence"].append(P("views/administration.py", "Administration", "⚙️"))
 
+_ICI = __import__("pathlib").Path(__file__).resolve().parent
+st.logo(str(_ICI / "assets" / "logo.svg"), size="large", icon_image=str(_ICI / "assets" / "icon.svg"))
+nav = st.navigation(pages, expanded=True)
+with st.sidebar:
+    st.divider()
+    st.markdown(f"**{u['name']}**  \n{auth.ROLES[u['role']]}")
+    a = ai_status()
+    st.caption(f"IA : {'Claude · ' + a['model'] if a['provider'] == 'anthropic' else 'moteur local (aucune clé API)'}")
+    if st.button("Se déconnecter", use_container_width=True):
+        st.session_state.clear()
+        st.rerun()
 
-def preparer_composant() -> Path:
-    """Copie la page dans un dossier de composant, l'application ne démarrant qu'après le chargement des données."""
-    html = SITE.read_text(encoding="utf-8")
-    debut = html.rindex("<script>")
-    fin = html.rindex("</script>")
-    js = html[debut + len("<script>"):fin]
-    page = html[:debut] + '<script type="text/plain" id="app-js">' + js + "</script>" + PONT + html[fin + len("</script>"):]
-    COMPOSANT.mkdir(exist_ok=True)
-    cible = COMPOSANT / "index.html"
-    if not cible.exists() or cible.read_text(encoding="utf-8") != page:
-        cible.write_text(page, encoding="utf-8")
-    return COMPOSANT
-
-
-def lire_donnees():
-    try:
-        return json.loads(DONNEES.read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError):
-        return None
-
-
-def ecrire_donnees(data: dict) -> None:
-    """Écriture atomique : un fichier temporaire remplace l'ancien, jamais de fichier à moitié écrit."""
-    DONNEES.parent.mkdir(exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=DONNEES.parent, prefix=".plateforme-", suffix=".json")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False)
-    os.replace(tmp, DONNEES)
-
-
-plateforme = components.declare_component("credit_horizon_plateforme", path=str(preparer_composant()))
-
-hauteur = st.query_params.get("h", "900")
-hauteur = int(hauteur) if str(hauteur).isdigit() else 900
-
-# Les données du serveur ne sont envoyées qu'au premier affichage de la séance.
-premier = "ch_charge" not in st.session_state
-st.session_state["ch_charge"] = True
-retour = plateforme(donnees=lire_donnees() if premier else None, hauteur=hauteur, key="plateforme", default=None)
-
-if isinstance(retour, dict) and retour.get("rev") and retour["rev"] != st.session_state.get("ch_rev"):
-    st.session_state["ch_rev"] = retour["rev"]
-    data = retour.get("data") or {}
-    if isinstance(data, dict) and all(isinstance(k, str) and k.startswith("credit-horizon") and isinstance(v, str) for k, v in data.items()):
-        ecrire_donnees(data)
-        st.session_state["ch_sauve"] = time.strftime("%H:%M:%S")
+ui.demo_banner()
+ui.flush_toast()
+nav.run()
+st.caption("CRÉDIT HORIZON RISK INTELLIGENCE · Projet EMSI · Aide à la décision : aucune décision d'octroi automatique.")
