@@ -1,0 +1,175 @@
+1
+00:00:00,500 --> 00:00:00,784
+Bonjour.
+
+2
+00:00:00,834 --> 00:00:05,466
+Nous vous présentons Crédit Horizon, une plateforme de gestion des risques de crédit destinée
+
+3
+00:00:05,516 --> 00:00:06,134
+aux TPE.
+
+4
+00:00:06,184 --> 00:00:10,147
+On se connecte avec un compte de démonstration, ici le profil Administrateur.
+
+5
+00:00:09,297 --> 00:00:12,215
+Le Dashboard exécutif donne la vue d'ensemble.
+
+6
+00:00:12,265 --> 00:00:13,911
+Le message clé :
+
+7
+00:00:13,961 --> 00:00:18,998
+la croissance reste possible si l'octroi est encadré par des règles explicites.
+
+8
+00:00:19,048 --> 00:00:24,934
+On voit les trois risques prioritaires, avec en tête R03, la dégradation du portefeuille
+
+9
+00:00:24,984 --> 00:00:30,869
+sous pression des volumes, de score 20, puis la principale faiblesse de contrôle et
+
+10
+00:00:30,919 --> 00:00:32,989
+l'action recommandée à la direction.
+
+11
+00:00:32,139 --> 00:00:39,439
+Le registre des risques recense les huit risques, de R01 à R08.
+
+12
+00:00:39,489 --> 00:00:48,014
+Chaque risque est coté en probabilité fois gravité, avec sa catégorie, son responsable et
+
+13
+00:00:48,064 --> 00:00:49,239
+ses contrôles.
+
+14
+00:00:48,389 --> 00:00:54,634
+La cartographie place ces risques sur une matrice cinq par cinq.
+
+15
+00:00:54,684 --> 00:00:59,211
+En haut à droite, la zone critique :
+
+16
+00:00:59,261 --> 00:01:00,928
+R03 et R07.
+
+17
+00:01:00,978 --> 00:01:05,506
+La fiche à droite détaille chaque risque sélectionné.
+
+18
+00:01:04,656 --> 00:01:10,508
+Le module Dossiers TPE analyse chaque demande de crédit :
+
+19
+00:01:10,558 --> 00:01:14,639
+complétude des pièces, informations manquantes et incohérences.
+
+20
+00:01:14,689 --> 00:01:21,721
+La plateforme aide à la décision, mais ne prend aucune décision d'octroi.
+
+21
+00:01:20,871 --> 00:01:31,240
+La charte d'appétence au risque fixe ce que Crédit Horizon accepte, accepte sous conditions,
+
+22
+00:01:31,290 --> 00:01:32,728
+ou refuse.
+
+23
+00:01:32,778 --> 00:01:37,938
+C'est le cadre que la direction valide.
+
+24
+00:01:37,088 --> 00:01:45,620
+Le diagnostic COSO 2013 évalue les cinq composantes et les dix-sept principes.
+
+25
+00:01:45,670 --> 00:01:54,203
+Sept principes sont jugés déficients, deux partiels, et huit restent à évaluer.
+
+26
+00:01:53,353 --> 00:01:59,837
+Les fiches de contrôle décrivent chaque contrôle :
+
+27
+00:01:59,887 --> 00:02:03,920
+objectif, procédure, responsable et fréquence.
+
+28
+00:02:03,970 --> 00:02:10,454
+La matrice montre quels contrôles couvrent quels risques.
+
+29
+00:02:09,604 --> 00:02:19,670
+Le suivi relie chaque recommandation à une action, un responsable et une échéance.
+
+30
+00:02:19,720 --> 00:02:26,674
+L'avancement moyen du plan est de trente pour cent.
+
+31
+00:02:25,824 --> 00:02:36,665
+La matrice RACI répartit les responsabilités pour chaque activité du processus de crédit, afin
+
+32
+00:02:36,715 --> 00:02:42,888
+de bien séparer les tâches et les délégations.
+
+33
+00:02:42,038 --> 00:02:45,250
+Risk Advisor est l'assistant d'analyse.
+
+34
+00:02:45,300 --> 00:02:50,468
+On lui pose une question, par exemple :
+
+35
+00:02:50,518 --> 00:02:56,340
+pourquoi R03 est-il le risque le plus critique ?
+
+36
+00:02:56,390 --> 00:03:03,515
+Il répond uniquement à partir des données de la plateforme :
+
+37
+00:03:03,565 --> 00:03:08,734
+causes, conséquences, score, et la chaîne de recommandation.
+
+38
+00:03:07,884 --> 00:03:14,727
+Les données sont aussi prêtes pour Power BI :
+
+39
+00:03:14,777 --> 00:03:23,151
+un modèle en étoile, un classeur Excel et les mesures DAX.
+
+40
+00:03:22,301 --> 00:03:29,873
+Enfin, tous les rapports se téléchargent en un clic :
+
+41
+00:03:29,923 --> 00:03:36,733
+rapport complet, synthèse exécutive, rapport COSO et registre Excel.
+
+42
+00:03:35,883 --> 00:03:43,133
+Crédit Horizon permet ainsi de maîtriser le risque tout en accompagnant la croissance des
+
+43
+00:03:43,183 --> 00:03:43,654
+TPE.
+
+44
+00:03:43,704 --> 00:03:45,740
+Merci de votre attention.

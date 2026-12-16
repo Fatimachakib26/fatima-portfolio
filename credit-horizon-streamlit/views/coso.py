@@ -1,3 +1,4 @@
+import html
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -25,7 +26,7 @@ with b.container(border=True):
         m[i].metric(lab, int(cnt.get(lab, 0)))
     st.caption(f"Constats (faits du cas) : {int(prin.nature.str.startswith('Constat').sum())} · Hypothèses à vérifier : {int((prin.nature == 'Hypothèse à vérifier').sum())}")
     colors = {"Déficient": "#fecaca", "Partiel": "#fde68a", "Satisfaisant": "#bbf7d0", "Non évalué": "#e2e8f0"}
-    st.markdown(" ".join(f"<span title='{p.title} : {p.assessment}' style='display:inline-block;margin:2px;padding:6px 8px;border-radius:8px;"
+    st.markdown(" ".join(f"<span title=\"{html.escape(f'{p.title} : {p.assessment}', quote=True)}\" style='display:inline-block;margin:2px;padding:6px 8px;border-radius:8px;"
                          f"font-weight:700;font-size:.78rem;background:{colors[p.assessment]}'>{p.id}</span>" for p in prin.itertuples()), unsafe_allow_html=True)
 
 tabs = st.tabs([f"{c.id}. {c.name}" for c in comps.itertuples()])
