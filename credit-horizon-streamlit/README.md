@@ -12,7 +12,7 @@ cd credit-horizon-streamlit
 python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-streamlit run app.py               # http://localhost:8510
+streamlit run app_classique.py     # ancienne interface (connexion par rôles), http://localhost:8510
 ```
 
 Comptes de démonstration (mot de passe commun `Horizon2026!`) — boutons de pré-remplissage sur la page de connexion :
@@ -64,14 +64,15 @@ La clé reste côté serveur. Sans clé, l'assistant répond avec le moteur d'an
 
 ## Déploiement gratuit (Streamlit Community Cloud)
 
-1. share.streamlit.io → **New app** → dépôt `fatima-portfolio`, fichier principal `credit-horizon-streamlit/app.py`.
+1. share.streamlit.io → **New app** → dépôt `fatima-portfolio`, fichier principal `credit-horizon-streamlit/app.py` (nouvelle interface ; l'ancienne est `app_classique.py`).
 2. **Advanced settings → Secrets** : coller le contenu de `secrets.toml`.
 3. Déployer. La base SQLite est recréée avec les données de démonstration à chaque redémarrage du serveur.
 
 ## Architecture
 
 ```
-app.py                 connexion, navigation, rôles
+app.py                 nouvelle interface (page HTML + enregistrement sur le serveur)
+app_classique.py       ancienne interface : connexion, navigation, rôles
 core/scoring.py        méthode P × G et seuils du rapport
 core/analysis.py       moteur d'analyse des dossiers TPE (aucune décision d'octroi)
 core/db.py             SQLite, schéma, données du rapport (core/seed.json)
@@ -91,7 +92,7 @@ des dossiers sont **indicatifs** (`core/analysis.py`, `THRESHOLDS`).
 
 ```bash
 cd credit-horizon-streamlit
-python3 -m streamlit run plateforme_html.py      # puis http://localhost:8510
+python3 -m streamlit run app.py      # puis http://localhost:8510 (plateforme_html.py est un alias)
 ```
 (ou double-clic sur `LANCER-PLATEFORME-MAC.command` / `LANCER-PLATEFORME-WINDOWS.bat`)
 
