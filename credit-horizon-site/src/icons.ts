@@ -5,7 +5,7 @@ import {
   ChevronLeft, ChevronRight, ChevronDown, PanelLeftClose, PanelLeftOpen, Plus, Download, ExternalLink, X, Menu, Check, Lock, Sun, Moon,
   Monitor, Languages, Info, ArrowRight, ArrowLeft, ArrowUpDown, Pencil, Trash2, Save, Wand2, CircleCheck, CircleAlert, CircleX, Clock,
   FileText, Building2, Wallet, Paperclip, ClipboardCheck, Keyboard, Gauge, Lightbulb, Send, RotateCcw, Upload, Eye, Layers, Brain,
-  Activity, Target, ChartPie, User,
+  Activity, Target, ChartPie, User, Presentation, Play,
 } from "lucide";
 
 type Node = [string, Record<string, string | number>, Node[]?];
@@ -18,7 +18,7 @@ const SET: Record<string, any> = {
   lang: Languages, info: Info, arrowR: ArrowRight, arrowL: ArrowLeft, sort: ArrowUpDown, edit: Pencil, trash: Trash2, save: Save, wand: Wand2,
   ok: CircleCheck, warn: CircleAlert, bad: CircleX, clock: Clock, file: FileText, building: Building2, wallet: Wallet, clip: Paperclip,
   clipboard: ClipboardCheck, keyboard: Keyboard, gauge: Gauge, bulb: Lightbulb, send: Send, reset: RotateCcw, upload: Upload, eye: Eye,
-  layers: Layers, brain: Brain, activity: Activity, target: Target, pie: ChartPie, user: User,
+  layers: Layers, brain: Brain, activity: Activity, target: Target, pie: ChartPie, user: User, present: Presentation, play: Play,
 };
 
 const attrs = (a: Record<string, string | number>) => Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(" ");

@@ -69,7 +69,7 @@ const status = (s: string) => `<span class="st ${STATUS_TONE[s] ?? (s.startsWith
 const ids = (v: unknown) => splitIds(v).map((x) => `<span class="ref">${esc(x)}</span>`).join("");
 
 const ALIAS: Record<string, string> = {
-  overview: "dashboard", portfolio: "chart", learn: "learn", risks: "risk", credit: "wallet", dossiers: "folder", controls: "shield", actions: "list",
+  overview: "dashboard", synthese: "target", presentation: "present", portfolio: "chart", learn: "learn", risks: "risk", credit: "wallet", dossiers: "folder", controls: "shield", actions: "list",
   framework: "scale", advisor: "sparkles", admin: "users", down: "download", settings: "settings", activity: "history",
 };
 const icon = (k: string, cls = "") => lucide(ALIAS[k] ?? k, cls);
@@ -101,7 +101,7 @@ function record(action: string, entity: string, id: string, details = "") {
 }
 
 /* ================================================================ état d'interface */
-const ui: any = { step: 1, errors: {}, closed: {}, restored: 0, quiz: { filter: "all", i: 0, show: false }, resid: false, stress: { ...NO_STRESS }, sel: null, view: "table", filter: "", cat: "", dossier: null, draft: null, tab: {}, chat: [] as Row[], busy: false, ai: false, names: {} };
+const ui: any = { tour: null, step: 1, errors: {}, closed: {}, restored: 0, quiz: { filter: "all", i: 0, show: false }, resid: false, stress: { ...NO_STRESS }, sel: null, view: "table", filter: "", cat: "", dossier: null, draft: null, tab: {}, chat: [] as Row[], busy: false, ai: false, names: {} };
 const tab = (page: string, def: string) => ui.tab[page] ?? def;
 
 /* ---------------------------------------------------------------- préférences (cet appareil) */
@@ -148,6 +148,10 @@ const term = (k: string, label?: string) => {
   const [l, d] = GLOSSARY[k];
   return `<span class="term" tabindex="0" role="note" aria-label="${esc(`${label ?? l} : ${d}`)}">${label ?? l}<span class="tip" aria-hidden="true">${esc(d)}</span></span>`;
 };
+/** Origine des données : réelles (SBA, États-Unis, USD) ou simulées (portefeuille marocain fictif, MAD). */
+const srcTag = (k: "real" | "sim") => k === "real"
+  ? `<span class="src real">${icon("check")}Données réelles · SBA, États-Unis (USD)</span>`
+  : `<span class="src sim">${icon("flask")}Simulation · portefeuille marocain fictif (MAD)</span>`;
 const demo = (r?: Row) => (r?.is_demo ? `<span class="demo-tag" title="Donnée de démonstration">${tr("Démo")}</span>` : "");
 
 /* ================================================================ briques d'interface */
@@ -366,8 +370,8 @@ function pOverview() {
     ...(can("anom.create") ? [["alert", "Déclarer une anomalie", "Le jour de sa détection (C04)", `data-act="anom-new"`] as [string, string, string, string]] : []),
     ["download", "Exporter les données", "CSV et sauvegarde complète", `href="#admin/data"`],
   ];
-  return `<section class="hero"><div><p class="eyebrow">${new Date().toLocaleDateString(prefs.lang === "ar" ? "ar-MA" : "fr-FR", { weekday: "long", day: "numeric", month: "long" })}</p>
-      <h1>${hello}${name ? `, ${esc(name)}` : ""}</h1><p class="lead">${lead}</p></div>
+  return `<section class="hero"><div><p class="eyebrow">${new Date().toLocaleDateString(prefs.lang === "ar" ? "ar-MA" : "fr-FR", { weekday: "long", day: "numeric", month: "long" })}${name ? ` · ${hello}, ${esc(name)}` : ""}</p>
+      <h1>${tr("Tableau de bord stratégique des risques")}</h1><p class="lead">${lead}</p></div>
       <div class="hero-a"><button class="btn primary lg" data-act="dos-new">${icon("filePlus")}<span>${tr("Analyser un crédit")}</span></button></div></section>
     <div class="kpis four">
       ${kpi("Risques critiques", `${k.critical}<em>/${k.total}</em>`, `${k.high} élevés · score moyen ${k.avgScore.toFixed(1).replace(".", ",")}/25`, k.critical ? "red" : "green",
@@ -473,7 +477,7 @@ function pPortfolio() {
       ${panel("Réconciliation", `<div class="recon"><div><strong>${n0(LOANS.rows)}</strong><span>lignes brutes</span></div><b>=</b><div><strong>${n0(LOANS.rows - 1146)}</strong><span>lignes retenues</span></div><b>+</b><div><strong>1 146</strong><span>lignes rejetées</span></div></div>
         <div class="grid g-1-1">${table(["Règle", "Motif du rejet", "Lignes"], [["R02", "Doublon exact d'une ligne précédente", "1 136"], ["R07", "Prêt passé en perte sans date de passage en perte", "10"]], { num: [2] })}
         ${table(["Population", "Prêts", "Traitement"], [["Dénoués : remboursés ou passés en perte", n0(O.loans_resolved), "base des taux"], ["En cours, issue non publiée (EXEMPT)", n0(O.loans_active_undisclosed), "exclus : issue inconnue"], ["Non décaissés : annulés ou engagés", n0(LOANS.rows - 1146 - O.loans_funded), "exclus : aucun risque porté"]], { num: [1] })}</div>`)}`;
-  return head(tr("Repères de marché"), "Données publiques et vérifiables de défaut sur les prêts aux petites entreprises, utilisées comme repère externe pour coter les risques du registre.",
+  return head(tr("Repères de marché"), `${srcTag("real")} Données publiques et vérifiables de défaut sur les prêts aux petites entreprises, utilisées comme repère externe pour coter les risques du registre.`,
     `<button class="btn ghost" data-act="exp-marts">${icon("down")} Données (CSV)</button>`, `Source officielle · U.S. Small Business Administration · situation au ${fdate(O.as_of)}`) +
     tabs("portfolio", [["analyse", "Analyse"], ["source", "Source et méthode"]], t) + body;
 }
@@ -604,7 +608,7 @@ function pCredit() {
       </div><div class="dlg-a left">${[["Récession modérée", "1.5|0.05||1|0"], ["Récession sévère", "2|0.1||1|0"], ["Crise du BTP", "1|0|Construction|2.5|0"], ["Défaut d'un client de 5 M MAD", "1|0||1|5000000"], ["Aucun choc", "1|0||1|0"]].map(([l, v]) => btn(l, "stress-preset", `data-v="${v}"`, "ghost sm")).join("")}</div>`,
       { sub: "Mesurer l'impact d'un défaut ou d'une dégradation sur le portefeuille et ajuster les provisions." }) +
       panel("Impact sur les provisions", `<div id="stress-res">${stressResult()}</div>`) +
-      note(`<div><b>Lien avec le cours.</b> Les provisions de base couvrent la <b>perte attendue</b> (EL = PD × LGD × EAD). La dotation supplémentaire d'un scénario sévère illustre la <b>perte inattendue</b>, qui relève des fonds propres. Une récession est un <b>risque systématique</b> (non diversifiable) ; le défaut d'un seul client est un <b>risque spécifique</b>.</div>`, "ok");
+      note(`<div><b>Lien avec le cours.</b> Les provisions de base couvrent la <b>perte attendue</b> (EL = PD × LGD × EAD). La dotation supplémentaire d'un scénario sévère mesure l'<b>augmentation des provisions sous stress</b>. Une récession est un <b>risque systématique</b> (non diversifiable) ; le défaut d'un seul client est un <b>risque spécifique</b>.</div>`, "ok");
   } else if (t === "params") {
     const rows = (tbl: string, keyLabel: (r: Row) => string) => (T[tbl] as Row[]).filter((x) => x.resolved >= 100).map((x) => [esc(keyLabel(x)), n0(x.loans), pct(x.default_rate, 2), `<b>${pctp(x.pd_annual)}</b>`, pct(x.lgd, 1)]);
     body = `<div class="grid g-1-1">${panel("Par secteur", table(["Secteur", "Prêts", "PD vie du prêt", "PD 12 mois", "LGD"], rows("by_sector", (x) => x.sector), { num: [1, 2, 3, 4] }), { sub: "Secteurs d'au moins 100 prêts dénoués." })}
@@ -624,7 +628,7 @@ function pCredit() {
     body = panel("Fiche de rôle : analyste risque crédit", table(["Critère", "Analyste risque crédit", "Dans Crédit Horizon"], ANALYST_ROLE.map(([k, v]) => [`<b>${esc(k)}</b>`, esc(v), `<small>${esc(where[k] ?? "")}</small>`]))) +
       note(`<div><b>En résumé.</b> L'analyste risque crédit se demande « Quel est le risque ? », et comment le maîtriser. Il éclaire la décision par un avis indépendant ; il ne la prend pas : l'autorisation relève de l'instance délégataire (contrôle C02, matrice RACI).</div>`, "ok");
   }
-  return head(t === "stress" ? tr("Simulations") : tr("Portefeuille"), t === "stress" ? `Que se passe-t-il si l'économie se dégrade ? Faites varier le scénario : l'effet sur les pertes et les provisions s'affiche aussitôt (${term("stress")}).` : `Mesure du risque de non-remboursement : ${term("pd")}, ${term("lgd")}, ${term("ead")}, ${term("el", "pertes attendues")} et provisions ${term("ifrs9")}.`,
+  return head(t === "stress" ? tr("Simulations") : tr("Portefeuille"), srcTag("sim") + " " + (t === "stress" ? `Que se passe-t-il si l'économie se dégrade ? Faites varier le scénario : l'effet sur les pertes et les provisions s'affiche aussitôt (${term("stress")}).` : `Mesure du risque de non-remboursement : ${term("pd")}, ${term("lgd")}, ${term("ead")}, ${term("el", "pertes attendues")} et provisions ${term("ifrs9")}.`) + " Les PD et LGD sont calibrées sur les données réelles SBA.",
     `<button class="btn ghost" data-act="exp-el">${icon("down")} CSV</button>`) +
     tabs("credit", [["mesure", "Pertes attendues"], ["stress", "Stress test"], ["params", "Paramètres PD · LGD"], ["role", "Analyste risque crédit"]], t) + body;
 }
@@ -1023,7 +1027,7 @@ function elDiagram() {
     ${svgText(906, 118, "stade 1 : EL 12 mois", { s: 11 })}${svgText(906, 133, "stade 2 : EL sur la vie", { s: 11 })}${svgText(906, 148, "stade 3 : LGD × encours", { s: 11 })}
     ${box(196, 170, 336, 56, red, ["Choc systématique (récession sévère)", "PD × 2, LGD + 10 points"])}
     <line x1="532" y1="198" x2="590" y2="198" stroke="currentColor" stroke-width="1.6" marker-end="url(#el)"/>
-    ${box(594, 170, 170, 56, red, ["Perte inattendue", `+${mmad(sev.provision - e.provision)}`])}
+    ${box(594, 170, 170, 56, red, ["Hausse des provisions sous stress", `+${mmad(sev.provision - e.provision)}`])}
     <line x1="764" y1="198" x2="818" y2="198" stroke="currentColor" stroke-width="1.6" marker-end="url(#el)"/>${svgText(791, 190, "couverte", { s: 10.5 })}
     ${box(822, 170, 168, 56, red, ["Fonds propres", "capacité d'absorption"])}
     ${svgText(100, 205, "Stress test", { w: 700, s: 12, c: red })}</svg>
@@ -1171,21 +1175,104 @@ function pAdmin() {
 }
 
 /* ================================================================ rendu */
+/* ================================================================ synthèse de direction */
+const mmad2 = (v: number) => `${(v / 1e6).toFixed(2).replace(".", ",")} M MAD`;
+const SEVERE: Stress = { pdMult: 2, lgdAdd: 0.1, sector: "", sectorMult: 1, singleDefault: 0 };
+function pSynthese() {
+  const s = snapshot(), k = computeKpis(s as any);
+  const top = [...s.risks].sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, 3);
+  const topIds = new Set(top.map((r) => r.id));
+  const weak = s.controls.filter((c) => c.status !== "Opérationnel" && splitIds(c.risk_ids).some((id) => topIds.has(id)));
+  const open = s.anomalies.filter((a) => a.status !== "Clôturée");
+  const late = open.filter((a) => a.due_on && a.due_on < today());
+  const plan = s.actions.filter((a) => a.status !== "Terminé");
+  const recos = s.recommendations.filter((r) => topIds.has(r.risk_id));
+  const b = evaluate(state.portfolio as Segment[]), st = evaluate(state.portfolio as Segment[], SEVERE);
+  const up = st.provision - b.provision, upPct = up / (b.provision || 1);
+  const withRes = s.risks.filter((r) => resid(r));
+  const avgCut = withRes.reduce((t, r) => t + (r.score - resid(r)!) / r.score, 0) / Math.max(1, withRes.length);
+  const crit = s.risks.filter((r) => r.level === "Critique");
+  return head(tr("Synthèse de direction"), "Ce que la direction de Crédit Horizon doit décider, en une page. Tous les chiffres sont calculés à partir des données de la plateforme.",
+      `<a class="btn ghost" href="#risks/matrix">${icon("grid")}<span>Cartographie</span></a><button class="btn ghost" data-act="print">${icon("download")}<span>Imprimer</span></button>`) +
+    `<section class="exec"><p class="eyebrow">En 30 secondes</p><ol>
+      <li><b>${crit.length} risque${crit.length > 1 ? "s" : ""} critique${crit.length > 1 ? "s" : ""}</b> (${crit.map((r) => r.id).join(", ") || "aucun"}) dépasse${crit.length > 1 ? "nt" : ""} l'appétence au risque. Les trois priorités : ${top.map((r) => `${esc(r.title)} (${r.id}, ${r.score}/25)`).join(" ; ")}.</li>
+      <li><b>${k.operationalControls} contrôle${k.operationalControls > 1 ? "s" : ""} sur ${k.totalControls}</b> fonctionne${k.operationalControls > 1 ? "nt" : ""} déjà : ${weak.length} contrôle${weak.length > 1 ? "s" : ""} couvrant ces priorités ${weak.length > 1 ? "sont" : "est"} à mettre en service.</li>
+      <li><b>${open.length} anomalie${open.length > 1 ? "s" : ""} ouverte${open.length > 1 ? "s" : ""}</b>, dont ${late.length} en retard, et ${plan.length} action${plan.length > 1 ? "s" : ""} du plan restent à mener.</li>
+      <li>Une <b>récession sévère</b> ferait passer les provisions de ${mmad2(b.provision)} à ${mmad2(st.provision)} : <b>+${mmad2(up)} (+${pct(upPct, 2)})</b> <span class="small">(simulation, portefeuille fictif en MAD)</span>.</li>
+      <li>Une fois les contrôles en service, le score des risques baisserait en moyenne de <b>${pct(avgCut, 0)}</b> <span class="small">(objectif visé, non encore atteint)</span>.</li></ol></section>` +
+    `<div class="grid g-1-1">` +
+      panel(`${icon("risk")} Les 3 risques prioritaires`, `<ol class="prio-list">${top.map((r) => `<li><div class="pl-h"><span class="ref">${r.id}</span><b>${esc(r.title)}</b>${level(r.level, r.score)}</div><p>${esc(r.recommendation)}</p><small>Responsable : ${esc(r.owner)} · contrôles ${esc(r.control_ids || "aucun")}</small></li>`).join("")}</ol>`) +
+      `<div>` +
+        panel(`${icon("shield")} Contrôles à renforcer`, weak.length ? table(["Contrôle", "Statut", "Responsable", "Risques"], weak.map((c) => [`<span class="ref">${c.id}</span> ${esc(c.name)}`, `<span class="tag ${c.status === "En déploiement" ? "warn" : "bad"}">${esc(c.status)}</span>`, esc(c.owner), esc(c.risk_ids)])) : `<div class="empty">${icon("ok")} Tous les contrôles des risques prioritaires sont opérationnels.</div>`, { sub: "Contrôles non encore opérationnels qui couvrent les trois risques prioritaires." }) +
+        panel(`${icon("alert")} Anomalies nécessitant une intervention`, open.length ? table(["Anomalie", "Responsable", "Échéance", "Statut"], open.map((a) => [`<span class="ref">${a.id}</span> ${esc(String(a.nature).slice(0, 70))}${String(a.nature).length > 70 ? "…" : ""}`, esc(a.owner), `${fdate(a.due_on)}${late.includes(a) ? ` <span class="tag bad">En retard</span>` : ""}`, esc(a.status)])) : `<div class="empty">${icon("ok")} Aucune anomalie ouverte.</div>`) +
+      `</div></div>` +
+    panel(`${icon("list")} Plan d'action : responsables et échéances`, table(["Priorité", "Action", "Responsable", "Échéance", "Avancement"], plan.map((a) => [`<span class="tag ${a.priority === "P1" ? "bad" : a.priority === "P2" ? "warn" : ""}">${esc(a.priority)}</span>`, `<span class="ref">${a.id}</span> ${esc(a.title)}`, esc(a.owner), esc(a.due), `${meter(Number(a.progress) || 0, 100)} ${Number(a.progress) || 0} %`])), { sub: `${plan.length} action(s) non terminée(s), de la plus prioritaire à la moins prioritaire.` }) +
+    `<div class="grid g-1-1">` +
+      panel(`${icon("target")} Avant / après contrôle`, `<div class="ba">${s.risks.map((r) => { const a = resid(r); return `<div class="ba-r"><span class="ba-l"><span class="ref">${r.id}</span> ${esc(r.title)}</span><span class="ba-bars"><i class="b ${LVL[r.level as Level]}" style="width:${(r.score / 25) * 100}%"><b>${r.score}</b></i>${a ? `<i class="a ${LVL[levelFromScore(a)]}" style="width:${(a / 25) * 100}%"><b>${a}</b></i>` : ""}</span><span class="ba-p">${a ? `−${Math.round(((r.score - a) / r.score) * 100)} %` : "–"}</span></div>`; }).join("")}</div>
+        <div class="legend inline"><span><i class="lg-b"></i>Risque inhérent (avant contrôle)</span><span><i class="lg-a"></i>Risque résiduel visé (après contrôle)</span></div>
+        <p class="small">Scores P × G sur 25. Les réductions sont des <b>objectifs</b> : elles supposent que les contrôles prévus soient en service.</p>`, { sub: "Score de chaque risque avant contrôle et score visé une fois les contrôles en place." }) +
+      panel(`${icon("flask")} Scénario de crise : récession sévère`, `${srcTag("sim")}
+        <table class="crisis"><tbody><tr><td>Provisions initiales</td><td class="n">${mmad2(b.provision)}</td></tr><tr><td>Provisions sous récession sévère</td><td class="n">${mmad2(st.provision)}</td></tr>
+        <tr><td>Augmentation des provisions sous stress</td><td class="n bad-t"><b>+${mmad2(up)}</b></td></tr><tr><td>Variation</td><td class="n bad-t"><b>+${pct(upPct, 2)}</b></td></tr></tbody></table>
+        <p class="small">Hypothèses : probabilités de défaut multipliées par 2 et pertes en cas de défaut augmentées de 10 points. PD et LGD de base calibrées sur les données réelles SBA.</p>
+        <div class="dlg-a left"><button class="btn primary wrap" data-act="stress-go">${icon("flask")}<span>Ouvrir le simulateur avec ce scénario</span></button></div>`) +
+    `</div>` +
+    panel(`${icon("bulb")} Recommandations stratégiques`, `<ol class="reco-list">${recos.map((r) => `<li><div><span class="ref">${r.id}</span> <span class="ref">${r.risk_id}</span> <b>${esc(r.action)}</b><small>Responsable : ${esc(r.owner)} · indicateur : ${esc(r.indicator)}</small></div><span class="tag">${esc(r.status)}</span></li>`).join("")}</ol>`, { sub: "Recommandations liées aux trois risques prioritaires." });
+}
+
+/* ================================================================ présentation du projet */
+function pPresentation() {
+  return head(tr("Présentation du projet"), "Projet académique · École Marocaine des Sciences de l'Ingénieur (EMSI), Tanger.",
+      `<button class="btn primary" data-act="tour-start">${icon("play")}<span>${tr("Mode soutenance")}</span></button>`) +
+    `<section class="id-card"><div class="id-logo" aria-label="EMSI">EMSI</div><div>
+      <p class="eyebrow">EMSI Tanger · Génie Financier – Actuariat &amp; Finance · 5<sup>e</sup> année</p>
+      <h2>Crédit Horizon · Risk Intelligence</h2>
+      <p>Plateforme de gestion des risques financiers et de contrôle interne d'un organisme de financement des TPE.</p>
+      <dl class="id-dl"><div><dt>Réalisé par</dt><dd>Fatima Zahrae CHAKIB<br>Inass MOUICHOU</dd></div><div><dt>Encadré par</dt><dd>Mme Zineb ELMENZHI</dd></div></dl></div></section>` +
+    `<div class="grid g-1-1">` +
+      panel("Problématique", `<p>Comment un organisme de financement des TPE peut-il <b>accompagner sa croissance</b> sans perdre la <b>maîtrise de ses risques</b> : dossiers incomplets, décisions hétérogènes, anomalies mal suivies ?</p>`) +
+      panel("Ce que fait la plateforme", `<ul class="plain-list"><li>${icon("filePlus")} Analyse guidée d'un dossier de crédit, avec blocage des dossiers incomplets (contrôle C01).</li><li>${icon("grid")} Registre et cartographie des 8 risques (probabilité × gravité).</li><li>${icon("flask")} Mesure des pertes attendues et stress test du portefeuille.</li><li>${icon("shield")} Contrôles, anomalies, plan d'action et diagnostic COSO 2013.</li><li>${icon("target")} Synthèse de direction : les décisions à prendre en une page.</li></ul>`) +
+    `</div>` +
+    panel("Origine des données", `<div class="grid g-1-1"><div>${srcTag("real")}<p class="small">Statistiques publiques de défaut sur les prêts aux petites entreprises de la U.S. Small Business Administration. Elles servent de repère externe pour calibrer les probabilités de défaut (PD) et les pertes en cas de défaut (LGD).</p></div>
+      <div>${srcTag("sim")}<p class="small">Portefeuille de Crédit Horizon, dossiers, risques, contrôles et anomalies : cas académique fictif construit pour le projet. Les éléments concernés portent l'étiquette <span class="demo-tag">Démo</span>.</p></div></div>`);
+}
+
+/* ================================================================ mode soutenance */
+const TOUR: [string, string, string][] = [
+  ["Présentation du projet", "#presentation", "Présenter le groupe, l'encadrante et la problématique : croître sans perdre la maîtrise des risques."],
+  ["Synthèse de direction", "#synthese", "Ce que le directeur gagne : les trois risques prioritaires, les contrôles à renforcer et les décisions à prendre, en 30 secondes."],
+  ["Tableau de bord", "#overview", "Les 4 indicateurs clés et les dossiers qui demandent une intervention."],
+  ["Cartographie des risques", "#risks/matrix", "Chaque risque placé selon probabilité × gravité. Cliquer sur un risque critique pour ouvrir sa fiche."],
+  ["Analyser un crédit", "#dossiers/new", "Cliquer « Remplir avec un exemple », aller jusqu'à l'étape 6 : la règle C01 suspend un dossier incomplet."],
+  ["Stress test", "#credit/stress", "Cliquer « Récession sévère » : l'augmentation des provisions sous stress s'affiche aussitôt."],
+  ["Contrôles", "#controls/fiches", "Les 8 contrôles, leur responsable, leur fréquence et leur statut de mise en service."],
+  ["Anomalies", "#actions/anoms", "Le suivi des anomalies : responsable, échéance, retard et escalade."],
+  ["Conclusion", "#synthese", "Revenir aux recommandations stratégiques et à la comparaison avant / après contrôle."],
+];
+function tourBar() {
+  if (ui.tour == null) return "";
+  const i = ui.tour as number, [t, , txt] = TOUR[i];
+  return `<aside class="tour" role="region" aria-label="${tr("Mode soutenance")}"><div class="tour-h">${icon("present")}<span>${tr("Mode soutenance")} · ${i + 1}/${TOUR.length}</span><button class="icon-btn" data-act="tour-end" aria-label="Quitter le mode soutenance">${icon("close")}</button></div>
+    <b>${t}</b><p>${txt}</p><div class="tour-p" aria-hidden="true"><i style="width:${((i + 1) / TOUR.length) * 100}%"></i></div>
+    <div class="tour-a">${i > 0 ? `<button class="btn ghost sm" data-act="tour-go" data-id="${i - 1}">${icon("arrowL", "flip")}Précédent</button>` : "<span></span>"}${i < TOUR.length - 1 ? `<button class="btn primary sm" data-act="tour-go" data-id="${i + 1}">Suivant${icon("arrowR", "flip")}</button>` : `<button class="btn primary sm" data-act="tour-end">Terminer</button>`}</div></aside>`;
+}
+
 void pLearn; // page Cours retirée de la plateforme (demande du 16/12) ; le code reste disponible
-const PAGES: Record<string, () => string> = { overview: pOverview, activity: pActivity, portfolio: pPortfolio, risks: pRisks, credit: pCredit, dossiers: pDossiers, controls: pControls, actions: pActions, framework: pFramework, advisor: pAdvisor, admin: pAdmin, settings: pSettings };
+const PAGES: Record<string, () => string> = { overview: pOverview, synthese: pSynthese, presentation: pPresentation, activity: pActivity, portfolio: pPortfolio, risks: pRisks, credit: pCredit, dossiers: pDossiers, controls: pControls, actions: pActions, framework: pFramework, advisor: pAdvisor, admin: pAdmin, settings: pSettings };
 const MARK = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10"/><path d="M9 27c4-8.5 7.5-12.5 11-12.5S27 18.5 31 27" fill="none" stroke-width="2.8" stroke-linecap="round"/><path d="M8 31h24" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const route = () => { const p = location.hash.slice(1).split("/")[0]; return PAGES[p] ? p : "overview"; };
 
 type NavItem = [label: string, href: string, ic: string];
 const TREE: [string, string, NavItem[]][] = [
-  ["Accueil", "home", [["Vue d'ensemble", "#overview", "dashboard"], ["Activités récentes", "#activity", "history"], ["Assistant", "#advisor", "sparkles"]]],
+  ["Accueil", "home", [["Vue d'ensemble", "#overview", "dashboard"], ["Présentation du projet", "#presentation", "present"], ["Activités récentes", "#activity", "history"], ["Assistant", "#advisor", "sparkles"]]],
+  ["Synthèse de direction", "target", [["Synthèse de direction", "#synthese", "target"]]],
   ["Analyser un crédit", "filePlus", [["Nouveau dossier", "#dossiers/new", "filePlus"]]],
   ["Dossiers", "folder", [["Dossiers clients", "#dossiers", "folder"]]],
   ["Risques", "risk", [["Cartographie", "#risks/matrix", "grid"], ["Registre", "#risks/table", "table"], ["Simulations", "#credit/stress", "flask"], ["Portefeuille", "#credit/mesure", "briefcase"], ["Repères de marché", "#portfolio", "chart"]]],
   ["Contrôle interne", "shield", [["Contrôles", "#controls/fiches", "clipboard"], ["Anomalies", "#actions/anoms", "alert"], ["Recommandations", "#actions/recos", "list"], ["Gouvernance", "#framework", "scale"]]],
 ];
 const BOTTOM: NavItem[] = [["Paramètres", "#settings", "settings"], ["Administration", "#admin", "users"]];
-const SHORTCUTS: NavItem[] = [TREE[0][2][0], TREE[1][2][0], TREE[2][2][0], TREE[3][2][0], TREE[3][2][1], TREE[3][2][2], TREE[4][2][0], TREE[4][2][1], TREE[0][2][2]];
+const SHORTCUTS: NavItem[] = [TREE[0][2][0], TREE[1][2][0], TREE[2][2][0], TREE[3][2][0], TREE[4][2][0], TREE[4][2][2], TREE[5][2][0], TREE[5][2][1], TREE[0][2][3]];
 
 function activeHref() {
   const cur = route();
@@ -1239,6 +1326,7 @@ function render() {
         <div class="gsearch" role="search"><label class="sr" for="gsearch">${tr("Rechercher")}</label>${icon("search")}<input id="gsearch" type="search" autocomplete="off" placeholder="${tr("Rechercher un risque, un dossier, une page…")}" aria-controls="gres" aria-expanded="false"><kbd>/</kbd><div id="gres" class="gres" role="listbox" hidden></div></div>
         <div class="seg mode" role="group" aria-label="${tr("Niveau d'utilisation")}"><button class="${expert() ? "" : "on"}" data-act="pref" data-k="mode" data-v="simple" aria-pressed="${!expert()}">${tr("Mode simplifié").replace("Mode ", "")}</button><button class="${expert() ? "on" : ""}" data-act="pref" data-k="mode" data-v="expert" aria-pressed="${expert()}">${tr("Mode expert").replace("Mode ", "")}</button></div>
         <button class="icon-btn" data-act="theme" aria-label="${tr(document.documentElement.dataset.theme === "dark" ? "Thème clair" : "Thème sombre")}" title="${tr(document.documentElement.dataset.theme === "dark" ? "Thème clair" : "Thème sombre")}">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")}</button>
+        <button class="btn ghost sm tour-btn ${ui.tour != null ? "on" : ""}" data-act="${ui.tour != null ? "tour-end" : "tour-start"}" aria-pressed="${ui.tour != null}" title="${tr("Mode soutenance")}">${icon("present")}<span>${tr("Mode soutenance")}</span></button>
         <button class="icon-btn" data-act="help" aria-label="${tr("Aide")}" title="${tr("Aide")}">${icon("help")}</button>
         <details class="mnu prof"><summary aria-label="${tr("Profil")}"><span class="av">${initials}</span></summary><div class="mnu-p">
           <div class="who"><span class="av">${initials}</span><div><b>${esc(session.me?.name)}</b><small>${ROLES[session.role]}</small></div></div>
@@ -1250,7 +1338,7 @@ function render() {
       </header>
       <div class="demo-bar" role="note">${icon("flask")}<span><b>${tr("Environnement de démonstration")}</b> · cas académique fictif EMSI. Les éléments marqués <span class="demo-tag">${tr("Démo")}</span> sont des données de démonstration ; vos saisies n'en portent pas.${prefs.lang === "ar" ? ` · ${tr("Contenu académique en français")}` : ""}</span></div>
       <main id="content" tabindex="-1" class="page">${group && group[2].length > 1 ? `<nav class="subnav" aria-label="${esc(tr(group[0]))}">${group[2].map(([l, h, ic]) => `<a href="${h}" class="${h === act ? "on" : ""}" ${h === act ? 'aria-current="page"' : ""}>${icon(ic)}<span>${tr(l)}</span>${badge[h] ? `<em>${badge[h]}</em>` : ""}</a>`).join("")}</nav>` : ""}${session.storeError ? note(esc(session.storeError), "bad") : ""}${session.role === "lecteur" && session.me?.mode === "claude" ? note(`${icon("lock")} Lecture seule : l'administrateur peut vous attribuer un rôle.`, "lock") : ""}${PAGES[cur]()}</main>
-      <footer class="foot">Crédit Horizon · Projet EMSI – F. Z. Chakib et I. Mouichou · Outil d'aide à la décision : aucune décision d'octroi automatique</footer>
+      ${tourBar()}<footer class="foot">Crédit Horizon · Projet EMSI – F. Z. Chakib et I. Mouichou · Outil d'aide à la décision : aucune décision d'octroi automatique</footer>
     </div></div>`;
   if (cur === "risks") applyFilter();
   const c = document.getElementById("chat");
@@ -1529,6 +1617,11 @@ document.addEventListener("click", (e) => {
     }
     case "quiz-reset": quizSave({}); ui.quiz.i = 0; ui.quiz.show = false; return render();
     case "resid": ui.resid = id === "1"; return render();
+    case "tour-start": ui.tour = 0; if (location.hash !== TOUR[0][1]) { location.hash = TOUR[0][1]; return; } return render();
+    case "tour-go": { ui.tour = Number(el.dataset.id); const h = TOUR[ui.tour][1]; if (location.hash !== h) { location.hash = h; return; } return render(); }
+    case "tour-end": ui.tour = null; return render();
+    case "print": return window.print();
+    case "stress-go": ui.stress = { ...SEVERE }; location.hash = "#credit/stress"; return;
     case "stress-preset": {
       const [pdMult, lgdAdd, sector, sectorMult, single] = el.dataset.v!.split("|");
       ui.stress = { pdMult: +pdMult, lgdAdd: +lgdAdd, sector, sectorMult: +sectorMult, singleDefault: +single };

@@ -22,6 +22,9 @@ Le rapport PDF complet est fourni à part : `../Credit_Horizon_Rapport_Risques.p
 
 - **Navigation** : menu court de 6 entrées (Accueil, Analyser un crédit, Dossiers, Risques, Contrôle interne, Cours ; Paramètres et Administration en bas). Les pages d'une rubrique s'ouvrent par des onglets en haut de la page. Barre du haut : recherche globale (`/` ou `Ctrl+K`), mode simplifié / expert, thème, aide, profil.
 - **Tableau de bord** : message d'accueil, bouton « Analyser un crédit », 4 indicateurs interprétés, liste « À traiter », actions rapides ; les indicateurs détaillés s'ouvrent à la demande (ouverts d'office en mode expert).
+- **Synthèse de direction** : en une page, les 3 risques prioritaires, les contrôles à renforcer, les anomalies à traiter, le plan d'action (responsables, échéances), la comparaison avant/après contrôle (objectifs) et le scénario de récession sévère, tous calculés à partir des données.
+- **Présentation du projet** et **mode soutenance** : page d'identité (EMSI, autrices, encadrante, origine des données) et visite guidée en 9 étapes pour la démonstration.
+- **Origine des données** : étiquette « Données réelles · SBA, États-Unis (USD) » ou « Simulation · portefeuille marocain fictif (MAD) ».
 - **Nouveau dossier** : saisie en 6 étapes avec barre de progression, messages d'erreur par champ, exemple prérempli **fictif**, brouillon conservé dans le navigateur, récapitulatif avant enregistrement.
 - **Mode simplifié** (par défaut) / **mode expert** (PD, LGD, EAD, perte attendue, IFRS 9, COSO détaillés).
 - **Tableaux** : tri par colonne et filtre pour les tableaux de 8 lignes ou plus.
