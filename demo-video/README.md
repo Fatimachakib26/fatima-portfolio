@@ -2,6 +2,9 @@
 
 | Fichier | Rôle |
 |---|---|
+| `demo-jury.mp4` | **Démo pour le jury (3 min 03)** : 1 min de dashboard puis saisie réelle d'un dossier (Boulangerie Nour, cas pratique fictif), voix féminine. |
+| `demo-jury-sous-titres.mp4` | La même, avec sous-titres. |
+| `TEXTE-DEMO-JURY.md` | Le texte de cette démo. |
 | `demo-voix-feminine.mp4` | **La vidéo finale avec une voix féminine de synthèse** (voix française « Siwis », Piper). |
 | `demo-voix-feminine-sous-titres.mp4` | La même, avec les sous-titres. |
 | `demo-prompteur.mp4` | La démo avec le texte en sous-titres : vous lisez en même temps que la vidéo défile. |

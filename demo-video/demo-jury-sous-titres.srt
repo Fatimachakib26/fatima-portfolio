@@ -1,0 +1,179 @@
+1
+00:00:00,900 --> 00:00:03,406
+Bonjour Madame Zohra, bonjour Madame Zineb.
+
+2
+00:00:03,406 --> 00:00:05,912
+Nous allons vous présenter Crédit Horizon.
+
+3
+00:00:05,912 --> 00:00:08,000
+On se connecte en Administrateur.
+
+4
+00:00:08,300 --> 00:00:11,213
+Le Dashboard exécutif résume tout en un seul écran.
+
+5
+00:00:11,213 --> 00:00:12,508
+Le message clé :
+
+6
+00:00:12,508 --> 00:00:16,393
+la croissance est possible si l'octroi de crédit est encadré par des
+
+7
+00:00:16,393 --> 00:00:17,040
+règles claires.
+
+8
+00:00:19,300 --> 00:00:21,400
+En haut, les indicateurs clés :
+
+9
+00:00:21,400 --> 00:00:25,600
+deux risques critiques sur huit, et une maturité COSO de 1,6 sur
+
+10
+00:00:25,600 --> 00:00:25,950
+5.
+
+11
+00:00:25,950 --> 00:00:30,150
+Le risque le plus critique est R03, la dégradation du portefeuille sous
+
+12
+00:00:30,150 --> 00:00:31,200
+pression des volumes.
+
+13
+00:00:31,500 --> 00:00:35,296
+Pour chaque risque, la plateforme explique d'où il vient, pourquoi il reçoit
+
+14
+00:00:35,296 --> 00:00:39,093
+ses notes de probabilité et de gravité, et ce qui peut arriver.
+
+15
+00:00:43,700 --> 00:00:48,483
+Enfin, les graphiques montrent la répartition des risques par catégorie et par
+
+16
+00:00:48,483 --> 00:00:49,679
+niveau de criticité.
+
+17
+00:00:53,500 --> 00:00:55,189
+Passons à un cas pratique :
+
+18
+00:00:55,189 --> 00:00:56,877
+la demande de crédit d'une TPE.
+
+19
+00:00:56,877 --> 00:00:59,129
+Dans Dossiers TPE, on crée un nouveau dossier.
+
+20
+00:01:03,100 --> 00:01:05,456
+On saisit d'abord l'identité de l'entreprise :
+
+21
+00:01:05,456 --> 00:01:09,496
+la Boulangerie Nour, une SARL de Tanger, avec son registre de commerce,
+
+22
+00:01:09,496 --> 00:01:11,179
+son ICE et sa dirigeante.
+
+23
+00:01:11,179 --> 00:01:14,546
+À droite, l'analyse se met à jour à chaque saisie.
+
+24
+00:01:26,700 --> 00:01:28,218
+Ensuite, la demande :
+
+25
+00:01:28,218 --> 00:01:32,771
+un crédit d'équipement de 240 000 dirhams sur 48 mois, pour acheter
+
+26
+00:01:32,771 --> 00:01:33,910
+un four professionnel.
+
+27
+00:01:45,100 --> 00:01:46,647
+Puis les chiffres financiers :
+
+28
+00:01:46,647 --> 00:01:50,360
+le chiffre d'affaires, celui des relevés bancaires pour vérifier la cohérence, le
+
+29
+00:01:50,360 --> 00:01:52,217
+résultat net et les fonds propres.
+
+30
+00:01:58,500 --> 00:02:01,520
+On remplit la grille des pièces justificatives :
+
+31
+00:02:01,520 --> 00:02:03,030
+c'est le contrôle C01.
+
+32
+00:02:03,030 --> 00:02:07,182
+Ici, les justificatifs d'activité et de revenus ne sont pas fournis.
+
+33
+00:02:14,100 --> 00:02:14,890
+Résultat :
+
+34
+00:02:14,890 --> 00:02:16,865
+la plateforme bloque le dossier.
+
+35
+00:02:16,865 --> 00:02:21,604
+Il est incomplet, la présentation est suspendue, et la pièce manquante est
+
+36
+00:02:21,604 --> 00:02:21,999
+indiquée.
+
+37
+00:02:21,999 --> 00:02:26,739
+Elle calcule aussi les ratios et rédige une synthèse, sans jamais prendre
+
+38
+00:02:26,739 --> 00:02:27,924
+la décision d'octroi.
+
+39
+00:02:34,900 --> 00:02:37,099
+Le client apporte la pièce manquante.
+
+40
+00:02:37,099 --> 00:02:38,565
+On coche Oui :
+
+41
+00:02:38,565 --> 00:02:42,596
+le dossier devient complet, transmissible pour avis à la fonction risques.
+
+42
+00:02:46,700 --> 00:02:48,094
+On enregistre :
+
+43
+00:02:48,094 --> 00:02:52,742
+le dossier TPE-2026-003 est créé et apparaît dans la liste.
+
+44
+00:02:52,742 --> 00:02:55,530
+Chaque décision devient traçable et contrôlée.
+
+45
+00:02:55,530 --> 00:02:57,389
+Merci de votre attention.
