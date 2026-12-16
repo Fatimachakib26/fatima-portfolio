@@ -514,7 +514,7 @@ function pRisks() {
       <select id="cat" aria-label="Catégorie"><option value="">Toutes catégories</option>${cats.map((c) => `<option ${c === ui.cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select><span class="count" id="qn"></span></div>
       <div class="tw"><table id="rt" class="hover"><thead><tr><th></th><th>Risque</th><th class="n">P</th><th class="n">G</th><th>Inhérent</th><th>Résiduel visé</th><th>Contrôles</th></tr></thead><tbody>${rows}</tbody></table></div>`);
   return head(ui.view === "matrix" ? tr("Cartographie") : tr("Registre"), ui.view === "matrix" ? `Chaque risque est placé selon sa probabilité (verticale) et sa gravité (horizontale). Plus il est en haut à droite, plus il est grave. Cliquez sur un risque pour ouvrir sa fiche.` : `Les risques identifiés, cotés par ${term("pg")}. Criticité : 1–4 faible, 5–9 modéré, 10–15 élevé, 16–25 critique.`,
-    `<div class="seg" role="group" aria-label="Affichage"><button class="${ui.view !== "matrix" ? "on" : ""}" data-act="view" data-id="table">Registre</button><button class="${ui.view === "matrix" ? "on" : ""}" data-act="view" data-id="matrix">Matrice</button></div>
+    `
      <button class="btn ghost" data-act="exp-risks">${icon("down")} CSV</button>${w ? btn(`${icon("plus")} Nouveau risque`, "risk-new", "", "primary") : ""}`) +
     (w ? "" : readonly("Lecture seule : le registre est tenu par la fonction risques.")) +
     `<div class="grid ${sel ? "g-7-5 top" : ""}">${view}${sel ? riskDetail(sel, w) : ""}</div>`;
@@ -1178,13 +1178,14 @@ const route = () => { const p = location.hash.slice(1).split("/")[0]; return PAG
 type NavItem = [label: string, href: string, ic: string];
 const TREE: [string, string, NavItem[]][] = [
   ["Accueil", "home", [["Vue d'ensemble", "#overview", "dashboard"], ["Activités récentes", "#activity", "history"]]],
-  ["Crédits", "wallet", [["Nouveau dossier", "#dossiers/new", "filePlus"], ["Dossiers clients", "#dossiers", "folder"], ["Portefeuille", "#credit/mesure", "briefcase"], ["Repères de marché", "#portfolio", "chart"]]],
-  ["Risques", "risk", [["Cartographie", "#risks/matrix", "grid"], ["Registre", "#risks/table", "table"], ["Simulations", "#credit/stress", "flask"]]],
+  ["Analyser un crédit", "filePlus", [["Nouveau dossier", "#dossiers/new", "filePlus"]]],
+  ["Dossiers", "folder", [["Dossiers clients", "#dossiers", "folder"]]],
+  ["Risques", "risk", [["Cartographie", "#risks/matrix", "grid"], ["Registre", "#risks/table", "table"], ["Simulations", "#credit/stress", "flask"], ["Portefeuille", "#credit/mesure", "briefcase"], ["Repères de marché", "#portfolio", "chart"]]],
   ["Contrôle interne", "shield", [["Contrôles", "#controls/fiches", "clipboard"], ["Anomalies", "#actions/anoms", "alert"], ["Recommandations", "#actions/recos", "list"], ["Gouvernance", "#framework", "scale"]]],
-  ["Apprentissage", "learn", [["Cours", "#learn/projet", "book"], ["Quiz", "#learn/quiz", "bulb"], ["Assistant", "#advisor", "sparkles"]]],
+  ["Cours", "learn", [["Cours", "#learn/projet", "book"], ["Quiz", "#learn/quiz", "bulb"], ["Assistant", "#advisor", "sparkles"]]],
 ];
 const BOTTOM: NavItem[] = [["Paramètres", "#settings", "settings"], ["Administration", "#admin", "users"]];
-const SHORTCUTS: NavItem[] = [TREE[0][2][0], TREE[1][2][0], TREE[1][2][1], TREE[2][2][0], TREE[2][2][1], TREE[2][2][2], TREE[3][2][0], TREE[3][2][1], TREE[4][2][2]];
+const SHORTCUTS: NavItem[] = [TREE[0][2][0], TREE[1][2][0], TREE[2][2][0], TREE[3][2][0], TREE[3][2][1], TREE[3][2][2], TREE[4][2][0], TREE[4][2][1], TREE[5][2][2]];
 
 function activeHref() {
   const cur = route();
@@ -1226,7 +1227,8 @@ function render() {
   app.innerHTML = `<a class="skip" href="#content" data-act="skip">Aller au contenu</a><div class="shell">
     <aside class="side" id="side" aria-label="Navigation principale">
       <div class="logo">${MARK}<div class="logo-t"><b>Crédit Horizon</b><small>Risk Intelligence</small></div></div>
-      <nav class="nav">${TREE.map(([g, gi, items]) => `<div class="ng ${ui.closed?.[g] ? "closed" : ""}"><button class="ng-h" data-act="group" data-id="${esc(g)}" aria-expanded="${!ui.closed?.[g]}">${icon(gi)}<span>${tr(g)}</span>${icon("chevDown", "chev")}</button><div class="ng-i">${items.map(link).join("")}</div></div>`).join("")}</nav>
+      <nav class="nav">${TREE.map(([g, gi, items]) => { const on = items.some((i) => i[1] === act), n = items.reduce((t, i) => t + (badge[i[1]] || 0), 0);
+        return `<a href="${items[0][1]}" class="${on ? "on" : ""}" ${on ? 'aria-current="page"' : ""} title="${esc(tr(g))}">${icon(gi)}<span>${tr(g)}</span>${n ? `<em aria-label="${n} à traiter">${n}</em>` : ""}</a>`; }).join("")}</nav>
       <nav class="nav bottom" aria-label="Paramètres">${BOTTOM.map(link).join("")}
         <button class="collapse" data-act="collapse" aria-label="${tr(prefs.collapsed ? "Déployer le menu" : "Réduire le menu")}" title="${tr(prefs.collapsed ? "Déployer le menu" : "Réduire le menu")}">${icon(prefs.collapsed ? "expand" : "collapse", "flip")}<span>${tr("Réduire le menu")}</span></button></nav>
     </aside>
@@ -1247,7 +1249,7 @@ function render() {
           <button data-act="help-about">${icon("info")}${tr("À propos")}</button></div></details>
       </header>
       <div class="demo-bar" role="note">${icon("flask")}<span><b>${tr("Environnement de démonstration")}</b> · cas académique fictif EMSI. Les éléments marqués <span class="demo-tag">${tr("Démo")}</span> sont des données de démonstration ; vos saisies n'en portent pas.${prefs.lang === "ar" ? ` · ${tr("Contenu académique en français")}` : ""}</span></div>
-      <main id="content" tabindex="-1" class="page">${session.storeError ? note(esc(session.storeError), "bad") : ""}${session.role === "lecteur" && session.me?.mode === "claude" ? note(`${icon("lock")} Lecture seule : l'administrateur peut vous attribuer un rôle.`, "lock") : ""}${PAGES[cur]()}</main>
+      <main id="content" tabindex="-1" class="page">${group && group[2].length > 1 ? `<nav class="subnav" aria-label="${esc(tr(group[0]))}">${group[2].map(([l, h, ic]) => `<a href="${h}" class="${h === act ? "on" : ""}" ${h === act ? 'aria-current="page"' : ""}>${icon(ic)}<span>${tr(l)}</span>${badge[h] ? `<em>${badge[h]}</em>` : ""}</a>`).join("")}</nav>` : ""}${session.storeError ? note(esc(session.storeError), "bad") : ""}${session.role === "lecteur" && session.me?.mode === "claude" ? note(`${icon("lock")} Lecture seule : l'administrateur peut vous attribuer un rôle.`, "lock") : ""}${PAGES[cur]()}</main>
       <footer class="foot">Crédit Horizon · Projet EMSI – F. Z. Chakib et I. Mouichou · Outil d'aide à la décision : aucune décision d'octroi automatique</footer>
     </div></div>`;
   if (cur === "risks") applyFilter();

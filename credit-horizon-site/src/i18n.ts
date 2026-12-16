@@ -4,7 +4,7 @@ export type Lang = "fr" | "ar";
 
 const AR: Record<string, string> = {
   "Accueil": "الرئيسية", "Vue d'ensemble": "نظرة عامة", "Activités récentes": "النشاط الأخير",
-  "Crédits": "القروض", "Nouveau dossier": "ملف جديد", "Dossiers clients": "ملفات العملاء", "Portefeuille": "المحفظة", "Repères de marché": "مؤشرات السوق",
+  "Crédits": "القروض", "Dossiers": "الملفات", "Nouveau dossier": "ملف جديد", "Dossiers clients": "ملفات العملاء", "Portefeuille": "المحفظة", "Repères de marché": "مؤشرات السوق",
   "Risques": "المخاطر", "Cartographie": "خريطة المخاطر", "Registre": "السجل", "Simulations": "المحاكاة",
   "Contrôle interne": "الرقابة الداخلية", "Contrôles": "الضوابط", "Anomalies": "الحالات الشاذة", "Recommandations": "التوصيات", "Gouvernance": "الحوكمة",
   "Apprentissage": "التعلّم", "Cours": "الدروس", "Quiz": "اختبار", "Assistant": "المساعد",

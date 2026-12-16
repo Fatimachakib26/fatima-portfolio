@@ -922,3 +922,13 @@ details.xp > summary::-webkit-details-marker { display: none; }
   .hero h1 { color: var(--ink); }
   details.more > *:not(summary) { display: block; }
 }
+
+/* Sous-navigation : les pages d'une rubrique, en onglets en haut de la page */
+.subnav { display: flex; gap: 4px; flex-wrap: wrap; margin: -8px 0 22px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.subnav a { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 14px; border-radius: 10px; color: var(--ink-3); font-size: 14px; font-weight: 600; text-decoration: none; transition: background var(--t), color var(--t); }
+.subnav a .ic { width: 16px; height: 16px; }
+.subnav a:hover { background: var(--surface); color: var(--ink); }
+.subnav a.on { background: var(--brand-soft); color: var(--brand); }
+.subnav a em { font-style: normal; font-size: 11px; font-weight: 700; background: #dc2626; color: #fff; border-radius: 999px; padding: 0 6px; }
+@media (max-width: 560px) { .subnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .subnav a { white-space: nowrap; } }
+@media print { .subnav { display: none; } }

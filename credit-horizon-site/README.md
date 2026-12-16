@@ -20,7 +20,7 @@ Le rapport PDF complet est fourni à part : `../Credit_Horizon_Rapport_Risques.p
 
 ## Interface (refonte décembre 2026)
 
-- **Navigation** : barre latérale bleu nuit, rétractable (Accueil, Crédits, Risques, Contrôle interne, Apprentissage ; Paramètres et Administration en bas). Barre du haut : recherche globale (`/` ou `Ctrl+K`), mode simplifié / expert, thème, aide, profil.
+- **Navigation** : menu court de 6 entrées (Accueil, Analyser un crédit, Dossiers, Risques, Contrôle interne, Cours ; Paramètres et Administration en bas). Les pages d'une rubrique s'ouvrent par des onglets en haut de la page. Barre du haut : recherche globale (`/` ou `Ctrl+K`), mode simplifié / expert, thème, aide, profil.
 - **Tableau de bord** : message d'accueil, bouton « Analyser un crédit », 4 indicateurs interprétés, liste « À traiter », actions rapides ; les indicateurs détaillés s'ouvrent à la demande (ouverts d'office en mode expert).
 - **Nouveau dossier** : saisie en 6 étapes avec barre de progression, messages d'erreur par champ, exemple prérempli **fictif**, brouillon conservé dans le navigateur, récapitulatif avant enregistrement.
 - **Mode simplifié** (par défaut) / **mode expert** (PD, LGD, EAD, perte attendue, IFRS 9, COSO détaillés).
