@@ -2,6 +2,8 @@
 
 | Fichier | Rôle |
 |---|---|
+| `demo-voix-feminine.mp4` | **La vidéo finale avec une voix féminine de synthèse** (voix française « Siwis », Piper). |
+| `demo-voix-feminine-sous-titres.mp4` | La même, avec les sous-titres. |
 | `demo-prompteur.mp4` | La démo avec le texte en sous-titres : vous lisez en même temps que la vidéo défile. |
 | `demo-sans-voix.mp4` | La même démo sans texte : c'est elle que vous gardez pour la vidéo finale. |
 | `TEXTE-VOIX-OFF.md` | Le texte à lire, page par page, avec les minutages. |

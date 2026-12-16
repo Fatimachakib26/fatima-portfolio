@@ -4,7 +4,7 @@ Durée de la vidéo : 3:46. Lisez chaque passage quand la page indiquée s'affic
 
 ## 0:00 – 0:10 · Connexion
 
-Bonjour. Nous vous présentons Crédit Horizon, une plateforme de gestion des risques de crédit destinée aux TPE. On se connecte avec un compte de démonstration, ici le profil Administrateur.
+Bonjour. Voici Crédit Horizon, une plateforme de gestion des risques de crédit pour les TPE. On se connecte en Administrateur.
 
 ## 0:09 – 0:33 · Dashboard
 
