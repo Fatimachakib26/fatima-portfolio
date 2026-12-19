@@ -1,0 +1,383 @@
+{/* Leçon 17.2 — Credit scoring (1) : régression logistique et grille de score. Chiffres vérifiés en Python. */}
+
+export const meta = {
+  title: 'Credit scoring (1) : régression logistique et grille de score',
+  duration: 45,
+  objectives: [
+    'Calculer une probabilité de défaut à partir d’un modèle logistique, à la main et en Python.',
+    'Interpréter un coefficient comme un odds ratio, et non comme un nombre de points de probabilité.',
+    'Transformer le modèle en grille de score (600 points pour une cote de 50:1, PDO de 20) et l’utiliser pour décider.',
+  ],
+  idea: 'La régression logistique additionne des **effets en log-cote**, puis la fonction logistique transforme ce total en **probabilité de défaut** ; une simple mise à l’échelle en fait une **grille de points** que le comité crédit peut lire.',
+}
+
+export const video = {
+  title: 'Scoring logistique et grille de score',
+  scenes: [
+    { type: 'title', title: 'Credit scoring : la régression logistique', subtitle: 'De la probabilité de défaut à la grille de points', say: 'Dans cette leçon, on construit le premier modèle de scoring de la Banque Zénata, à Casablanca. Objectif : estimer la probabilité qu’un client ne rembourse pas son crédit à la consommation, puis la traduire en une grille de points que le comité crédit comprend.' },
+    { type: 'bullets', title: 'Ce que fait un modèle de score', bullets: ['Il additionne des effets : incidents, endettement, ancienneté, contrat', 'Il transforme le total en probabilité de défaut', 'Il classe les dossiers du plus sûr au plus risqué', 'La banque fixe un seuil : accord, étude, refus'], say: 'Un modèle de score fait quatre choses. Il additionne les effets des caractéristiques du client : incidents de paiement, endettement, ancienneté, type de contrat. Il transforme ce total en probabilité de défaut. Il permet de classer les dossiers. Et la banque fixe un seuil pour accorder, étudier ou refuser.' },
+    { type: 'formula', title: 'Le score linéaire d’Amina', steps: [{ tex: 'z = -3{,}3 + 0{,}75 \\cdot \\text{inc} + 2{,}7 \\cdot \\text{endet} - 0{,}05 \\cdot \\text{anc} + 0{,}5 \\cdot \\text{CDD}', note: 'modèle de la banque' }, { tex: 'z = -3{,}3 + 0{,}75 + 0{,}945 - 0{,}2 + 0{,}5', note: '1 incident, 35 %, 4 ans, CDD' }, { tex: 'z = -1{,}305', note: 'log-cote du défaut' }, { tex: 'PD = \\frac{1}{1 + e^{1{,}305}} = 21{,}3\\,\\%', note: 'la fonction logistique' }], say: 'Prenons Amina. Elle a eu un incident de paiement, un taux d’endettement de trente-cinq pour cent, quatre ans d’ancienneté et un contrat à durée déterminée. On additionne : moins trois virgule trois, plus zéro virgule soixante-quinze, plus zéro virgule neuf cent quarante-cinq, moins zéro virgule deux, plus zéro virgule cinq. Le total vaut moins un virgule trois cent cinq. La fonction logistique le transforme en une probabilité de défaut de vingt et un virgule trois pour cent.' },
+    { type: 'chart', title: 'La courbe logistique : du score z à la probabilité', chart: { kind: 'line', xLabel: 'score linéaire z', yLabel: 'probabilité de défaut', yFormat: 'pct', series: [{ name: 'PD = 1 / (1 + exp(−z))', points: [[-6, 0.25], [-5, 0.67], [-4, 1.8], [-3.26, 3.7], [-3, 4.7], [-2, 11.9], [-1.305, 21.3], [-1, 26.9], [0, 50], [1, 73.1], [2, 88.1], [3, 95.3], [4, 98.2], [5, 99.3], [6, 99.75]] }] }, caption: 'Youssef : z = −3,26 → 3,7 % · Amina : z = −1,305 → 21,3 %', say: 'Voici la courbe logistique. Quel que soit le score linéaire, de moins l’infini à plus l’infini, la probabilité reste entre zéro et cent pour cent. Youssef, avec un score de moins trois virgule vingt-six, a une probabilité de défaut de trois virgule sept pour cent. Amina est plus haut sur la courbe, à vingt et un virgule trois pour cent.' },
+    { type: 'compare', title: 'Deux clients, deux risques', left: { label: 'Youssef : PD', value: 3.7, format: 'pct', decimals: 1 }, right: { label: 'Amina : PD', value: 21.3, format: 'pct', decimals: 1 }, verdict: 'Amina est environ 6 fois plus risquée que Youssef', say: 'Comparons. Youssef, en contrat à durée indéterminée, endetté à vingt pour cent, dix ans d’ancienneté, sans incident : trois virgule sept pour cent. Amina : vingt et un virgule trois pour cent. Elle est environ six fois plus risquée.' },
+    { type: 'formula', title: 'Lire un coefficient : l’odds ratio', steps: [{ tex: 'OR = e^{\\beta}', note: 'multiplicateur de la cote' }, { tex: 'e^{0{,}75} = 2{,}12', note: 'un incident de plus' }, { tex: '\\text{cote} \\times 2{,}12 \\;\\neq\\; PD \\times 2{,}12', note: 'la PD ne double pas exactement' }], say: 'Comment lire un coefficient ? Son exponentielle est un odds ratio, un multiplicateur de la cote. Pour les incidents, exponentielle de zéro virgule soixante-quinze vaut deux virgule douze : chaque incident supplémentaire multiplie la cote du défaut par deux virgule douze. Attention, c’est la cote qui est multipliée, pas la probabilité.' },
+    { type: 'formula', title: 'De la probabilité aux points', steps: [{ tex: '\\text{Facteur} = \\frac{20}{\\ln 2} = 28{,}85', note: '20 points pour doubler la cote' }, { tex: '\\text{Offset} = 600 - 28{,}85 \\ln 50 = 487{,}12', note: '600 points pour une cote de 50 contre 1' }, { tex: '\\text{Score} = 487{,}12 - 28{,}85 \\, z', note: 'z = log-cote du défaut' }, { tex: '\\text{Amina} = 487{,}12 + 28{,}85 \\times 1{,}305 \\approx 525', note: 'Youssef : 581 points' }], say: 'Pour le comité crédit, on convertit en points. Convention de la banque : six cents points correspondent à une cote de cinquante bons clients pour un mauvais, et vingt points de plus doublent cette cote. On obtient un facteur de vingt-huit virgule quatre-vingt-cinq et un décalage de quatre cent quatre-vingt-sept. Amina obtient cinq cent vingt-cinq points, Youssef cinq cent quatre-vingt-un.' },
+    { type: 'code', title: 'Le même modèle en Python', code: 'model = LogisticRegression(max_iter=1000)\nmodel.fit(X_train, y_train)\nprint(model.intercept_, model.coef_)\nroc_auc_score(y_test, model.predict_proba(X_test)[:, 1])', output: 'Constante −3,29 · incidents +0,75 · endettement +2,69\nAUC test : 0,71', say: 'En Python, trois lignes suffisent. On entraîne la régression logistique, on lit les coefficients, et on mesure l’AUC sur l’échantillon de test. Sur les données de la Banque Zénata, on retrouve une constante de moins trois virgule vingt-neuf, des coefficients proches de ceux de notre exemple, et une AUC de zéro virgule soixante et onze.' },
+    { type: 'bullets', title: 'À retenir', bullets: ['La logistique additionne des log-cotes', 'Exponentielle du coefficient = odds ratio', 'La PD vient de la fonction logistique', 'La grille de points rend le modèle lisible'], say: 'À retenir : la régression logistique additionne des effets en log-cote, l’exponentielle d’un coefficient est un odds ratio, la probabilité vient de la fonction logistique, et la grille de points rend le modèle lisible par tous. À toi de jouer avec les exercices.' },
+  ],
+}
+
+export const exercises = [
+  { id: 'ex1', title: 'Probabilité de défaut et score de Karim', kind: 'calcul', level: 1 },
+  { id: 'ex2', title: 'Le comité crédit et l’odds ratio', kind: 'cas', level: 2 },
+  { id: 'ex3', title: 'Estimer le modèle et la grille de score en Python', kind: 'python', level: 3, dataset: 'credit_zenata.csv' },
+  { id: 'ex4', title: 'Expliquer un score de 525 points au directeur des risques', kind: 'daf', level: 3 },
+]
+
+export const formulas = [
+  { id: 'logit', name: 'Modèle logistique (logit)', tex: 'z = \\ln\\frac{PD}{1 - PD} = \\beta_0 + \\beta_1 x_1 + \\dots + \\beta_k x_k', vars: [['PD', 'probabilité de défaut'], ['PD/(1-PD)', 'cote (odds) du défaut'], ['\\beta_j', 'effet de la variable $x_j$ sur la log-cote']] },
+  { id: 'sigmoide', name: 'De la log-cote à la probabilité (fonction logistique)', tex: 'PD = \\frac{1}{1 + e^{-z}}', vars: [['z', 'score linéaire (log-cote)']], note: 'z = 0 donne 50 % ; z = −2 donne 11,9 % ; z = −4 donne 1,8 %.' },
+  { id: 'odds-ratio', name: 'Odds ratio d’une variable', tex: 'OR_j = e^{\\beta_j} \\quad (\\text{pour } \\Delta x_j = +1), \\qquad e^{\\beta_j \\Delta x_j} \\text{ pour un écart } \\Delta x_j', vars: [['OR_j', 'facteur multiplicatif de la cote du défaut']] },
+  { id: 'scorecard', name: 'Grille de score (scaling)', tex: '\\text{Score} = \\text{Offset} + \\text{Facteur} \\times \\ln(\\text{cote des bons}) = \\text{Offset} - \\text{Facteur} \\times z', vars: [['\\text{Facteur}', '$PDO / \\ln 2$ (PDO : points pour doubler la cote)'], ['\\text{Offset}', '$\\text{Score}_{ref} - \\text{Facteur} \\times \\ln(\\text{cote}_{ref})$'], ['\\text{cote des bons}', '$(1-PD)/PD = e^{-z}$']], note: 'Avec 600 points pour 50:1 et PDO = 20 : Facteur = 28,85 et Offset = 487,12.' },
+]
+
+export const quiz = [
+  { q: 'Le modèle donne $z = -1{,}305$ pour Amina. Quelle est sa probabilité de défaut ?', answer: 2, options: [
+    { text: '−130,5 %', why: 'Une probabilité est toujours entre 0 et 100 % : z est une log-cote, il faut appliquer la fonction logistique.' },
+    { text: '1,305 %', why: 'z n’est pas une probabilité : $PD = 1/(1 + e^{1{,}305})$.' },
+    { text: '21,3 %', why: 'Oui : $e^{1{,}305} = 3{,}69$, donc $PD = 1 / 4{,}69 = 21{,}3\\,\\%$.' },
+    { text: '78,7 %', why: 'C’est la probabilité de NE PAS faire défaut (1 − 21,3 %).' },
+  ] },
+  { q: 'Le coefficient des incidents de paiement vaut 0,75. Que signifie $e^{0{,}75} = 2{,}12$ ?', answer: 0, options: [
+    { text: 'Chaque incident supplémentaire multiplie la cote du défaut par 2,12.', why: 'Exact : c’est la définition de l’odds ratio, toutes choses égales par ailleurs.' },
+    { text: 'Chaque incident ajoute 2,12 points de pourcentage à la PD.', why: 'Non : l’effet en points de probabilité dépend du niveau de départ (Youssef passe de 3,7 % à 7,5 %).' },
+    { text: 'Chaque incident multiplie la probabilité de défaut par 2,12.', why: 'Presque vrai pour des PD faibles, mais faux en général : c’est la cote qui est multipliée.' },
+    { text: 'Un client avec incident a 2,12 % de chances de faire défaut.', why: 'L’odds ratio est un rapport, pas une probabilité.' },
+  ] },
+  { q: 'Pourquoi utilise-t-on la régression logistique plutôt que la régression linéaire pour prédire un défaut ?', answer: 3, options: [
+    { text: 'Parce qu’elle est plus rapide à calculer.', why: 'La vitesse n’est pas la raison : les deux sont rapides.' },
+    { text: 'Parce que la régression linéaire ne fonctionne pas avec plusieurs variables.', why: 'Faux : la régression linéaire multiple existe.' },
+    { text: 'Parce qu’elle donne toujours une meilleure AUC.', why: 'Pas toujours ; la raison est d’abord la forme du modèle.' },
+    { text: 'Parce que sa sortie reste entre 0 et 1 et se lit comme une probabilité.', why: 'Exact : une droite peut prédire −10 % ou 130 %, la fonction logistique non.' },
+  ] },
+  { q: 'Grille de la banque : 600 points pour une cote de 50:1 et PDO = 20. Quel est le facteur ?', answer: 1, options: [
+    { text: '20', why: 'Le PDO vaut 20, mais le facteur est PDO / ln 2.' },
+    { text: '28,85', why: 'Oui : $20 / \\ln 2 = 20 / 0{,}6931 = 28{,}85$.' },
+    { text: '13,86', why: 'C’est 20 × ln 2 : il faut diviser par ln 2, pas multiplier.' },
+    { text: '487,12', why: 'C’est l’offset, pas le facteur.' },
+  ] },
+  { q: 'Avec Score $= 487{,}12 - 28{,}85\\,z$, quel score obtient un client avec $z = -3{,}26$ ?', answer: 2, options: [
+    { text: '393', why: 'Erreur de signe : $-28{,}85 \\times (-3{,}26) = +94{,}1$, on ajoute.' },
+    { text: '490', why: 'Tu as utilisé 3,26 sans le multiplier par le facteur.' },
+    { text: '581', why: 'Oui : 487,12 + 28,85 × 3,26 = 487,12 + 94,06 = 581,2 ≈ 581 (c’est Youssef).' },
+    { text: '600', why: '600 correspond à une cote de 50:1 (PD ≈ 2 %), or ici PD = 3,7 %.' },
+  ] },
+  { q: 'Dans une grille de score bien construite, que signifie un score plus élevé ?', answer: 0, options: [
+    { text: 'Un client moins risqué (cote des bons plus élevée).', why: 'Exact : par convention, plus de points = plus sûr ; 20 points de plus doublent la cote des bons.' },
+    { text: 'Un client plus risqué.', why: 'C’est l’inverse avec la convention Score = Offset − Facteur × z.' },
+    { text: 'Un montant de crédit plus élevé.', why: 'Le score mesure le risque, pas le montant.' },
+    { text: 'Une durée de crédit plus longue.', why: 'Non, même si la durée peut être une variable du modèle.' },
+  ] },
+  { q: 'Youssef a une PD de 3,7 %. Avec un incident de plus (même OR de 2,12), sa PD devient environ…', answer: 1, options: [
+    { text: '7,8 % exactement (3,7 × 2,12)', why: 'On multiplie la cote, pas la probabilité ; le résultat est proche mais pas identique.' },
+    { text: '7,5 %', why: 'Oui : z passe de −3,26 à −2,51, et $1/(1 + e^{2{,}51}) = 7{,}5\\,\\%$.' },
+    { text: '5,8 % (3,7 + 2,12)', why: 'L’odds ratio n’est pas un ajout en points de pourcentage.' },
+    { text: '21,3 %', why: 'C’est la PD d’Amina, qui a d’autres caractéristiques.' },
+  ] },
+  { q: 'Le coefficient de l’endettement vaut 2,7. Pour +10 points d’endettement (de 25 % à 35 %), la cote est multipliée par…', answer: 3, options: [
+    { text: '14,9', why: 'C’est $e^{2{,}7}$, l’effet d’une hausse de 100 points d’endettement (de 0 à 100 %).' },
+    { text: '2,7', why: 'Le coefficient n’est pas un multiplicateur : il faut prendre l’exponentielle.' },
+    { text: '1,027', why: 'Tu as pris $\\beta \\times 0{,}01$ : la variable est en proportion, 10 points = 0,10.' },
+    { text: '1,31', why: 'Oui : $e^{2{,}7 \\times 0{,}10} = e^{0{,}27} = 1{,}31$.' },
+  ] },
+  { q: 'Un coefficient a un signe contraire à l’intuition métier (ex. plus d’incidents = moins de défaut). Que fais-tu ?', answer: 2, options: [
+    { text: 'Je le garde : le modèle a toujours raison.', why: 'Dangereux : un signe contre-intuitif signale souvent un problème de données ou de corrélation entre variables.' },
+    { text: 'Je change son signe à la main.', why: 'On ne modifie jamais un coefficient estimé : on cherche la cause.' },
+    { text: 'J’investigue : erreur de données, multicolinéarité, effet d’une autre variable, puis je corrige ou je retire la variable.', why: 'Exact : en scoring réglementaire, chaque variable doit avoir un effet explicable.' },
+    { text: 'J’ajoute plus de variables pour compenser.', why: 'Ajouter des variables peut aggraver la multicolinéarité.' },
+  ] },
+  { q: 'La banque accorde automatiquement au-dessus de 540 points. Quelle PD maximale cela représente-t-il ?', answer: 0, options: [
+    { text: 'Environ 13,8 %', why: 'Oui : ln(cote des bons) = (540 − 487,12) / 28,85 = 1,833, cote = 6,25, PD = 1 / 7,25 = 13,8 %.' },
+    { text: 'Environ 2 %', why: '2 % correspond à 600 points (cote de 50:1).' },
+    { text: 'Environ 54 %', why: 'Un score n’est pas un pourcentage.' },
+    { text: 'Impossible à calculer sans les données.', why: 'La grille est une transformation exacte : un score correspond à une PD précise.' },
+  ] },
+]
+
+export const interview = [
+  { q: 'Explique la régression logistique à un non-spécialiste.', a: 'On additionne l’effet de chaque caractéristique du client — incidents, endettement, ancienneté — pour obtenir un score de risque. Une courbe en S transforme ce score en probabilité entre 0 et 100 %. Chaque coefficient dit de combien une caractéristique multiplie la cote du défaut : par exemple, un incident de paiement la multiplie par 2,1.' },
+  { q: 'Pourquoi les banques aiment-elles encore la régression logistique, alors que le boosting existe ?', a: 'Parce qu’elle est stable, interprétable variable par variable, facile à transformer en grille de points, et que ses effets peuvent être contrôlés par la validation et le régulateur. Sur beaucoup de portefeuilles, le gain de performance du boosting est modeste ; il faut qu’il justifie la complexité supplémentaire.' },
+  { q: 'Comment transformes-tu une PD en score ?', a: 'Je choisis une convention : par exemple 600 points pour une cote de 50 bons pour 1 mauvais, et 20 points pour doubler la cote (PDO). Le facteur vaut 20 / ln 2 = 28,85 et l’offset 600 − 28,85 × ln 50 = 487,12. Le score vaut offset + facteur × ln((1 − PD)/PD). Chaque variable se traduit alors en points additifs.' },
+  { q: 'Quelle différence entre odds ratio et risque relatif ?', a: 'L’odds ratio multiplie la cote p/(1−p) ; le risque relatif multiplie la probabilité p. Ils sont proches quand les probabilités sont faibles (quelques %), mais divergent quand la PD augmente. La logistique donne directement des odds ratios.' },
+]
+
+export const glossary = [
+  { fr: 'Probabilité de défaut', en: 'Probability of default (PD)', def: 'Probabilité qu’un emprunteur fasse défaut sur un horizon donné (souvent 12 mois).' },
+  { fr: 'Défaut', en: 'Default', def: 'Événement de crédit défini par la banque, typiquement 90 jours d’impayés.' },
+  { fr: 'Cote', en: 'Odds', def: 'Rapport $p/(1-p)$ ; une PD de 20 % correspond à une cote de 1 contre 4.' },
+  { fr: 'Log-cote', en: 'Log-odds / logit', def: 'Logarithme de la cote ; c’est la quantité que la régression logistique modélise linéairement.' },
+  { fr: 'Régression logistique', en: 'Logistic regression', def: 'Modèle qui prédit une probabilité via $1/(1+e^{-z})$ avec z linéaire.' },
+  { fr: 'Rapport des cotes', en: 'Odds ratio', def: 'Facteur multiplicatif de la cote quand une variable augmente d’une unité : $e^{\\beta}$.' },
+  { fr: 'Grille de score', en: 'Scorecard', def: 'Traduction du modèle en points additifs par caractéristique.' },
+  { fr: 'Points pour doubler la cote', en: 'Points to double the odds (PDO)', def: 'Nombre de points qui double la cote des bons clients.' },
+  { fr: 'Seuil d’acceptation', en: 'Cut-off score', def: 'Score au-dessus duquel la banque accorde le crédit.' },
+  { fr: 'Comité de crédit', en: 'Credit committee', def: 'Instance qui valide les dossiers et les politiques d’octroi.' },
+]
+
+## 📘 Définitions {/* #definitions */}
+
+<Definition title="Défaut et probabilité de défaut (PD)">
+Le **défaut** est un événement défini par la banque, en général **90 jours d’impayés** dans les 12 mois suivant l’octroi. La **PD** est la probabilité de cet événement pour un client donné. C’est l’un des trois paramètres du risque de crédit, avec la LGD et l’EAD (matière 14).
+</Definition>
+
+<Definition title="Cote (odds) et log-cote">
+La **cote** du défaut est $\frac{PD}{1 - PD}$. Une PD de 20 % donne une cote de $0{,}2/0{,}8 = 0{,}25$, soit « 1 contre 4 ». La **log-cote** (ou logit) est son logarithme : elle va de $-\infty$ à $+\infty$, ce qui permet de la modéliser par une somme d’effets.
+</Definition>
+
+<Definition title="Régression logistique">
+Modèle qui écrit la log-cote comme une combinaison linéaire des variables, $z = \beta_0 + \sum_j \beta_j x_j$, puis la transforme en probabilité par la fonction logistique $\frac{1}{1 + e^{-z}}$. Les coefficients sont estimés par **maximum de vraisemblance** sur l’historique des dossiers.
+</Definition>
+
+<Definition title="Grille de score (scorecard)">
+Mise à l’échelle de la log-cote en **points** : plus de points = client plus sûr. Chaque caractéristique apporte ou retire un nombre de points, ce qui rend la décision lisible pour un conseiller ou un comité.
+</Definition>
+
+<EnClair title="Fiche de la notion : la régression logistique en scoring">
+
+| Rubrique | Contenu |
+|---|---|
+| **Intuition** | On additionne des « bonus » et des « malus » de risque, puis une courbe en S les transforme en probabilité. |
+| **Quand l’utiliser** | Référence de tout scoring (crédit, assurance, retards de paiement) ; quand l’interprétabilité et la stabilité comptent. |
+| **Quand NE PAS l’utiliser seule** | Relations très non linéaires ou interactions fortes, que le boosting capte mieux (leçon 3). |
+| **Comment l’évaluer** | AUC/Gini sur un échantillon hors temps, calibration (PD prédites vs taux observés), signes des coefficients. |
+| **Risques** | Variables corrélées (coefficients instables), extrapolation hors du domaine observé, biais de sélection (on ne connaît que les clients acceptés). |
+| **Comment la présenter au DAF** | « Chaque incident de paiement double à peu près la cote du risque ; au-dessus de 540 points, le risque est inférieur à 14 % et on accorde. » |
+
+</EnClair>
+
+Dans toutes les banques de détail, au Maroc (Attijariwafa bank, BCP, Bank of Africa, CIH…) comme en France (Crédit Agricole, BNP Paribas, BPCE…), le crédit à la consommation repose sur des grilles de score de ce type : elles permettent de répondre en quelques minutes et de façon homogène dans toutes les agences.
+
+## 🗺️ Schéma {/* #schema */}
+
+```mermaid
+flowchart LR
+  X["Caractéristiques<br/>incidents, endettement,<br/>ancienneté, contrat"] --> Z["Score linéaire z<br/>somme des effets"]
+  Z --> P["PD = 1 / (1 + e^-z)<br/>probabilité"]
+  Z --> S["Points<br/>Offset − Facteur × z"]
+  S --> D{"Seuil<br/>540 points"}
+  D -->|"≥ 540"| A["Accord"]
+  D -->|"< 540"| R["Étude ou refus"]
+```
+
+<SchemaSigmoide points={[{ z: -3.26, label: 'Youssef 3,7 %' }, { z: -1.305, label: 'Amina 21,3 %' }]} />
+
+## 🧮 Formules {/* #formules */}
+
+<Formule id="logit" />
+<Formule id="sigmoide" />
+<Formule id="odds-ratio" />
+<Formule id="scorecard" />
+
+## 🔢 Exemple chiffré pas à pas {/* #exemple */}
+
+**Le modèle de la Banque Zénata** (coefficients arrondis, estimés dans l’exercice Python) :
+$$
+z = -3{,}3 + 0{,}75\,\text{inc} + 2{,}7\,\text{endet} - 0{,}05\,\text{anc} + 0{,}5\,\text{CDD}
+$$
+avec *inc* le nombre d’incidents sur 12 mois, *endet* le taux d’endettement (en proportion), *anc* l’ancienneté dans l’emploi (en années) et *CDD* = 1 si le client est en CDD.
+
+**Étape 1 — Amina** : 1 incident, endettement 35 %, 4 ans d’ancienneté, CDD.
+$$
+z = -3{,}3 + 0{,}75 \times 1 + 2{,}7 \times 0{,}35 - 0{,}05 \times 4 + 0{,}5 \times 1 = -3{,}3 + 0{,}75 + 0{,}945 - 0{,}2 + 0{,}5 = -1{,}305
+$$
+
+**Étape 2 — Sa PD** : $e^{1{,}305} = 3{,}688$, donc
+$$
+PD = \frac{1}{1 + 3{,}688} = 21{,}3\,\%
+$$
+
+**Étape 3 — Youssef** : 0 incident, endettement 20 %, 10 ans, CDI.
+$$
+z = -3{,}3 + 0 + 0{,}54 - 0{,}5 + 0 = -3{,}26 \quad\Rightarrow\quad PD = \frac{1}{1 + e^{3{,}26}} = 3{,}7\,\%
+$$
+
+**Étape 4 — Lire les coefficients en odds ratios.**
+
+| Variable | $\beta$ | Odds ratio | Lecture |
+|---|---|---|---|
+| Incident de paiement (+1) | +0,75 | $e^{0{,}75} = 2{,}12$ | la cote du défaut est multipliée par 2,12 |
+| Endettement (+10 points) | +2,7 × 0,10 | $e^{0{,}27} = 1{,}31$ | cote × 1,31 |
+| Ancienneté (+1 an) | −0,05 | $e^{-0{,}05} = 0{,}95$ | cote × 0,95 (−5 %) |
+| CDD (vs CDI) | +0,5 | $e^{0{,}5} = 1{,}65$ | cote × 1,65 |
+
+**Étape 5 — La grille de score.** Convention : 600 points pour une cote des bons de 50:1, PDO = 20.
+$$
+\text{Facteur} = \frac{20}{\ln 2} = 28{,}85 \qquad \text{Offset} = 600 - 28{,}85 \times \ln 50 = 487{,}12
+$$
+$$
+\text{Score} = 487{,}12 - 28{,}85\,z
+$$
+- Amina : $487{,}12 + 28{,}85 \times 1{,}305 = 524{,}8 \approx$ **525 points** ;
+- Youssef : $487{,}12 + 28{,}85 \times 3{,}26 = 581{,}2 \approx$ **581 points**.
+
+**Étape 6 — Les points par caractéristique** (on développe $-28{,}85\,z$) :
+
+| Élément | Points |
+|---|---|
+| Base (constante) | $487{,}12 + 28{,}85 \times 3{,}3 = 582{,}3$ |
+| Par incident | $-28{,}85 \times 0{,}75 = -21{,}6$ |
+| Par point d’endettement | $-28{,}85 \times 0{,}027 = -0{,}78$ (soit −7,8 pour 10 points) |
+| Par année d’ancienneté | $+1{,}44$ |
+| CDD | $-14{,}4$ |
+
+Amina : $582{,}3 - 21{,}6 - 27{,}3 + 5{,}8 - 14{,}4 = 524{,}8$ ✓.
+
+**Étape 7 — La décision.** La banque accorde automatiquement au-dessus de **540 points**, ce qui correspond à $\ln(\text{cote}) = (540 - 487{,}12)/28{,}85 = 1{,}833$, une cote de 6,25 et une **PD de 13,8 %** au maximum. Youssef (581) est accordé ; Amina (525) passe en **étude manuelle** : le conseiller peut proposer un montant plus faible, une garantie, ou un co-emprunteur.
+
+## ⚠️ Pièges fréquents {/* #pieges */}
+
+<Piege title="Lire β comme des points de probabilité">
+« Un incident ajoute 0,75 à la PD » est faux. $\beta$ agit sur la **log-cote**. L’effet en points de pourcentage dépend du point de départ : un incident fait passer Youssef de 3,7 % à 7,5 % (+3,8 points), mais Amina de 11,4 % à 21,3 % (+9,9 points).
+</Piege>
+
+<Piege title="Oublier l’unité de la variable">
+L’endettement est en **proportion** (0,35) : le coefficient 2,7 correspond à +100 points d’endettement. Pour +10 points, on calcule $e^{0{,}27}$ et non $e^{2{,}7}$.
+</Piege>
+
+<Piege title="Des variables très corrélées">
+Revenu, montant du crédit et taux d’endettement sont liés. Mis ensemble sans précaution, ils donnent des coefficients instables, parfois de signe absurde. Vérifie les corrélations (VIF, matière 3) et préfère une variable synthétique comme l’endettement.
+</Piege>
+
+<Piege title="Le biais de sélection">
+On n’observe le défaut que pour les clients **acceptés** dans le passé. Le modèle connaît mal les profils refusés. Les banques traitent ce problème par des techniques de *reject inference* et une grande prudence sur les nouveaux segments.
+</Piege>
+
+<Piege title="Une PD bien classée mais mal calibrée">
+Un modèle peut bien ordonner les clients (bonne AUC) tout en surestimant ou sous-estimant les PD. Pour la tarification et le provisionnement, compare les PD moyennes prédites aux taux de défaut observés par tranche de score.
+</Piege>
+
+## ✅ 5 notions à retenir {/* #retenir */}
+
+<ARetenir>
+1. La logistique modélise la **log-cote** : $z = \beta_0 + \sum \beta_j x_j$, puis $PD = 1/(1 + e^{-z})$.
+2. $e^{\beta}$ est un **odds ratio** : il multiplie la cote, pas la probabilité.
+3. Amina : $z = -1{,}305$, **PD = 21,3 %**, **525 points** ; Youssef : $z = -3{,}26$, PD = 3,7 %, 581 points.
+4. Grille : **Facteur = PDO / ln 2 = 28,85**, **Offset = 600 − 28,85 ln 50 = 487,12**, Score = Offset − Facteur × z.
+5. Un seuil de 540 points correspond à une **PD maximale de 13,8 %** : la grille se relie toujours à une PD.
+</ARetenir>
+
+## ✏️ Exercices pratiques {/* #exercices */}
+
+<Exercise id="ex1">
+<Enonce>
+Karim demande un crédit à la Banque Zénata : **2 incidents** de paiement sur 12 mois, **endettement 45 %**, **1 an** d’ancienneté, en **CDD**. Avec le modèle de la leçon :
+
+1. calcule son score linéaire $z$ ;
+2. calcule sa PD ;
+3. calcule son score en points et dis si la banque l’accorde automatiquement (seuil : 540).
+</Enonce>
+<Indice>
+Remplace dans $z = -3{,}3 + 0{,}75\,\text{inc} + 2{,}7\,\text{endet} - 0{,}05\,\text{anc} + 0{,}5\,\text{CDD}$, avec endet = 0,45.
+</Indice>
+<Indice>
+$PD = 1/(1 + e^{-z})$ et Score $= 487{,}12 - 28{,}85\,z$. Attention au signe de $z$.
+</Indice>
+<Solution>
+1. $z = -3{,}3 + 0{,}75 \times 2 + 2{,}7 \times 0{,}45 - 0{,}05 \times 1 + 0{,}5 = -3{,}3 + 1{,}5 + 1{,}215 - 0{,}05 + 0{,}5 = -0{,}135$.
+2. $PD = \frac{1}{1 + e^{0{,}135}} = \frac{1}{1 + 1{,}1445} = 46{,}6\,\%$.
+3. Score $= 487{,}12 - 28{,}85 \times (-0{,}135) = 487{,}12 + 3{,}9 = 491$ points. C’est bien en dessous de 540 : **pas d’accord automatique**. Avec près d’une chance sur deux de défaut, le dossier devrait être refusé ou fortement restructuré (montant, durée, garanties).
+</Solution>
+</Exercise>
+
+<Exercise id="ex2">
+<Enonce>
+En comité crédit, le directeur commercial s’étonne : « Vous dites qu’un incident multiplie le risque par 2,12. Pourtant, pour Youssef, l’effet d’un incident n’est que de +3,8 points de PD, alors que pour Amina il est de +9,9 points. Le modèle est incohérent ! »
+
+1. Calcule la PD de Youssef avec 1 incident, et celle d’Amina avec 0 incident.
+2. Explique en 3 phrases pourquoi le modèle est cohérent.
+</Enonce>
+<Indice>
+Youssef : $z = -3{,}26 + 0{,}75$. Amina sans incident : $z = -1{,}305 - 0{,}75$.
+</Indice>
+<Indice>
+Le multiplicateur 2,12 porte sur la **cote**, et la courbe logistique n’a pas la même pente partout.
+</Indice>
+<Solution>
+1. Youssef avec 1 incident : $z = -2{,}51$, $PD = 1/(1 + e^{2{,}51}) = 7{,}5\,\%$ (au lieu de 3,7 %, soit +3,8 points). Amina sans incident : $z = -2{,}055$, $PD = 11{,}4\,\%$ ; avec son incident elle est à 21,3 % (+9,9 points).
+2. Le modèle multiplie la **cote** du défaut par 2,12 pour tout le monde : c’est cohérent. Mais une même multiplication de la cote donne un écart en points de PD plus grand quand le risque de départ est plus élevé, car la courbe logistique est plus pentue autour de 20 % qu’autour de 4 %. Pour le comité, la bonne lecture est donc « un incident double à peu près le risque », et l’écart en points dépend du profil.
+</Solution>
+</Exercise>
+
+<Exercise id="ex3">
+<Enonce>
+Avec `credit_zenata.csv` :
+
+1. crée l’indicatrice `CDD` ;
+2. sépare 70 % / 30 % (stratifié sur `defaut`, `random_state=42`) ;
+3. estime une régression logistique sur `nb_incidents_12m`, `taux_endettement`, `anciennete_emploi`, `CDD` ;
+4. affiche les coefficients, les odds ratios et l’AUC de test ;
+5. calcule la PD et le score (600 points à 50:1, PDO = 20) d’Amina avec TON modèle.
+</Enonce>
+<Indice>
+`model.intercept_` et `model.coef_` donnent les coefficients ; `np.exp(model.coef_)` les odds ratios ; `roc_auc_score(y_test, model.predict_proba(X_test)[:, 1])` l’AUC.
+</Indice>
+<Indice>
+`model.decision_function(X)` renvoie directement le score linéaire $z$. Le score en points vaut `offset - factor * z`.
+</Indice>
+<Solution>
+```python
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import roc_auc_score
+
+df = pd.read_csv("data/credit_zenata.csv")
+df["CDD"] = (df["type_contrat"] == "CDD").astype(int)
+X_cols = ["nb_incidents_12m", "taux_endettement", "anciennete_emploi", "CDD"]
+X_train, X_test, y_train, y_test = train_test_split(
+    df[X_cols], df["defaut"], test_size=0.3, random_state=42, stratify=df["defaut"])
+
+model = LogisticRegression(max_iter=1000).fit(X_train, y_train)
+print("Constante :", round(model.intercept_[0], 2))
+for name, b in zip(X_cols, model.coef_[0]):
+    print(f"{name:<18} beta = {b:+.2f}   odds ratio = {np.exp(b):.2f}")
+print("AUC test :", round(roc_auc_score(y_test, model.predict_proba(X_test)[:, 1]), 3))
+
+# Grille de score : 600 points pour une cote de 50 bons pour 1 mauvais, PDO = 20
+factor = 20 / np.log(2)
+offset = 600 - factor * np.log(50)
+amina = pd.DataFrame([[1, 0.35, 4, 1]], columns=X_cols)
+z = model.decision_function(amina)[0]            # score linéaire (log-odds du défaut)
+print(f"Amina : PD = {model.predict_proba(amina)[0, 1]:.1%} | score = {offset - factor * z:.0f} points")
+```
+
+```output
+Constante : -3.29
+nb_incidents_12m   beta = +0.75   odds ratio = 2.12
+taux_endettement   beta = +2.69   odds ratio = 14.72
+anciennete_emploi  beta = -0.05   odds ratio = 0.95
+CDD                beta = +0.48   odds ratio = 1.61
+AUC test : 0.71
+Amina : PD = 21.1% | score = 525 points
+```
+
+**Lecture** : les coefficients estimés sont très proches de ceux de la leçon (qui en sont l’arrondi). L’odds ratio de 14,72 pour l’endettement correspond à +100 points d’endettement : pour +10 points, $e^{0{,}269} = 1{,}31$. L’AUC de 0,71 est correcte pour un modèle à 4 variables ; la leçon 3 cherchera à l’améliorer.
+</Solution>
+</Exercise>
+
+<Exercise id="ex4">
+<Enonce>
+Le directeur des risques, peu familier du ML, te demande : « Amina a 525 points. Concrètement, qu’est-ce que ça veut dire, et pourquoi pas d’accord automatique ? » Rédige une réponse de 5 phrases maximum.
+</Enonce>
+<Indice>
+Relie le score à une probabilité et à une cote compréhensible (« 1 contre 4 »).
+</Indice>
+<Indice>
+Dis quelles caractéristiques lui coûtent le plus de points, et ce qu’on peut faire.
+</Indice>
+<Solution>
+**Réponse modèle :**
+
+« 525 points correspondent à une probabilité de défaut d’environ 21 %, soit à peu près un dossier sur cinq qui, avec ce profil, ne rembourse pas. Notre seuil d’accord automatique, 540 points, correspond à un risque maximal de 14 %. Amina perd surtout des points à cause de son incident de paiement (−22 points), de son endettement de 35 % (−27 points) et de son CDD (−14 points). Le dossier n’est donc pas refusé, il part en étude : le conseiller peut proposer un montant plus faible pour réduire l’endettement, ou demander une caution. Si son endettement descendait à 25 %, elle gagnerait près de 8 points. »
+</Solution>
+</Exercise>

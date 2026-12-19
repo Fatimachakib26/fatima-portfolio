@@ -1,0 +1,367 @@
+{/* Leçon 17.1 — Cadrer un cas de ML en finance. Tous les chiffres ont été vérifiés en Python. */}
+
+export const meta = {
+  title: 'Cadrer un cas de machine learning en finance : de la décision aux données',
+  duration: 45,
+  objectives: [
+    'Transformer une demande métier en problème de ML : décision, valeur, cible, date de décision.',
+    'Chiffrer la valeur d’un modèle en dirhams (ex. cash libéré par une baisse du DSO) et la comparer à une référence simple.',
+    'Repérer et éviter la fuite de données grâce à un découpage temporel.',
+  ],
+  idea: 'Un bon projet de ML en finance commence par une **décision** à améliorer et sa **valeur en dirhams**, pas par un algorithme : le modèle n’est qu’un moyen de mieux classer, prévoir ou prioriser.',
+}
+
+export const video = {
+  title: 'Cadrer un cas de ML en finance',
+  scenes: [
+    { type: 'title', title: 'Cadrer un cas de machine learning en finance', subtitle: 'Commencer par la décision, pas par l’algorithme', say: 'Bienvenue dans cette première leçon. Avant d’écrire une seule ligne de code, on apprend à cadrer un projet de machine learning comme le ferait un directeur financier. Fil rouge du jour : Boughaz Industrie, un équipementier de Tanger qui veut être payé plus vite par ses clients.' },
+    { type: 'bullets', title: 'Les 5 questions avant de coder', bullets: ['Quelle décision veut-on améliorer ?', 'Combien vaut une meilleure décision, en dirhams ?', 'Quelle cible prédire, et à quelle date ?', 'Quelles données sont connues au moment de décider ?', 'Comment saura-t-on que ça marche ?'], say: 'Cinq questions, toujours dans cet ordre. Quelle décision veut-on améliorer ? Combien vaut une meilleure décision ? Quelle cible prédire, et à quelle date ? Quelles données sont réellement disponibles au moment de décider ? Et comment mesurera-t-on le succès ? Si tu ne sais pas répondre à la première, arrête-toi là.' },
+    { type: 'pipeline', title: 'Le cas Boughaz Industrie', steps: [{ label: 'Données', detail: '1 500 factures 2026' }, { label: 'Variables', detail: 'retards passés, délai, secteur' }, { label: 'Modèle', detail: 'score de risque de retard' }, { label: 'Évaluation', detail: 'test sur oct.–déc.' }, { label: 'Explication', detail: 'pourquoi cette facture ?' }, { label: 'Décision', detail: 'qui relancer d’abord' }], say: 'Voici la chaîne complète. Des données de factures, des variables comme les retards passés du client ou le délai contractuel, un modèle qui donne un score de risque de retard, une évaluation sur une période jamais vue, une explication pour chaque facture, et enfin la décision : qui relancer en premier.' },
+    { type: 'formula', title: 'Combien vaut une baisse du DSO ?', steps: [{ tex: '\\text{Cash libéré} = \\frac{CA}{360} \\times \\Delta DSO', note: 'un jour de DSO = un jour de CA' }, { tex: '= \\frac{180\\,000\\,000}{360} \\times 5', note: 'CA de 180 MMAD, 5 jours gagnés' }, { tex: '= 2\\,500\\,000 \\text{ MAD}', note: 'trésorerie libérée une fois' }, { tex: '2\\,500\\,000 \\times 6\\,\\% = 150\\,000 \\text{ MAD/an}', note: 'intérêts économisés chaque année' }], say: 'Chiffrons la valeur. Un jour de délai client représente un jour de chiffre d’affaires. Boughaz réalise cent quatre-vingts millions de dirhams par an. Gagner cinq jours de DSO libère cent quatre-vingts millions divisés par trois cent soixante, fois cinq, soit deux millions et demi de dirhams. Avec un coût de financement de six pour cent, cela représente cent cinquante mille dirhams d’intérêts économisés par an.' },
+    { type: 'compare', title: 'Relancer 100 factures sur 500', left: { label: 'Au hasard', value: 24, format: 'num' }, right: { label: 'Guidé par le modèle', value: 48, format: 'num' }, verdict: 'Même effort, deux fois plus de retards traités : lift = 2', say: 'Chaque mois, Boughaz émet cinq cents factures, dont cent vingt seront payées en retard, soit vingt-quatre pour cent. L’équipe peut en relancer cent. Au hasard, elle touche vingt-quatre retards. En suivant le classement du modèle, elle en touche quarante-huit. Même effort, deux fois plus d’efficacité : on dit que le lift vaut deux.' },
+    { type: 'timeline', title: 'Découper dans le temps, pas au hasard', points: [{ label: 'Janvier', value: 'début' }, { label: 'Septembre', value: 'fin appr.' }, { label: 'Octobre', value: 'début test' }, { label: 'Décembre', value: 'fin' }], flows: [{ from: 0, to: 1, label: 'le modèle apprend', kind: 'capitalisation' }, { from: 2, to: 3, label: 'on le juge', kind: 'actualisation' }], say: 'Pour évaluer honnêtement, on imite la réalité : le modèle apprend sur janvier à septembre, puis on le juge sur octobre à décembre, une période qu’il n’a jamais vue. Un découpage au hasard mélangerait le futur et le passé, et donnerait un score trop beau.' },
+    { type: 'bullets', title: 'Fuites de données à traquer', bullets: ['Nombre de relances déjà faites', 'Statut « contentieux » du dossier', 'Date de paiement réelle', 'Moyennes calculées sur toute l’année'], say: 'Le piège numéro un s’appelle la fuite de données : utiliser une information qui n’existe pas encore au moment de la décision. Le nombre de relances, le statut contentieux, la date de paiement réelle, ou une moyenne calculée sur toute l’année incluent le futur. Le modèle paraît excellent en test, puis s’effondre en production.' },
+    { type: 'chart', title: 'Taux de retard par secteur client (factures 2026)', chart: { kind: 'bar', format: 'pct', decimals: 1, data: [{ label: 'Aéronautique', value: 19.6 }, { label: 'Automobile', value: 20.4 }, { label: 'Agroalimentaire', value: 24.4 }, { label: 'Distribution', value: 26.2 }, { label: 'Textile', value: 34.6 }] }, caption: 'Une première analyse simple, avant tout modèle', say: 'Toujours commencer par regarder les données. Dans les factures de Boughaz, le taux de retard va de dix-neuf virgule six pour cent dans l’aéronautique à trente-quatre virgule six pour cent dans le textile. Une simple règle par secteur serait déjà une référence que le modèle devra battre.' },
+    { type: 'bullets', title: 'À retenir', bullets: ['La décision et sa valeur d’abord', 'Une cible datée et une date de décision', 'Seulement des données connues à cette date', 'Un découpage temporel et une référence simple'], say: 'À retenir : la décision et sa valeur d’abord, une cible définie avec une date, uniquement des données connues à cette date, un découpage temporel et une référence simple à battre. Maintenant, place aux exercices.' },
+  ],
+}
+
+export const exercises = [
+  { id: 'ex1', title: 'Combien vaut une baisse du DSO ?', kind: 'calcul', level: 1 },
+  { id: 'ex2', title: 'Cadrer un projet de « next best offer » à la Banque Zénata', kind: 'cas', level: 2 },
+  { id: 'ex3', title: 'Premier modèle de retard de paiement avec découpage temporel', kind: 'python', level: 3, dataset: 'factures_boughaz.csv' },
+  { id: 'ex4', title: 'Explique à ton DAF pourquoi un modèle à 99 % peut être inutile', kind: 'daf', level: 4 },
+]
+
+export const formulas = [
+  { id: 'cash-dso', name: 'Cash libéré par une baisse du DSO', tex: '\\text{Cash libéré} = \\frac{CA_{\\text{annuel}}}{360} \\times \\Delta DSO', vars: [['CA_{\\text{annuel}}', 'chiffre d’affaires annuel (TTC si le DSO est calculé en TTC)'], ['\\Delta DSO', 'nombre de jours de délai client gagnés']], note: 'Gain annuel récurrent = cash libéré × coût de financement (taux du découvert ou de la ligne de crédit).' },
+  { id: 'lift', name: 'Lift d’un ciblage', tex: '\\text{Lift}_{k} = \\frac{\\text{taux de cible dans les } k\\,\\% \\text{ les mieux classés}}{\\text{taux de cible moyen}}', vars: [['k', 'part de la population ciblée (ex. 20 %)']], note: 'Lift = 1 : pas mieux que le hasard. Lift = 2 : deux fois plus efficace que le hasard.' },
+  { id: 'valeur-modele', name: 'Valeur nette d’un modèle', tex: 'V = \\underbrace{\\text{gain des meilleures décisions}}_{\\text{vs référence simple}} - \\text{coûts (build, run, risques)}', vars: [['V', 'à comparer à la référence actuelle, jamais à « rien »']] },
+]
+
+export const quiz = [
+  { q: 'Quelle est la toute première question à poser pour cadrer un projet de ML en finance ?', answer: 1, options: [
+    { text: 'Quel algorithme est le plus performant ?', why: 'L’algorithme vient en dernier : sans décision claire, même le meilleur modèle ne sert à rien.' },
+    { text: 'Quelle décision veut-on améliorer, et qui la prend ?', why: 'Exact : le modèle doit servir une décision précise (relancer, octroyer, alerter) prise par quelqu’un d’identifié.' },
+    { text: 'Combien de données avons-nous ?', why: 'Important, mais secondaire : on ne sait pas quelles données chercher tant que la décision n’est pas définie.' },
+    { text: 'Peut-on utiliser du deep learning ?', why: 'C’est une question de moyen, pas de besoin. Commencer par l’outil mène souvent à des projets sans usage.' },
+  ] },
+  { q: 'Boughaz Industrie réalise 180 MMAD de CA annuel. Combien de trésorerie libère une baisse du DSO de 5 jours ?', answer: 2, options: [
+    { text: '900 000 MAD', why: 'Tu as peut-être divisé par 1 000 ou mal placé une virgule : 180 000 000 / 360 = 500 000 MAD par jour.' },
+    { text: '150 000 MAD', why: 'C’est le gain ANNUEL d’intérêts (2,5 MMAD × 6 %), pas la trésorerie libérée.' },
+    { text: '2 500 000 MAD', why: 'Oui : 180 000 000 / 360 × 5 = 500 000 × 5 = 2 500 000 MAD.' },
+    { text: '36 000 000 MAD', why: 'Ce serait 180 MMAD × 5 / 25 : il faut diviser par 360 jours, pas multiplier par 5 puis diviser au hasard.' },
+  ] },
+  { q: 'Sur 500 factures, 120 seront en retard. En relançant les 100 factures les mieux classées par le modèle, on touche 48 retards. Quel est le lift ?', answer: 0, options: [
+    { text: '2,0', why: 'Oui : taux dans le top = 48/100 = 48 % ; taux moyen = 120/500 = 24 % ; lift = 48/24 = 2.' },
+    { text: '0,48', why: 'C’est le taux de retard dans le top 100, pas le lift : il faut le diviser par le taux moyen (24 %).' },
+    { text: '0,4', why: 'C’est la part des retards captés (48/120). Le lift compare ce taux de capture à la part ciblée : 40 % / 20 % = 2.' },
+    { text: '4,8', why: 'Erreur d’échelle : 48 % / 24 % = 2, pas 4,8.' },
+  ] },
+  { q: 'Qu’est-ce qu’une fuite de données (data leakage) ?', answer: 3, options: [
+    { text: 'Un vol de données clients par un pirate.', why: 'C’est un incident de sécurité, pas le sens statistique du terme en ML.' },
+    { text: 'Des valeurs manquantes dans une colonne.', why: 'C’est un problème de qualité des données, différent de la fuite.' },
+    { text: 'Un modèle trop simple qui rate des signaux.', why: 'C’est du sous-apprentissage.' },
+    { text: 'L’utilisation, pour prédire, d’une information qui ne serait pas connue au moment de la décision.', why: 'Exact : par exemple le nombre de relances ou le statut contentieux, connus seulement après l’émission de la facture.' },
+  ] },
+  { q: 'Pour prédire si une facture sera payée avec plus de 30 jours de retard, quelle variable est une FUITE ?', answer: 2, options: [
+    { text: 'Le nombre de retards du client sur les 12 mois précédant la facture.', why: 'Connue au moment de l’émission : c’est une très bonne variable, à condition de la calculer sur le passé uniquement.' },
+    { text: 'Le délai contractuel de paiement.', why: 'Fixé à la signature : connu au moment de la décision.' },
+    { text: 'Le nombre de relances envoyées pour cette facture.', why: 'Oui : les relances arrivent APRÈS l’échéance et sont justement plus nombreuses pour les factures en retard. Le modèle « tricherait ».' },
+    { text: 'Le secteur du client.', why: 'Information connue à l’avance, sans fuite.' },
+  ] },
+  { q: 'Pourquoi préférer un découpage temporel (apprentissage jan.–sept., test oct.–déc.) à un découpage aléatoire ?', answer: 1, options: [
+    { text: 'Parce qu’il donne toujours de meilleurs scores.', why: 'C’est l’inverse : il donne souvent des scores plus bas, mais honnêtes.' },
+    { text: 'Parce qu’il imite l’usage réel : on prédit le futur avec le passé, sans mélanger les périodes.', why: 'Exact : en production, le modèle est toujours appliqué à des données plus récentes que celles d’apprentissage.' },
+    { text: 'Parce que scikit-learn l’impose.', why: 'Non : `train_test_split` est aléatoire par défaut, c’est à toi de choisir le bon découpage.' },
+    { text: 'Parce qu’il utilise plus de données.', why: 'Le volume est le même ; seule la façon de répartir change.' },
+  ] },
+  { q: 'Avant de construire un modèle, pourquoi faut-il définir une référence simple (baseline) ?', answer: 0, options: [
+    { text: 'Pour mesurer ce que le modèle apporte réellement par rapport à une règle gratuite (ex. relancer d’abord le textile).', why: 'Oui : la valeur d’un modèle se mesure contre la meilleure alternative simple, pas contre « rien ».' },
+    { text: 'Pour que le modèle s’entraîne plus vite.', why: 'La référence n’accélère rien : c’est un point de comparaison.' },
+    { text: 'Parce que les auditeurs l’exigent toujours.', why: 'C’est une bonne pratique de validation, mais la raison première est économique.' },
+    { text: 'Pour remplacer le modèle si les données manquent.', why: 'Elle peut servir de solution de repli, mais ce n’est pas sa fonction principale.' },
+  ] },
+  { q: 'Dans quel cas NE faut-il PAS utiliser de machine learning ?', answer: 3, options: [
+    { text: 'Quand on a des milliers d’exemples historiques étiquetés.', why: 'C’est au contraire une situation favorable.' },
+    { text: 'Quand la décision se répète souvent (chaque mois, chaque dossier).', why: 'Une décision répétée est idéale pour le ML : les petits gains s’additionnent.' },
+    { text: 'Quand on peut mesurer le résultat de la décision.', why: 'C’est une condition nécessaire, pas un contre-indication.' },
+    { text: 'Quand une règle métier simple et stable suffit, ou que la décision est rare et unique.', why: 'Exact : calculer une TVA ou décider une fusion unique ne relève pas du ML.' },
+  ] },
+  { q: 'Le taux de retard est de 24,5 %. Un modèle qui prédit « jamais de retard » a une accuracy de…', answer: 2, options: [
+    { text: '24,5 %', why: 'C’est le taux de retard : le modèle se trompe justement sur ces factures-là.' },
+    { text: '50 %', why: 'L’accuracy ne vaut 50 % que pour des classes équilibrées avec un modèle aléatoire.' },
+    { text: '75,5 %', why: 'Oui : il a raison sur toutes les factures payées à temps (100 % − 24,5 %) sans rien détecter. D’où la nécessité d’autres métriques.' },
+    { text: '100 %', why: 'Impossible : il rate toutes les factures en retard.' },
+  ] },
+  { q: 'Qui doit valider la définition de la cible (ex. « retard de plus de 30 jours ») ?', answer: 1, options: [
+    { text: 'Le data scientist seul, car c’est un choix technique.', why: 'Non : c’est un choix métier qui conditionne toute la valeur du projet.' },
+    { text: 'Le métier qui prend la décision (ici le crédit client / recouvrement et la direction financière).', why: 'Exact : la cible doit correspondre à ce qui coûte réellement de l’argent et à la façon dont l’équipe agit.' },
+    { text: 'Le fournisseur du logiciel.', why: 'Il ne connaît ni les coûts ni les processus de l’entreprise.' },
+    { text: 'Personne : la cible se déduit des données.', why: 'Les données ne disent pas quel retard est grave ; c’est une décision métier.' },
+  ] },
+]
+
+export const interview = [
+  { q: 'Comment démarres-tu un projet de machine learning en finance ?', a: 'Par la décision : qui décide quoi, à quelle fréquence, et combien vaut une meilleure décision. Ensuite je définis la cible avec une date de décision, je liste les données disponibles à cette date, je fixe une référence simple et une métrique liée au coût. Le choix du modèle vient en dernier.' },
+  { q: 'Donne un exemple de fuite de données et comment tu l’évites.', a: 'Pour prédire le retard de paiement d’une facture, utiliser le nombre de relances : il n’existe qu’après l’échéance. Je l’évite en datant chaque variable par rapport à la date de décision, en calculant les historiques uniquement sur le passé, et en évaluant sur une période postérieure à l’apprentissage.' },
+  { q: 'Comment chiffres-tu la valeur d’un modèle de priorisation du recouvrement ?', a: 'Je relie le modèle à un indicateur financier : la baisse du DSO. Un jour de DSO vaut CA/360 de trésorerie ; pour 180 MMAD de CA, 5 jours libèrent 2,5 MMAD, soit environ 150 000 MAD d’intérêts par an à 6 %. Je compare ensuite au gain d’une règle simple, et je propose un test A/B pour le mesurer réellement.' },
+  { q: 'Ton modèle a une excellente performance en test mais déçoit en production. Que regardes-tu ?', a: 'D’abord une fuite de données ou un découpage non temporel ; ensuite une dérive de la population (nouveaux clients, nouveau contexte) ; puis des différences entre les données d’entraînement et celles du système en production (définitions, délais de mise à jour). Je compare les distributions des variables entre les deux périodes.' },
+]
+
+export const glossary = [
+  { fr: 'Variable cible', en: 'Target / label', def: 'Ce que le modèle doit prédire (ex. retard de plus de 30 jours = 1).' },
+  { fr: 'Variable explicative', en: 'Feature', def: 'Information utilisée pour prédire la cible (ex. retards passés du client).' },
+  { fr: 'Fuite de données', en: 'Data leakage', def: 'Utilisation d’une information non disponible au moment de la décision ; gonfle artificiellement la performance.' },
+  { fr: 'Découpage temporel', en: 'Out-of-time split', def: 'Évaluer le modèle sur une période postérieure à celle d’apprentissage.' },
+  { fr: 'Référence simple', en: 'Baseline', def: 'Règle ou modèle trivial que le modèle doit battre pour être utile.' },
+  { fr: 'Lift', en: 'Lift', def: 'Efficacité d’un ciblage rapportée au hasard ; 2 = deux fois plus efficace.' },
+  { fr: 'Délai moyen de paiement clients', en: 'Days sales outstanding (DSO)', def: 'Nombre moyen de jours entre la facture et l’encaissement.' },
+  { fr: 'Date de décision', en: 'Decision date / scoring date', def: 'Moment où le modèle est utilisé ; toutes les variables doivent être connues à cette date.' },
+  { fr: 'Partie prenante', en: 'Stakeholder', def: 'Personne concernée par la décision : métier, risques, conformité, IT.' },
+]
+
+## 📘 Définitions {/* #definitions */}
+
+Un projet de machine learning (ML) en finance n’est pas un exercice de statistiques : c’est un **outil d’aide à la décision**. Dans cette matière, deux entreprises fictives nous accompagnent :
+
+- la **Banque Zénata**, banque de détail basée à Casablanca (crédit, cartes, épargne) ;
+- **Boughaz Industrie**, équipementier industriel installé à Tanger, qui livre l’automobile, l’aéronautique, le textile et la distribution, au Maroc et en Europe.
+
+<Definition title="Cas d’usage de ML">
+Une **décision répétée** (octroyer un crédit, relancer une facture, bloquer une transaction) que l’on améliore grâce à une **prédiction** apprise sur des exemples passés. Sans décision, pas de cas d’usage : il n’y a qu’une étude.
+</Definition>
+
+<Definition title="Cible et date de décision">
+La **cible** est ce que l’on prédit, définie précisément : « facture payée avec plus de 30 jours de retard », « défaut à 90 jours dans les 12 mois suivant l’octroi ». La **date de décision** est le moment où le modèle est utilisé : à l’émission de la facture, au dépôt de la demande de crédit. Toute variable doit être <Highlight>connue à la date de décision</Highlight>.
+</Definition>
+
+<Definition title="Fuite de données">
+Utiliser pour apprendre une information **postérieure** à la date de décision, ou qui contient indirectement la réponse. Exemples : nombre de relances, statut contentieux, provision passée sur le client, moyenne calculée sur toute l’année.
+</Definition>
+
+<Definition title="Référence simple (baseline)">
+La meilleure règle **gratuite** disponible : relancer d’abord les gros montants, ou les clients du textile, ou ceux qui ont déjà été en retard. Un modèle ne vaut que **ce qu’il apporte en plus** de cette référence.
+</Definition>
+
+<EnClair title="La fiche d’identité d’un cas de ML">
+| Rubrique | Pour le recouvrement de Boughaz Industrie |
+|---|---|
+| **Intuition** | Classer les factures de la plus risquée à la moins risquée pour relancer intelligemment. |
+| **Quand l’utiliser** | Décision fréquente (500 factures/mois), capacité limitée (100 relances), historique disponible. |
+| **Quand NE PAS l’utiliser** | Peu de factures, règle simple suffisante, ou impossibilité d’agir sur la prédiction. |
+| **Comment l’évaluer** | Sur une période future (oct.–déc.), avec le lift et le DSO, contre la référence simple. |
+| **Risques** | Fuite de données, dérive des clients, relances agressives qui abîment la relation commerciale. |
+| **Comment le présenter au DAF** | « Avec la même équipe, on relance deux fois plus de factures à risque ; objectif : −5 jours de DSO, soit 2,5 MMAD de trésorerie. » |
+</EnClair>
+
+Les mêmes questions se posent partout : une banque marocaine comme Attijariwafa bank, BCP ou Bank of Africa, une banque française comme BNP Paribas ou Société Générale, un assureur comme Wafa Assurance, RMA ou AXA, ou un groupe industriel exportateur de la zone de Tanger Med. Seuls les chiffres changent.
+
+## 🗺️ Schéma {/* #schema */}
+
+Le cycle d’un cas de ML part de la décision et y revient :
+
+```mermaid
+flowchart LR
+  D["Décision métier<br/>qui relancer ?"] --> V["Valeur<br/>DSO, cash, coûts"]
+  V --> C["Cible datée<br/>retard > 30 j"]
+  C --> X["Données connues<br/>à l’émission"]
+  X --> M["Modèle + référence<br/>simple"]
+  M --> E["Évaluation<br/>hors temps"]
+  E --> A["Action et suivi<br/>test A/B"]
+  A -.-> D
+```
+
+Et voici le découpage qui protège de la fuite de données :
+
+<SchemaDecoupage caption="Le découpage temporel : apprendre sur le passé, régler sur une période récente, juger sur la plus récente." />
+
+## 🧮 Formules {/* #formules */}
+
+<Formule id="cash-dso" />
+<Formule id="lift" />
+<Formule id="valeur-modele" />
+
+## 🔢 Exemple chiffré pas à pas {/* #exemple */}
+
+**Contexte.** Boughaz Industrie réalise **180 MMAD** de chiffre d’affaires par an. Son DSO est de 75 jours. Chaque mois, elle émet **500 factures**, dont **120** seront payées avec plus de 30 jours de retard (24 %). L’équipe recouvrement peut relancer **100 factures** par mois. Le coût de financement de l’entreprise (ligne de crédit) est de **6 %**.
+
+**Étape 1 — La décision.** Quelles 100 factures relancer en priorité, dès l’émission ?
+
+**Étape 2 — La valeur d’un jour de DSO.**
+$$
+\frac{180\,000\,000}{360} = 500\,000 \text{ MAD par jour}
+$$
+
+**Étape 3 — L’objectif chiffré.** Viser −5 jours de DSO libère :
+$$
+500\,000 \times 5 = 2\,500\,000 \text{ MAD}
+$$
+soit un gain annuel récurrent de $2\,500\,000 \times 6\,\% = 150\,000$ MAD d’intérêts.
+
+**Étape 4 — La référence.** Relancer 100 factures **au hasard** touche en moyenne $100 \times 24\,\% = 24$ retards.
+
+**Étape 5 — Le modèle.** En relançant les 100 factures **les mieux classées** par le modèle, on touche 48 retards :
+
+| | Factures relancées | Retards touchés | Taux de retard | Part des retards captés |
+|---|---|---|---|---|
+| Hasard | 100 | 24 | 24 % | 24/120 = 20 % |
+| Modèle | 100 | 48 | 48 % | 48/120 = 40 % |
+
+$$
+\text{Lift}_{20\,\%} = \frac{48\,\%}{24\,\%} = 2{,}0
+$$
+
+**Étape 6 — Conclusion pour le DAF.** Avec la même équipe, on traite deux fois plus de factures à risque. C’est ce levier qui permet de viser les −5 jours de DSO. À confirmer par un **test** : la moitié du portefeuille relancée selon le modèle, l’autre selon la méthode actuelle, pendant 3 mois.
+
+<ARetenir>
+Ces chiffres ne sont pas inventés : dans l’exercice Python ci-dessous, sur les factures d’octobre à décembre, le top 20 % du modèle capte **39,4 %** des retards, soit un lift de **1,97**. L’exemple arrondit ce résultat.
+</ARetenir>
+
+## ⚠️ Pièges fréquents {/* #pieges */}
+
+<Piege title="Commencer par l’algorithme">
+« On veut faire du XGBoost » n’est pas un besoin. Sans décision ni valeur, le projet finira dans un notebook. Commence toujours par : *qui* décidera *quoi* différemment grâce au modèle ?
+</Piege>
+
+<Piege title="La fuite de données">
+Une variable trop belle pour être vraie l’est souvent. Si une seule variable donne une AUC de 0,98, vérifie sa date de disponibilité. Les champs mis à jour après coup (statut, relances, provisions) sont les suspects habituels.
+</Piege>
+
+<Piege title="Le découpage aléatoire sur des données datées">
+Mélanger 2024 et 2026 dans l’apprentissage et le test surestime la performance : le modèle « voit » des clients et des conditions futures. Découpe par date.
+</Piege>
+
+<Piege title="Oublier la capacité d’action">
+Prédire 300 retards par mois quand l’équipe ne peut en relancer que 100 ne sert à rien. La métrique utile est la performance **sur le volume réellement traité** (le top 100), d’où le lift.
+</Piege>
+
+<Piege title="Comparer à « rien »">
+« Le modèle détecte 48 retards » ne veut rien dire seul. Comparé au hasard (24) et à une règle simple (par exemple « textile d’abord »), il prend tout son sens.
+</Piege>
+
+## ✅ 5 notions à retenir {/* #retenir */}
+
+<ARetenir>
+1. **Décision d’abord** : un cas de ML améliore une décision répétée, prise par quelqu’un d’identifié.
+2. **Valeur en dirhams** : relie le modèle à un indicateur financier (DSO, pertes, coûts) ; un jour de DSO vaut CA/360.
+3. **Cible datée** : définis précisément la cible et la date de décision, valide-les avec le métier.
+4. **Zéro fuite** : n’utilise que des données connues à la date de décision ; découpe dans le temps.
+5. **Référence et lift** : mesure le gain par rapport à une règle simple, sur le volume réellement traité.
+</ARetenir>
+
+## ✏️ Exercices pratiques {/* #exercices */}
+
+<Exercise id="ex1">
+<Enonce>
+Un client de la Banque Zénata, un distributeur de Casablanca, réalise **240 MMAD** de CA annuel. Son DSO passe de **80 à 72 jours** grâce à une meilleure priorisation des relances. Son coût de financement est de **5,5 %**.
+
+1. Quelle trésorerie est libérée ?
+2. Quel gain annuel d’intérêts en résulte ?
+</Enonce>
+<Indice>
+Commence par la valeur d’un jour de DSO : CA annuel divisé par 360.
+</Indice>
+<Indice>
+Le gain annuel est la trésorerie libérée multipliée par le coût de financement.
+</Indice>
+<Solution>
+1. Un jour de DSO vaut $240\,000\,000 / 360 = 666\,667$ MAD. Gain de $80 - 72 = 8$ jours : $666\,667 \times 8 \approx$ **5 333 333 MAD** de trésorerie libérée.
+2. Gain annuel : $5\,333\,333 \times 5{,}5\,\% \approx$ **293 333 MAD** d’intérêts économisés par an.
+
+À présenter ainsi : « 8 jours de DSO en moins, c’est 5,3 MMAD de cash en plus, et près de 300 000 MAD de frais financiers en moins chaque année. »
+</Solution>
+</Exercise>
+
+<Exercise id="ex2">
+<Enonce>
+Le directeur marketing de la Banque Zénata te dit : « On veut de l’IA pour vendre plus de crédits immobiliers. » Tu disposes des données clients (âge, revenus, solde, produits détenus, opérations), de l’historique des crédits immobiliers accordés, et du fichier des rendez-vous en agence.
+
+1. Reformule le besoin en cas de ML : décision, cible, date de décision.
+2. Parmi ces variables, lesquelles sont des fuites ? *a)* solde moyen des 6 derniers mois, *b)* date du rendez-vous « crédit immobilier » en agence, *c)* nombre de simulations de crédit faites dans l’appli le mois dernier, *d)* montant du crédit immobilier accordé.
+3. Quelle référence simple proposerais-tu ?
+</Enonce>
+<Indice>
+La décision est probablement : « quels clients contacter ce mois-ci pour un rendez-vous immobilier ? ». La date de décision est donc le début du mois de la campagne.
+</Indice>
+<Indice>
+Pour chaque variable, demande-toi : la connaît-on **au début du mois**, AVANT que le client ait souscrit ?
+</Indice>
+<Solution>
+1. **Décision** : chaque mois, choisir les 2 000 clients que les conseillers appelleront. **Cible** : « souscrit un crédit immobilier dans les 3 mois suivant la date de décision ». **Date de décision** : le 1er du mois de campagne.
+2. **Fuites** : *b)* (le rendez-vous immobilier fait partie du processus de souscription, souvent postérieur à la date de décision) et *d)* (le montant accordé n’existe que si le client a souscrit : c’est la réponse déguisée). *a)* et *c)* sont légitimes si on les calcule sur la période **avant** la date de décision.
+3. **Référence** : cibler les clients de 28 à 45 ans avec un revenu stable et sans crédit immobilier, ou ceux qui ont fait une simulation dans l’appli. Le modèle devra battre ce ciblage sur le taux de souscription du top 2 000.
+</Solution>
+</Exercise>
+
+<Exercise id="ex3">
+<Enonce>
+Avec le fichier `factures_boughaz.csv` :
+
+1. calcule le taux de retard global et par secteur ;
+2. découpe **dans le temps** : apprentissage sur les mois 1 à 9, test sur les mois 10 à 12 ;
+3. entraîne une régression logistique sur `retards_12m`, `delai_contractuel_j`, `anciennete_client_ans`, `client_export` ;
+4. calcule la part des retards captés par le top 20 % des factures de test, et le lift.
+</Enonce>
+<Indice>
+Utilise `df.groupby("secteur_client")["retard_plus_30j"].mean()` pour les taux par secteur, et un filtre sur `mois_emission` pour le découpage.
+</Indice>
+<Indice>
+Pour le top 20 % : ajoute la probabilité prédite dans une colonne `score`, puis `test.nlargest(int(0.2 * len(test)), "score")`. Le lift = part des retards captés / 0,2.
+</Indice>
+<Solution>
+```python
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+df = pd.read_csv("data/factures_boughaz.csv")
+print("Taux de retard global :", round(df["retard_plus_30j"].mean(), 3))
+print(df.groupby("secteur_client")["retard_plus_30j"].mean().round(3).sort_values())
+
+# Découpage TEMPOREL : on apprend sur janvier-septembre, on teste sur octobre-décembre
+train = df[df["mois_emission"] <= 9]
+test = df[df["mois_emission"] >= 10]
+X_cols = ["retards_12m", "delai_contractuel_j", "anciennete_client_ans", "client_export"]
+model = LogisticRegression(max_iter=1000).fit(train[X_cols], train["retard_plus_30j"])
+
+# Lift : part des retards captés si l'on relance les 20 % de factures les plus risquées
+test = test.assign(score=model.predict_proba(test[X_cols])[:, 1])
+top = test.nlargest(int(0.2 * len(test)), "score")
+capte = top["retard_plus_30j"].sum() / test["retard_plus_30j"].sum()
+print(f"Factures test : {len(test)} | retards : {test['retard_plus_30j'].sum()}")
+print(f"Retards captés par le top 20 % : {capte:.1%} (lift = {capte / 0.2:.2f})")
+```
+
+```output
+Taux de retard global : 0.245
+secteur_client
+Aéronautique       0.196
+Automobile         0.204
+Agroalimentaire    0.244
+Distribution       0.262
+Textile            0.346
+Name: retard_plus_30j, dtype: float64
+Factures test : 394 | retards : 104
+Retards captés par le top 20 % : 39.4% (lift = 1.97)
+```
+
+**Lecture** : en relançant 20 % des factures, on capte près de 40 % des retards, deux fois mieux que le hasard. Le secteur n’est pas encore dans le modèle : l’ajouter (avec `pd.get_dummies`) est une bonne piste d’amélioration, à comparer à la référence « textile d’abord ».
+</Solution>
+</Exercise>
+
+<Exercise id="ex4">
+<Enonce>
+Un prestataire présente au DAF de Boughaz Industrie un modèle de retard de paiement « exact à 99 % ». Le DAF te demande ton avis en 5 phrases maximum, sans jargon.
+</Enonce>
+<Indice>
+Pense à deux explications possibles d’un score aussi élevé : une métrique trompeuse, ou une fuite de données.
+</Indice>
+<Indice>
+Propose une façon simple et concrète de vérifier, liée à la décision de relance.
+</Indice>
+<Solution>
+**Réponse modèle :**
+
+« 99 % d’exactitude ne prouve pas que le modèle est utile. D’abord, si 3/4 des factures sont payées à temps, un modèle qui dit toujours “pas de retard” est déjà exact à 75 % sans rien détecter. Ensuite, un score aussi élevé cache souvent une information qu’on n’a pas au moment d’agir, comme le nombre de relances déjà faites. Je propose de lui demander quelles données il utilise et à quelle date elles sont connues, puis de tester son modèle sur les trois derniers mois : parmi les 100 factures qu’il classe comme les plus risquées, combien étaient vraiment en retard ? C’est ce chiffre, comparé à notre méthode actuelle, qui dira combien de jours de DSO on peut gagner. »
+</Solution>
+</Exercise>

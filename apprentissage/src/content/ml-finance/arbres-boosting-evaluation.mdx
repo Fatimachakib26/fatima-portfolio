@@ -1,0 +1,388 @@
+{/* Leçon 17.3 — Credit scoring (2) : arbres, boosting, évaluation et seuil de décision. Chiffres vérifiés en Python. */}
+
+export const meta = {
+  title: 'Credit scoring (2) : arbres, boosting, évaluation et seuil',
+  duration: 45,
+  objectives: [
+    'Expliquer comment un arbre, une forêt aléatoire et le gradient boosting apprennent, et quand ils battent la logistique.',
+    'Évaluer un modèle de score avec la matrice de confusion, l’AUC, le Gini et le KS.',
+    'Choisir un seuil de refus à partir des coûts métier, et non à 50 %.',
+  ],
+  idea: 'Un bon modèle de crédit n’est pas celui qui a le plus beau taux de bonnes réponses, c’est celui qui **classe bien les dossiers** (AUC, Gini) et qu’on utilise avec **le seuil qui coûte le moins** à la banque.',
+}
+
+export const video = {
+  title: 'Arbres, boosting et choix du seuil',
+  scenes: [
+    { type: 'title', title: 'Arbres, boosting et seuil de décision', subtitle: 'Mieux classer, puis mieux décider', say: 'Deuxième leçon de credit scoring à la Banque Zénata. On va comparer la régression logistique à des modèles plus puissants, les arbres et le boosting, puis apprendre à choisir le seuil de refus qui coûte le moins cher à la banque.' },
+    { type: 'bullets', title: 'Trois familles de modèles', bullets: ['Arbre : des questions successives, très lisible', 'Forêt aléatoire : la moyenne de centaines d’arbres', 'Gradient boosting : des arbres qui corrigent les erreurs des précédents', 'Plus puissant, mais moins lisible et plus fragile'], say: 'Trois familles de modèles. Un arbre de décision pose des questions successives, par exemple : le client a-t-il eu un incident ? Une forêt aléatoire fait la moyenne de centaines d’arbres. Le gradient boosting ajoute des petits arbres qui corrigent chacun les erreurs des précédents. Plus de puissance, mais moins de lisibilité.' },
+    { type: 'chart', title: 'Courbes ROC sur l’échantillon de test', chart: { kind: 'roc', curves: [{ name: 'Logistique', auc: 0.745, points: [[0, 0], [0.05, 0.23], [0.1, 0.32], [0.2, 0.48], [0.3, 0.64], [0.4, 0.75], [0.5, 0.85], [0.6, 0.92], [0.8, 0.96], [1, 1]] }, { name: 'Gradient boosting', auc: 0.731, points: [[0, 0.01], [0.05, 0.19], [0.1, 0.3], [0.2, 0.44], [0.3, 0.62], [0.4, 0.73], [0.5, 0.84], [0.6, 0.95], [0.8, 0.99], [1, 1]] }] }, caption: '900 dossiers de test, 73 défauts', say: 'Voici les courbes ROC sur neuf cents dossiers de test. Plus la courbe monte vite vers le coin en haut à gauche, mieux le modèle classe. Surprise : la régression logistique, avec une AUC de zéro virgule sept cent quarante-cinq, fait au moins aussi bien que le boosting, à zéro virgule sept cent trente et un.' },
+    { type: 'formula', title: 'De l’AUC au Gini', steps: [{ tex: '\\text{AUC} = 0{,}745', note: 'probabilité de bien ordonner un défaut et un sain' }, { tex: '\\text{Gini} = 2 \\times \\text{AUC} - 1', note: 'l’indicateur des banques' }, { tex: '\\text{Gini} = 2 \\times 0{,}745 - 1 = 0{,}489', note: 'environ 49 %' }], say: 'L’AUC, c’est la probabilité que le modèle donne un risque plus élevé à un client défaillant qu’à un client sain, tirés au hasard. Les banques parlent plutôt de Gini : deux fois l’AUC moins un. Ici, quarante-neuf pour cent environ.' },
+    { type: 'compare', title: 'Le piège du taux de bonnes réponses', left: { label: 'Seuil 50 % : exactitude', value: 91.7, format: 'pct', decimals: 1 }, right: { label: 'Seuil 10 % : exactitude', value: 74.3, format: 'pct', decimals: 1 }, verdict: 'Le seuil à 50 % ne refuse que 2 dossiers… et laisse passer les 73 défauts', say: 'Attention au piège. Avec un seuil à cinquante pour cent, le modèle a quatre-vingt-onze virgule sept pour cent de bonnes réponses. Mais il ne refuse que deux dossiers et laisse passer les soixante-treize défauts. Avec un seuil à dix pour cent, l’exactitude tombe à soixante-quatorze virgule trois pour cent, mais on bloque quarante et un défauts.' },
+    { type: 'formula', title: 'Le seuil qui minimise le coût', steps: [{ tex: 'C_{FN} = 45\\,\\% \\times 60\\,000 = 27\\,000 \\text{ MAD}', note: 'défaut accepté : perte en cas de défaut' }, { tex: 'C_{FP} = 3\\,000 \\text{ MAD}', note: 'bon client refusé : marge perdue' }, { tex: 'p^* = \\frac{C_{FP}}{C_{FP} + C_{FN}} = \\frac{3\\,000}{30\\,000} = 10\\,\\%', note: 'refuser si PD ≥ 10 %' }], say: 'Quel seuil choisir ? Accepter un futur défaut coûte en moyenne quarante-cinq pour cent de soixante mille dirhams, soit vingt-sept mille dirhams. Refuser un bon client fait perdre trois mille dirhams de marge. On refuse dès que la probabilité de défaut dépasse trois mille divisé par trente mille, soit dix pour cent.' },
+    { type: 'chart', title: 'Coût total selon le seuil (900 dossiers)', chart: { kind: 'bar', format: 'mad', data: [{ label: '5 %', value: 1674000 }, { label: '10 %', value: 1461000, color: '#A8E6CF' }, { label: '15 %', value: 1578000 }, { label: '20 %', value: 1728000 }, { label: '50 %', value: 1977000, color: '#FFC8A8' }] }, caption: 'Tout accepter coûterait 1 971 000 MAD', say: 'Vérifions sur les données. Le coût total est le plus bas au seuil de dix pour cent : un million quatre cent soixante et un mille dirhams. Au seuil de cinquante pour cent, on monte à un million neuf cent soixante-dix-sept mille, soit plus que si l’on acceptait tout le monde.' },
+    { type: 'code', title: 'Comparer les modèles en Python', code: 'for nom, m in modeles.items():\n    p = m.fit(X_train, y_train).predict_proba(X_test)[:, 1]\n    auc = roc_auc_score(y_test, p)\n    print(nom, round(auc, 3), round(2 * auc - 1, 3))', output: 'Logistique 0.745 0.489\nForêt aléatoire 0.733 0.465\nGradient boosting 0.731 0.463', say: 'En Python, une boucle suffit : on entraîne chaque modèle sur le même découpage, puis on compare l’AUC et le Gini sur le test. Ici, la logistique gagne : les données de la banque sont presque linéaires, et la complexité du boosting n’apporte rien.' },
+    { type: 'bullets', title: 'À retenir', bullets: ['Comparer les modèles sur le même test, avec AUC et Gini', 'Le boosting n’est pas toujours meilleur', 'Ne jamais juger sur l’exactitude seule', 'Seuil = coût du faux positif sur la somme des coûts'], say: 'À retenir. On compare les modèles sur le même échantillon de test, avec l’AUC et le Gini. Le boosting n’est pas toujours meilleur. On ne juge jamais un modèle de crédit sur son taux de bonnes réponses. Et le seuil se déduit des coûts métier. À toi de jouer.' },
+  ],
+}
+
+export const exercises = [
+  { id: 'ex1', title: 'Lire une matrice de confusion au seuil de 15 %', kind: 'calcul', level: 1 },
+  { id: 'ex2', title: 'La LGD augmente : faut-il bouger le seuil ?', kind: 'cas', level: 2 },
+  { id: 'ex3', title: 'Comparer logistique, forêt et boosting en Python', kind: 'python', level: 3, dataset: 'credit_zenata.csv' },
+  { id: 'ex4', title: 'Défendre la logistique face au boosting devant le DAF', kind: 'daf', level: 3 },
+]
+
+export const formulas = [
+  { id: 'gini-impurete', name: 'Impureté de Gini d’un nœud (arbre)', tex: 'G = 1 - \\sum_k p_k^2 = 2p(1-p) \\text{ pour deux classes}', vars: [['p', 'taux de défaut dans le nœud']], note: 'L’arbre choisit la question qui fait le plus baisser l’impureté moyenne pondérée des deux enfants.' },
+  { id: 'auc-gini', name: 'AUC et indice de Gini', tex: '\\text{Gini} = 2 \\times \\text{AUC} - 1', vars: [['\\text{AUC}', 'aire sous la courbe ROC : probabilité qu’un défaut ait un score de risque plus élevé qu’un sain'], ['\\text{Gini}', '0 = hasard, 1 = classement parfait']] },
+  { id: 'ks', name: 'Statistique de Kolmogorov-Smirnov', tex: 'KS = \\max_s \\big( TPR(s) - FPR(s) \\big)', vars: [['TPR(s)', 'part des défauts au-dessus du seuil s (rappel)'], ['FPR(s)', 'part des sains au-dessus du seuil s']] },
+  { id: 'precision-rappel', name: 'Précision, rappel, exactitude', tex: '\\text{Précision} = \\frac{TP}{TP + FP} \\quad \\text{Rappel} = \\frac{TP}{TP + FN} \\quad \\text{Exactitude} = \\frac{TP + TN}{N}', vars: [['TP', 'défauts refusés (vrais positifs)'], ['FP', 'bons clients refusés'], ['FN', 'défauts acceptés'], ['TN', 'bons clients acceptés']] },
+  { id: 'seuil-cout', name: 'Seuil de décision optimal', tex: 'p^* = \\frac{C_{FP}}{C_{FP} + C_{FN}}', vars: [['C_{FP}', 'coût d’un bon client refusé (marge perdue)'], ['C_{FN}', 'coût d’un défaut accepté (LGD × exposition)']], note: 'Valable si les PD sont bien calibrées : on refuse quand $PD \\times C_{FN} > (1 - PD) \\times C_{FP}$.' },
+]
+
+export const quiz = [
+  { q: 'Un modèle a une AUC de 0,745. Quel est son Gini ?', answer: 1, options: [
+    { text: '0,745', why: 'C’est l’AUC ; le Gini vaut 2 × AUC − 1.' },
+    { text: '0,489', why: 'Oui : 2 × 0,745 − 1 = 0,489.' },
+    { text: '0,255', why: 'C’est 1 − AUC, qui n’a pas de nom particulier.' },
+    { text: '0,372', why: 'C’est AUC / 2, sans signification.' },
+  ] },
+  { q: 'Que signifie concrètement une AUC de 0,745 ?', answer: 3, options: [
+    { text: 'Le modèle a 74,5 % de bonnes réponses.', why: 'Non : l’AUC ne dépend d’aucun seuil, ce n’est pas une exactitude.' },
+    { text: '74,5 % des défauts sont détectés.', why: 'C’est la définition d’un rappel à un seuil donné, pas de l’AUC.' },
+    { text: 'La PD moyenne est de 74,5 %.', why: 'L’AUC mesure le classement, pas le niveau des probabilités.' },
+    { text: 'Un défaut tiré au hasard a 74,5 % de chances d’avoir un risque prédit plus élevé qu’un sain tiré au hasard.', why: 'Exact : c’est l’interprétation probabiliste de l’AUC.' },
+  ] },
+  { q: 'Au seuil de 50 %, le modèle a 91,7 % d’exactitude mais ne refuse que 2 dossiers sur 900. Pourquoi est-ce un mauvais choix ?', answer: 0, options: [
+    { text: 'Parce que les 73 défauts sont acceptés : le coût total (1 977 000 MAD) dépasse même celui de « tout accepter ».', why: 'Exact : avec 8 % de défauts, une exactitude élevée ne veut rien dire.' },
+    { text: 'Parce que 91,7 % d’exactitude est insuffisant pour un modèle bancaire.', why: 'Le problème n’est pas le niveau d’exactitude, c’est que l’exactitude est le mauvais critère.' },
+    { text: 'Parce que le modèle est surajusté.', why: 'Rien n’indique un surajustement ; c’est le seuil qui est mal choisi.' },
+    { text: 'Ce n’est pas un mauvais choix : 91,7 % est excellent.', why: 'Un modèle qui dit toujours « sain » aurait 91,9 % d’exactitude ici.' },
+  ] },
+  { q: 'Accepter un défaut coûte 27 000 MAD, refuser un bon client 3 000 MAD. Quel seuil de PD minimise le coût ?', answer: 2, options: [
+    { text: '50 %', why: '50 % suppose des coûts égaux, ce qui est loin d’être le cas ici.' },
+    { text: '90 %', why: 'C’est l’inverse : 27 000 / 30 000.' },
+    { text: '10 %', why: 'Oui : 3 000 / (3 000 + 27 000) = 10 %.' },
+    { text: '11,1 %', why: 'C’est 3 000 / 27 000 : le dénominateur doit être la somme des deux coûts.' },
+  ] },
+  { q: 'Au seuil de 10 % : TP = 41, FP = 199, FN = 32, TN = 628. Quel est le rappel ?', answer: 1, options: [
+    { text: '17,1 %', why: 'C’est la précision : 41 / 240.' },
+    { text: '56,2 %', why: 'Oui : 41 / (41 + 32) = 41 / 73.' },
+    { text: '74,3 %', why: 'C’est l’exactitude : (41 + 628) / 900.' },
+    { text: '24,1 %', why: 'C’est le taux de faux positifs : 199 / 827.' },
+  ] },
+  { q: 'Comment le gradient boosting construit-il son modèle ?', answer: 3, options: [
+    { text: 'Il entraîne des centaines d’arbres indépendants et fait leur moyenne.', why: 'C’est la forêt aléatoire (bagging).' },
+    { text: 'Il construit un seul arbre très profond.', why: 'Un arbre profond surajuste ; le boosting utilise au contraire de petits arbres.' },
+    { text: 'Il ajuste une droite puis la transforme en S.', why: 'C’est la régression logistique.' },
+    { text: 'Il ajoute des petits arbres successifs, chacun corrigeant les erreurs des précédents.', why: 'Exact : c’est le principe du boosting (XGBoost, LightGBM…).' },
+  ] },
+  { q: 'Pourquoi un arbre de décision seul et très profond est-il risqué ?', answer: 0, options: [
+    { text: 'Il apprend le bruit de l’échantillon d’entraînement et se généralise mal (surapprentissage).', why: 'Exact : on limite la profondeur ou la taille minimale des feuilles, ou on moyenne plusieurs arbres.' },
+    { text: 'Il ne peut pas traiter les variables numériques.', why: 'Faux : il découpe les variables numériques par seuils.' },
+    { text: 'Il est trop lent à entraîner.', why: 'Un arbre s’entraîne en quelques millisecondes.' },
+    { text: 'Il donne toujours des probabilités de 0 ou 1.', why: 'Une feuille donne le taux de défaut de ses dossiers, pas forcément 0 ou 1.' },
+  ] },
+  { q: 'Sur les données de la Banque Zénata, la logistique (AUC 0,745) bat le boosting (0,731). L’explication la plus probable ?', answer: 2, options: [
+    { text: 'Le boosting est mal codé.', why: 'Possible mais peu probable ; c’est un comportement fréquent sur des données presque linéaires.' },
+    { text: 'La logistique est toujours meilleure en crédit.', why: 'Non : sur des données riches et non linéaires, le boosting gagne souvent quelques points de Gini.' },
+    { text: 'Les relations sont presque linéaires en log-cote : la complexité du boosting n’apporte rien.', why: 'Exact : les données ont été générées par un modèle proche d’une logistique.' },
+    { text: 'L’AUC favorise la logistique.', why: 'L’AUC est neutre vis-à-vis du type de modèle.' },
+  ] },
+  { q: 'Que mesure la statistique KS ?', answer: 1, options: [
+    { text: 'La moyenne des probabilités de défaut.', why: 'Non, c’est un écart entre deux distributions.' },
+    { text: 'L’écart maximal entre la part des défauts et la part des sains au-dessus d’un même seuil.', why: 'Exact : $KS = \\max (TPR - FPR)$ ; ici 0,381 pour la logistique.' },
+    { text: 'Le nombre de dossiers refusés.', why: 'Ce nombre dépend du seuil, le KS non.' },
+    { text: 'La part de variance expliquée.', why: 'C’est le R², pour une régression linéaire.' },
+  ] },
+  { q: 'Dans un nœud, 864 dossiers dont 12,7 % de défauts. Son impureté de Gini $2p(1-p)$ vaut environ…', answer: 3, options: [
+    { text: '0,127', why: 'C’est le taux de défaut lui-même.' },
+    { text: '0,873', why: 'C’est 1 − p.' },
+    { text: '0,111', why: 'C’est p(1 − p) : il manque le facteur 2.' },
+    { text: '0,222', why: 'Oui : 2 × 0,127 × 0,873 = 0,222.' },
+  ] },
+]
+
+export const interview = [
+  { q: 'Ton modèle a une exactitude de 92 %. Est-il bon ?', a: 'Je ne peux pas le dire avec ce seul chiffre. Avec 8 % de défauts, un modèle qui dit toujours « sain » a déjà 92 %. Je regarde l’AUC ou le Gini pour la qualité du classement, puis, à un seuil donné, le rappel (part des défauts détectés), la précision et surtout le coût total pour la banque.' },
+  { q: 'Comment choisis-tu le seuil de refus ?', a: 'À partir des coûts : un défaut accepté coûte LGD × exposition, ici 27 000 MAD ; un bon client refusé coûte sa marge, 3 000 MAD. Si les PD sont bien calibrées, on refuse au-delà de 3 000 / 30 000 = 10 %. Je vérifie ensuite sur l’échantillon de test que c’est bien le seuil le moins coûteux, et je regarde l’impact sur le taux d’acceptation commercial.' },
+  { q: 'Logistique ou XGBoost pour un score d’octroi ?', a: 'Je commence toujours par la logistique comme référence. Je ne passe au boosting que s’il apporte un gain de Gini significatif et stable dans le temps, et si je peux l’expliquer (SHAP) et le faire valider. Sur nos données, il n’apportait rien : j’ai gardé la logistique, plus simple à maintenir et à justifier.' },
+  { q: 'Différence entre forêt aléatoire et boosting ?', a: 'La forêt entraîne des arbres en parallèle sur des échantillons différents et fait leur moyenne : elle réduit la variance. Le boosting entraîne des arbres en série, chacun corrigeant les erreurs du précédent : il réduit le biais, mais il est plus sensible aux réglages et au surapprentissage.' },
+]
+
+export const glossary = [
+  { fr: 'Arbre de décision', en: 'Decision tree', def: 'Modèle qui découpe les données par questions successives sur les variables.' },
+  { fr: 'Forêt aléatoire', en: 'Random forest', def: 'Moyenne de nombreux arbres entraînés sur des échantillons et des variables tirés au hasard.' },
+  { fr: 'Gradient boosting', en: 'Gradient boosting', def: 'Somme de petits arbres entraînés successivement pour corriger les erreurs résiduelles.' },
+  { fr: 'Matrice de confusion', en: 'Confusion matrix', def: 'Tableau croisant décisions du modèle et réalité : TP, FP, FN, TN.' },
+  { fr: 'Rappel', en: 'Recall / sensitivity', def: 'Part des défauts effectivement détectés : TP / (TP + FN).' },
+  { fr: 'Précision', en: 'Precision', def: 'Part des refus qui étaient de vrais défauts : TP / (TP + FP).' },
+  { fr: 'Exactitude', en: 'Accuracy', def: 'Part de bonnes réponses ; trompeuse quand une classe est rare.' },
+  { fr: 'Courbe ROC', en: 'ROC curve', def: 'Taux de vrais positifs en fonction du taux de faux positifs pour tous les seuils.' },
+  { fr: 'Indice de Gini', en: 'Gini coefficient', def: '2 × AUC − 1 ; indicateur standard de pouvoir discriminant en banque.' },
+  { fr: 'Surapprentissage', en: 'Overfitting', def: 'Le modèle apprend le bruit de l’entraînement et se dégrade sur de nouvelles données.' },
+]
+
+## 📘 Définitions {/* #definitions */}
+
+<Definition title="Arbre de décision">
+Un arbre pose des **questions successives** (« incidents ≥ 1 ? », « endettement > 40 % ? ») et range chaque dossier dans une **feuille**. La PD prédite est le taux de défaut observé dans la feuille. À chaque étape, l’arbre choisit la question qui sépare le mieux les défauts des sains, c’est-à-dire qui fait le plus baisser l’**impureté**.
+</Definition>
+
+<Definition title="Forêt aléatoire et gradient boosting">
+- **Forêt aléatoire** : des centaines d’arbres entraînés chacun sur un échantillon tiré au hasard, avec un sous-ensemble de variables ; on fait la **moyenne** de leurs prédictions. Robuste, peu de réglages.
+- **Gradient boosting** (XGBoost, LightGBM, CatBoost) : on ajoute des **petits arbres un par un**, chacun apprenant à corriger les erreurs de la somme des précédents. Souvent le plus performant sur données tabulaires, mais sensible aux réglages.
+</Definition>
+
+<Definition title="Matrice de confusion">
+À un seuil donné, on croise la décision (refus / accord) et la réalité (défaut / sain) : **TP** = défauts refusés, **FP** = bons clients refusés, **FN** = défauts acceptés, **TN** = bons clients acceptés. Toutes les métriques de seuil (rappel, précision, exactitude) en découlent.
+</Definition>
+
+<Definition title="AUC, Gini, KS">
+Ces trois indicateurs mesurent la capacité du modèle à **classer** les dossiers, **sans choisir de seuil**. L’AUC est la probabilité qu’un défaut ait un risque prédit plus élevé qu’un sain ; le Gini vaut 2 × AUC − 1 ; le KS est l’écart maximal entre la part des défauts et la part des sains au-dessus d’un même seuil.
+</Definition>
+
+<EnClair title="Fiche de la notion : arbres et boosting en crédit">
+
+| Rubrique | Contenu |
+|---|---|
+| **Intuition** | Des questions en cascade ; le boosting empile des centaines de petits arbres qui se corrigent. |
+| **Quand l’utiliser** | Beaucoup de variables, effets non linéaires et interactions (ex. comportement de compte, données transactionnelles). |
+| **Quand NE PAS l’utiliser** | Peu de données, relations quasi linéaires, exigence forte d’explication variable par variable sans outil comme SHAP. |
+| **Comment l’évaluer** | AUC/Gini/KS sur un test hors temps, comparés à la logistique de référence ; stabilité du Gini mois après mois. |
+| **Risques** | Surapprentissage, instabilité, difficulté de validation et d’explication au client refusé. |
+| **Comment le présenter au DAF** | « Le boosting n’est retenu que s’il fait mieux que la logistique de façon stable ; ici il ne fait pas mieux, donc on garde le modèle le plus simple. » |
+
+</EnClair>
+
+## 🗺️ Schéma {/* #schema */}
+
+<SchemaArbre caption="Les deux premières questions d’un arbre sur les 3 000 dossiers de la Banque Zénata (chiffres réels du fichier)." />
+
+```mermaid
+flowchart LR
+  P["Probabilités prédites<br/>(900 dossiers test)"] --> C["Classement<br/>AUC 0,745 · Gini 0,489"]
+  P --> S{"Seuil p*<br/>= 10 %"}
+  S -->|"PD ≥ 10 %"| R["Refus : 240 dossiers<br/>41 défauts évités"]
+  S -->|"PD < 10 %"| A["Accord : 660 dossiers<br/>32 défauts acceptés"]
+  R --> K["Coût total<br/>1 461 000 MAD"]
+  A --> K
+```
+
+## 🧮 Formules {/* #formules */}
+
+<Formule id="gini-impurete" />
+<Formule id="auc-gini" />
+<Formule id="ks" />
+<Formule id="precision-rappel" />
+<Formule id="seuil-cout" />
+
+## 🔢 Exemple chiffré pas à pas {/* #exemple */}
+
+**Étape 1 — La première question de l’arbre.** Sur les 3 000 dossiers, 245 défauts (8,2 %). L’impureté de Gini de la racine vaut $2 \times 0{,}0817 \times 0{,}9183 = 0{,}150$. La question « incidents ≥ 1 ? » sépare :
+- 864 dossiers avec incident, 110 défauts (12,7 %) : impureté $2 \times 0{,}127 \times 0{,}873 = 0{,}222$ ;
+- 2 136 dossiers sans incident, 135 défauts (6,3 %) : impureté $0{,}118$.
+
+Impureté moyenne pondérée : $\frac{864 \times 0{,}222 + 2\,136 \times 0{,}118}{3\,000} = 0{,}148$. Le gain est faible (0,0017) mais c’est la meilleure question disponible : l’arbre la retient, puis recommence dans chaque branche (endettement > 40 % : 23,4 % de défauts contre 11,2 %).
+
+**Étape 2 — Comparer trois modèles sur le même test** (70 % / 30 %, 900 dossiers, 73 défauts) :
+
+| Modèle | AUC | Gini | KS |
+|---|---|---|---|
+| Régression logistique | 0,745 | 0,489 | 0,381 |
+| Forêt aléatoire | 0,733 | 0,465 | 0,365 |
+| Gradient boosting | 0,731 | 0,463 | 0,389 |
+
+La logistique gagne : les données sont presque linéaires en log-cote. **On garde le modèle le plus simple.**
+
+**Étape 3 — Le seuil optimal.** Un défaut accepté coûte $C_{FN} = 45\,\% \times 60\,000 = 27\,000$ MAD (LGD × montant moyen). Un bon client refusé coûte $C_{FP} = 3\,000$ MAD de marge perdue.
+$$
+p^* = \frac{3\,000}{3\,000 + 27\,000} = 10\,\%
+$$
+
+**Étape 4 — La matrice de confusion au seuil de 10 %** : 240 refus.
+
+<MatriceConfusion tp={41} fp={199} fn={32} tn={628} caption="Seuil de 10 % sur les 900 dossiers de test" />
+
+- Rappel $= 41/73 = 56{,}2\,\%$ des défauts bloqués ;
+- Précision $= 41/240 = 17{,}1\,\%$ des refus sont de vrais défauts ;
+- Taux de faux positifs $= 199/827 = 24{,}1\,\%$ ;
+- Exactitude $= (41 + 628)/900 = 74{,}3\,\%$.
+
+**Étape 5 — Le coût total par seuil** : coût $= FN \times 27\,000 + FP \times 3\,000$.
+
+| Seuil | Refus | FN | FP | Coût total |
+|---|---|---|---|---|
+| 5 % | 571 | 6 | 504 | 1 674 000 MAD |
+| **10 %** | **240** | **32** | **199** | **1 461 000 MAD** |
+| 15 % | 109 | 49 | 85 | 1 578 000 MAD |
+| 20 % | 49 | 60 | 36 | 1 728 000 MAD |
+| 50 % | 2 | 73 | 2 | 1 977 000 MAD |
+| Tout accepter | 0 | 73 | 0 | 1 971 000 MAD |
+
+Au seuil de 10 %, le modèle fait économiser $1\,971\,000 - 1\,461\,000 = 510\,000$ MAD sur 900 dossiers par rapport à « tout accepter ». Au seuil de 50 %, il a la meilleure exactitude (91,7 %)… et coûte plus cher que de ne rien faire.
+
+## ⚠️ Pièges fréquents {/* #pieges */}
+
+<Piege title="Juger un modèle sur l’exactitude">
+Avec 8 % de défauts, dire « sain » à tout le monde donne 91,9 % d’exactitude. Utilise l’AUC/Gini pour le classement, puis le coût total au seuil choisi.
+</Piege>
+
+<Piege title="Garder le seuil par défaut de 50 %">
+`model.predict()` utilise 0,5. En crédit, les coûts sont très asymétriques : le bon seuil est souvent entre 5 et 20 %. Utilise `predict_proba` et ton propre seuil.
+</Piege>
+
+<Piege title="Choisir le seuil sur l’échantillon de test, puis annoncer la performance sur ce même test">
+Si tu optimises le seuil sur le test, la performance annoncée est trop optimiste. Idéalement : seuil choisi sur un échantillon de validation, performance mesurée sur le test.
+</Piege>
+
+<Piege title="Croire que le boosting gagne toujours">
+Sur des données propres et peu nombreuses, la logistique est souvent aussi bonne. Un gain de Gini de 1 point ne justifie pas un modèle plus opaque et plus coûteux à valider.
+</Piege>
+
+<Piege title="Comparer des AUC sur des échantillons différents">
+Une AUC n’a de sens que comparée sur le **même** échantillon de test, avec la **même** définition du défaut.
+</Piege>
+
+## ✅ 5 notions à retenir {/* #retenir */}
+
+<ARetenir>
+1. Arbre = questions successives ; forêt = moyenne d’arbres ; boosting = petits arbres qui corrigent les erreurs.
+2. **AUC** (0,745) mesure le classement ; **Gini = 2 × AUC − 1** (0,489) ; KS = écart maximal TPR − FPR.
+3. L’exactitude est trompeuse quand le défaut est rare : 91,7 % au seuil de 50 % pour un coût maximal.
+4. **Seuil optimal** $p^* = C_{FP}/(C_{FP} + C_{FN}) = 3\,000/30\,000 = 10\,\%$.
+5. Au seuil de 10 % : rappel 56,2 %, précision 17,1 %, coût 1 461 000 MAD contre 1 971 000 MAD sans modèle.
+</ARetenir>
+
+## ✏️ Exercices pratiques {/* #exercices */}
+
+<Exercise id="ex1">
+<Enonce>
+Au seuil de **15 %**, le modèle refuse **109** dossiers sur 900 ; parmi eux, **85** sont de bons clients. Il y a 73 défauts au total.
+
+1. Complète la matrice de confusion (TP, FP, FN, TN).
+2. Calcule le rappel, la précision et l’exactitude.
+3. Calcule le coût total (FN : 27 000 MAD, FP : 3 000 MAD) et compare au seuil de 10 %.
+</Enonce>
+<Indice>
+TP = refus − FP. FN = défauts totaux − TP. Il y a 900 − 73 = 827 sains.
+</Indice>
+<Indice>
+Rappel = TP / 73 ; précision = TP / 109 ; exactitude = (TP + TN) / 900.
+</Indice>
+<Solution>
+1. TP = 109 − 85 = **24** ; FP = **85** ; FN = 73 − 24 = **49** ; TN = 827 − 85 = **742**.
+2. Rappel = 24 / 73 = **32,9 %** ; précision = 24 / 109 = **22,0 %** ; exactitude = (24 + 742) / 900 = **85,1 %**.
+3. Coût = 49 × 27 000 + 85 × 3 000 = 1 323 000 + 255 000 = **1 578 000 MAD**, soit 117 000 MAD de plus qu’au seuil de 10 % (1 461 000 MAD). L’exactitude est meilleure (85,1 % contre 74,3 %) mais le coût est plus élevé : encore une preuve que l’exactitude n’est pas le bon critère.
+</Solution>
+</Exercise>
+
+<Exercise id="ex2">
+<Enonce>
+Suite à une baisse des prix de l’immobilier, la direction des risques de la Banque Zénata relève la LGD des crédits à la consommation garantis de **45 % à 60 %** (montant moyen inchangé : 60 000 MAD). La marge perdue sur un bon client refusé reste de 3 000 MAD.
+
+1. Calcule le nouveau coût d’un défaut accepté et le nouveau seuil optimal.
+2. Le seuil doit-il monter ou baisser ? Qu’est-ce que cela change pour l’équipe commerciale ?
+3. Cite une condition pour que ce seuil théorique soit le bon.
+</Enonce>
+<Indice>
+$C_{FN} = \text{LGD} \times \text{montant}$, puis $p^* = C_{FP} / (C_{FP} + C_{FN})$.
+</Indice>
+<Indice>
+Pour la question 3, pense à ce que suppose la formule sur la qualité des PD.
+</Indice>
+<Solution>
+1. $C_{FN} = 60\,\% \times 60\,000 = 36\,000$ MAD ; $p^* = 3\,000 / 39\,000 = 7{,}7\,\%$.
+2. Le seuil **baisse** (de 10 % à 7,7 %) : un défaut coûte plus cher, donc on refuse plus tôt. Plus de dossiers sont refusés : le taux d’acceptation baisse et l’équipe commerciale le ressentira. Il faut l’annoncer avec le chiffrage des pertes évitées.
+3. Les PD doivent être **bien calibrées** (une PD de 8 % doit correspondre à environ 8 % de défauts observés). Sinon, il faut recalibrer, ou choisir le seuil directement en minimisant le coût sur un échantillon de validation.
+</Solution>
+</Exercise>
+
+<Exercise id="ex3">
+<Enonce>
+Avec `credit_zenata.csv` : crée `log_revenu = ln(revenu_mensuel)`, encode `type_contrat`, sépare 70 / 30 (stratifié, `random_state=42`) puis compare une régression logistique, une forêt aléatoire (300 arbres, feuilles d’au moins 20 dossiers) et un gradient boosting (150 arbres de profondeur 2, taux d’apprentissage 0,05) avec l’AUC, le Gini et le KS.
+</Enonce>
+<Indice>
+`pd.get_dummies(..., drop_first=True, dtype=int)` pour encoder le contrat. `roc_curve` renvoie `fpr, tpr, seuils`.
+</Indice>
+<Indice>
+KS = `max(tpr - fpr)` ; Gini = `2 * auc - 1`. Mets les trois modèles dans un dictionnaire et boucle dessus.
+</Indice>
+<Solution>
+```python
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.metrics import roc_auc_score, roc_curve
+
+df = pd.read_csv("data/credit_zenata.csv")
+df["log_revenu"] = np.log(df["revenu_mensuel"])
+X = pd.get_dummies(df[["age", "log_revenu", "anciennete_emploi", "taux_endettement",
+                       "nb_incidents_12m", "duree_mois", "type_contrat"]], drop_first=True, dtype=int)
+y = df["defaut"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
+
+modeles = {
+    "Logistique": LogisticRegression(max_iter=2000),
+    "Forêt aléatoire": RandomForestClassifier(n_estimators=300, min_samples_leaf=20, random_state=0),
+    "Gradient boosting": GradientBoostingClassifier(n_estimators=150, max_depth=2, learning_rate=0.05, random_state=0),
+}
+for nom, m in modeles.items():
+    p = m.fit(X_train, y_train).predict_proba(X_test)[:, 1]
+    auc = roc_auc_score(y_test, p)
+    fpr, tpr, _ = roc_curve(y_test, p)
+    print(f"{nom:<18} AUC = {auc:.3f}  Gini = {2 * auc - 1:.3f}  KS = {max(tpr - fpr):.3f}")
+```
+
+```output
+Logistique         AUC = 0.745  Gini = 0.489  KS = 0.381
+Forêt aléatoire    AUC = 0.733  Gini = 0.465  KS = 0.365
+Gradient boosting  AUC = 0.731  Gini = 0.463  KS = 0.389
+```
+
+**Pour aller plus loin** : calcule le coût total par seuil avec la logistique.
+
+```python
+p = LogisticRegression(max_iter=2000).fit(X_train, y_train).predict_proba(X_test)[:, 1]
+yt = y_test.to_numpy()                     # tableau numpy : évite les pièges d'alignement d'index
+COUT_FN, COUT_FP = 27_000, 3_000           # défaut accepté / bon client refusé (MAD)
+print(f"Test : {len(yt)} dossiers, {yt.sum()} défauts")
+for seuil in [0.05, 0.10, 0.15, 0.20, 0.50]:
+    refuse = p >= seuil
+    fn = int(((~refuse) & (yt == 1)).sum())  # défauts acceptés
+    fp = int((refuse & (yt == 0)).sum())     # bons clients refusés
+    print(f"seuil {seuil:.2f} : refusés {refuse.sum():>3} | FN {fn:>2} | FP {fp:>3} | coût {fn * COUT_FN + fp * COUT_FP:>9,} MAD")
+```
+
+```output
+Test : 900 dossiers, 73 défauts
+seuil 0.05 : refusés 571 | FN  6 | FP 504 | coût 1,674,000 MAD
+seuil 0.10 : refusés 240 | FN 32 | FP 199 | coût 1,461,000 MAD
+seuil 0.15 : refusés 109 | FN 49 | FP  85 | coût 1,578,000 MAD
+seuil 0.20 : refusés  49 | FN 60 | FP  36 | coût 1,728,000 MAD
+seuil 0.50 : refusés   2 | FN 73 | FP   2 | coût 1,977,000 MAD
+```
+
+**Lecture** : le seuil théorique de 10 % est bien le moins coûteux sur les données. (Le second bloc réutilise les variables du premier : exécute-les à la suite.)
+</Solution>
+</Exercise>
+
+<Exercise id="ex4">
+<Enonce>
+Le DAF a entendu parler de XGBoost dans un séminaire et te demande pourquoi la banque « reste sur un vieux modèle logistique ». Réponds en 5 phrases maximum, chiffres à l’appui.
+</Enonce>
+<Indice>
+Compare les Gini sur le même test, puis parle des coûts cachés d’un modèle complexe.
+</Indice>
+<Indice>
+Termine par une condition qui ferait changer d’avis.
+</Indice>
+<Solution>
+**Réponse modèle :**
+
+« Nous avons testé une forêt aléatoire et un gradient boosting sur les mêmes 900 dossiers de test : leur Gini (46 %) est légèrement inférieur à celui de la logistique (49 %). Le modèle plus complexe ne détecte donc pas mieux les défauts sur notre portefeuille. Il coûterait en revanche plus cher à valider, à expliquer aux clients refusés et à surveiller. Avec le seuil de 10 %, la logistique actuelle évite déjà environ 510 000 MAD de pertes nettes pour 900 dossiers. Nous referons le test lorsque nous intégrerons des données de comportement de compte, où le boosting gagne souvent plusieurs points. »
+</Solution>
+</Exercise>

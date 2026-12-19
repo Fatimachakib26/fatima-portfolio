@@ -1,0 +1,196 @@
+@import 'katex/dist/katex.min.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ Thème
+   Valeurs RGB (sans virgule) pour pouvoir utiliser l'opacité Tailwind : bg-surface/80 */
+:root {
+  --bg: 255 252 245; /* #FFFCF5 crème */
+  --surface: 255 255 255;
+  --ink: 46 49 56; /* #2E3138 anthracite */
+  --muted: 107 111 120; /* #6B6F78 */
+  --line: 236 230 218;
+  --pastel-alpha: 1;
+  color-scheme: light;
+}
+.dark {
+  --bg: 27 29 35; /* #1B1D23 */
+  --surface: 37 40 48; /* #252830 */
+  --ink: 236 232 223; /* #ECE8DF */
+  --muted: 169 173 182; /* #A9ADB6 */
+  --line: 55 59 70;
+  --pastel-alpha: 0.22;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  font-size: 16.5px;
+}
+::selection {
+  background: #fce7a0;
+  color: #2e3138;
+}
+
+/* ------------------------------------------------------------------ Composants */
+@layer components {
+  .card {
+    @apply bg-surface rounded-xl2 shadow-doux border border-line/60;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 font-bold text-sm transition
+      focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-lavande disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-ink text-bg hover:opacity-90;
+  }
+  .btn-soft {
+    @apply btn bg-ink/5 hover:bg-ink/10 text-ink;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold;
+  }
+  .inline-code {
+    @apply font-mono text-[0.88em] px-1.5 py-0.5 rounded-md bg-ink/[0.06];
+  }
+  .input {
+    @apply w-full rounded-full border border-line bg-surface px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-lavande;
+  }
+}
+
+/* Couleur pastel adaptée au thème : en sombre, on garde la teinte mais en transparence */
+.pastel {
+  background-color: color-mix(in srgb, var(--c) calc(var(--pastel-alpha) * 100%), transparent);
+}
+/* Version foncée de la couleur (texte lisible sur fond clair) */
+.ink-of {
+  color: color-mix(in oklab, var(--c) 40%, #2e3138);
+}
+.dark .ink-of {
+  color: color-mix(in oklab, var(--c) 75%, white);
+}
+
+/* ------------------------------------------------------------------ Surligneur Stabilo */
+.stabilo {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.4em,
+    color-mix(in srgb, var(--hl, #fce7a0) 95%, transparent) 0.5em,
+    color-mix(in srgb, var(--hl, #fce7a0) 85%, transparent) 92%,
+    transparent 98%
+  );
+  background-size: 100% 0.62em;
+  background-position: 0 88%;
+  background-repeat: no-repeat;
+  padding: 0 0.15em;
+  margin: 0 -0.15em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 0.2em;
+}
+.dark .stabilo {
+  background-image: linear-gradient(100deg, transparent 0.4em, color-mix(in srgb, var(--hl, #fce7a0) 45%, transparent) 0.5em, color-mix(in srgb, var(--hl, #fce7a0) 35%, transparent) 92%, transparent 98%);
+}
+
+/* ------------------------------------------------------------------ Contenu des leçons (MDX) */
+.prose-lesson {
+  @apply text-[1.02rem] leading-relaxed;
+}
+.prose-lesson h2:not(.not-prose *) {
+  @apply text-2xl font-black mt-14 mb-4 scroll-mt-24 flex items-center gap-2;
+}
+.prose-lesson h3:not(.not-prose *) {
+  @apply text-lg font-extrabold mt-8 mb-3 scroll-mt-24;
+}
+.prose-lesson p:not(.not-prose *) {
+  @apply my-3;
+}
+.prose-lesson ul:not(.not-prose *) {
+  @apply list-disc pl-6 my-3 space-y-1.5;
+}
+.prose-lesson ol:not(.not-prose *) {
+  @apply list-decimal pl-6 my-3 space-y-1.5;
+}
+.prose-lesson a:not(.not-prose *) {
+  @apply underline decoration-lavande decoration-2 underline-offset-2 hover:decoration-ink;
+}
+.prose-lesson strong:not(.not-prose *) {
+  @apply font-extrabold;
+}
+.prose-lesson code:not(pre code):not(.not-prose *) {
+  @apply inline-code;
+}
+.prose-lesson table:not(.not-prose *) {
+  @apply w-full my-5 text-sm border-collapse overflow-hidden rounded-xl;
+}
+.prose-lesson th:not(.not-prose *) {
+  @apply text-left font-extrabold bg-ink/5 px-3 py-2 border-b border-line;
+}
+.prose-lesson td:not(.not-prose *) {
+  @apply px-3 py-2 border-b border-line/70 align-top;
+}
+.prose-lesson .table-wrap:not(.not-prose *),
+.prose-lesson > table:not(.not-prose *) {
+  display: block;
+  overflow-x: auto;
+}
+.prose-lesson blockquote:not(.not-prose *) {
+  @apply border-l-4 border-lavande pl-4 italic text-muted my-4;
+}
+.prose-lesson .katex-display:not(.not-prose *) {
+  @apply my-4 overflow-x-auto overflow-y-hidden py-1;
+}
+
+/* Encadré : le contenu interne garde des marges compactes */
+.callout > :first-child {
+  margin-top: 0;
+}
+.callout > :last-child {
+  margin-bottom: 0;
+}
+
+/* Scrollbar discrète */
+.scroll-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: rgb(var(--muted) / 0.35);
+  border-radius: 99px;
+}
+
+/* Vidéo : la scène est dessinée sur une toile virtuelle 1280×720 mise à l'échelle */
+.video-stage {
+  width: 1280px;
+  height: 720px;
+  transform-origin: top left;
+}
+
+/* Carte flashcard qui se retourne */
+.flip {
+  perspective: 1200px;
+}
+.flip-inner {
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.flip.is-flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

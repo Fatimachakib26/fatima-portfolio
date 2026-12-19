@@ -1,0 +1,388 @@
+{/* Leçon 17.4 — Détection de fraude et classes déséquilibrées. Chiffres vérifiés en Python. */}
+
+export const meta = {
+  title: 'Détection de fraude et classes déséquilibrées',
+  duration: 45,
+  objectives: [
+    'Comprendre pourquoi l’exactitude et le seuil de 50 % n’ont aucun sens quand l’événement est rare (1 %).',
+    'Mesurer un détecteur de fraude avec le rappel, la précision, la PR-AUC et le coût des alertes.',
+    'Utiliser la pondération des classes et un seuil fondé sur les coûts ou sur la capacité de l’équipe.',
+  ],
+  idea: 'Quand la fraude ne touche qu’**une transaction sur cent**, le bon modèle n’est pas celui qui a raison le plus souvent, mais celui qui **concentre les fraudes dans un nombre d’alertes que l’équipe peut traiter**, au coût total le plus bas.',
+}
+
+export const video = {
+  title: 'Détecter la fraude quand elle est rare',
+  scenes: [
+    { type: 'title', title: 'Fraude à la carte : un événement rare', subtitle: 'Classes déséquilibrées, alertes et coûts', say: 'La Banque Zénata veut détecter les paiements frauduleux par carte. Problème : la fraude est rare, environ une transaction sur cent. Dans cette leçon, on apprend à construire et surtout à évaluer un modèle quand l’événement à détecter est rare.' },
+    { type: 'bullets', title: 'Pourquoi la fraude est un cas à part', bullets: ['1,1 % de fraudes seulement', 'Le seuil de 50 % ne déclenche presque aucune alerte', 'L’exactitude est trompeuse', 'Chaque alerte coûte du temps d’analyste'], say: 'Pourquoi la fraude est-elle un cas à part ? Seulement un virgule un pour cent des transactions sont frauduleuses. Avec le seuil habituel de cinquante pour cent, le modèle ne déclenche presque aucune alerte. Le taux de bonnes réponses ne veut plus rien dire. Et chaque alerte mobilise un analyste.' },
+    { type: 'compare', title: 'Le modèle qui ne fait rien', left: { label: 'Exactitude de « jamais fraude »', value: 98.9, format: 'pct', decimals: 1 }, right: { label: 'Fraudes détectées sur 110', value: 0, format: 'num' }, verdict: '98,9 % de bonnes réponses… et zéro fraude détectée', say: 'Sur dix mille transactions par mois, il y a cent dix fraudes. Un modèle qui répond toujours : pas de fraude, a quatre-vingt-dix-huit virgule neuf pour cent de bonnes réponses. Et il ne détecte aucune fraude. L’exactitude est donc inutile ici.' },
+    { type: 'formula', title: 'Rappel et précision du modèle', steps: [{ tex: '500 \\text{ alertes, dont } 80 \\text{ fraudes}', note: 'sur 110 fraudes au total' }, { tex: '\\text{Rappel} = \\frac{80}{110} = 72{,}7\\,\\%', note: 'part des fraudes attrapées' }, { tex: '\\text{Précision} = \\frac{80}{500} = 16\\,\\%', note: 'part des alertes justifiées' }], say: 'Le modèle de la banque génère cinq cents alertes par mois, dont quatre-vingts sont de vraies fraudes. Le rappel, c’est la part des fraudes attrapées : quatre-vingts sur cent dix, soit soixante-douze virgule sept pour cent. La précision, c’est la part des alertes justifiées : quatre-vingts sur cinq cents, soit seize pour cent.' },
+    { type: 'formula', title: 'Ce que coûte la fraude, avec et sans modèle', steps: [{ tex: '\\text{Sans modèle} = 110 \\times 2\\,500 = 275\\,000 \\text{ MAD}', note: 'toutes les fraudes passent' }, { tex: '\\text{Avec modèle} = 30 \\times 2\\,500 + 500 \\times 20', note: 'fraudes ratées et alertes traitées' }, { tex: '= 75\\,000 + 10\\,000 = 85\\,000 \\text{ MAD}', note: 'soit 190 000 MAD évités par mois' }], say: 'Parlons argent. Une fraude coûte en moyenne deux mille cinq cents dirhams, une alerte vingt dirhams de temps d’analyste. Sans modèle, les cent dix fraudes coûtent deux cent soixante-quinze mille dirhams. Avec le modèle : trente fraudes ratées, plus cinq cents alertes, soit quatre-vingt-cinq mille dirhams. Seize pour cent de précision, c’est donc très rentable.' },
+    { type: 'formula', title: 'Le seuil théorique', steps: [{ tex: 'p^* = \\frac{C_{alerte}}{C_{alerte} + C_{fraude}}', note: 'même logique qu’en crédit' }, { tex: 'p^* = \\frac{20}{20 + 2\\,500} = 0{,}79\\,\\%', note: 'alerter dès 0,8 % de risque' }], say: 'Quel seuil choisir ? Même logique qu’en crédit : le coût d’une alerte divisé par la somme des deux coûts. Vingt sur deux mille cinq cent vingt : moins d’un pour cent. On alerte dès que le risque de fraude dépasse zéro virgule huit pour cent. Très loin des cinquante pour cent par défaut.' },
+    { type: 'chart', title: 'Coût total selon le seuil (modèle pondéré, 6 000 transactions)', chart: { kind: 'bar', format: 'mad', data: [{ label: '0,20', value: 65480 }, { label: '0,35', value: 63760 }, { label: '0,45', value: 62140, color: '#A8E6CF' }, { label: '0,50', value: 68400 }, { label: '0,65', value: 79140 }, { label: '0,80', value: 101980, color: '#FFC8A8' }] }, caption: 'Sans modèle : 167 500 MAD', say: 'Sur les données de test, six mille transactions et soixante-sept fraudes, avec un modèle pondéré pour compenser la rareté, le coût le plus bas est atteint au seuil de zéro virgule quarante-cinq : soixante-deux mille dirhams, contre cent soixante-sept mille cinq cents sans modèle.' },
+    { type: 'code', title: 'Pondérer les classes en Python', code: 'm = make_pipeline(StandardScaler(),\n    LogisticRegression(class_weight="balanced"))\np = m.fit(X_train, y_train).predict_proba(X_test)[:, 1]\nprint(average_precision_score(y_test, p))', output: 'sans poids : 4 alertes au seuil 0,5\navec poids : 1 170 alertes, rappel 73 %', say: 'En Python, l’option class weight égale balanced donne plus de poids aux fraudes pendant l’apprentissage. Le classement change peu, mais les probabilités montent : au seuil de cinquante pour cent, on passe de quatre alertes à mille cent soixante-dix. On évalue avec la précision moyenne, la PR-AUC.' },
+    { type: 'bullets', title: 'À retenir', bullets: ['Oublier l’exactitude quand l’événement est rare', 'Rappel, précision, PR-AUC et coût total', 'Seuil fondé sur les coûts ou la capacité des analystes', 'La pondération déplace les probabilités : recalculer le seuil'], say: 'À retenir. Quand l’événement est rare, oublie l’exactitude. Mesure le rappel, la précision, la PR-AUC et surtout le coût total. Fixe le seuil à partir des coûts ou de la capacité de l’équipe. Et si tu pondères les classes, les probabilités changent : recalcule ton seuil.' },
+  ],
+}
+
+export const exercises = [
+  { id: 'ex1', title: 'Rappel, précision et coût d’un détecteur', kind: 'calcul', level: 1 },
+  { id: 'ex2', title: 'Fraude aux sinistres chez un assureur auto', kind: 'cas', level: 2 },
+  { id: 'ex3', title: 'Pondération des classes et seuil optimal en Python', kind: 'python', level: 3, dataset: 'fraude_cartes_zenata.csv' },
+  { id: 'ex4', title: '« 96 % de fausses alertes, votre modèle est nul ! »', kind: 'daf', level: 3 },
+]
+
+export const formulas = [
+  { id: 'precision-bayes', name: 'Précision d’un détecteur (formule de Bayes)', tex: '\\text{Précision} = \\frac{\\text{Rappel} \\times \\pi}{\\text{Rappel} \\times \\pi + FPR \\times (1 - \\pi)}', vars: [['\\pi', 'taux de fraude (prévalence)'], ['\\text{Rappel}', 'part des fraudes détectées'], ['FPR', 'part des transactions saines qui déclenchent une alerte']], note: 'Avec π = 1,1 %, rappel 90 % et FPR 5 %, la précision n’est que de 16,7 %.' },
+  { id: 'cout-alertes', name: 'Coût total d’un dispositif de détection', tex: 'C = FN \\times C_{fraude} + (TP + FP) \\times C_{alerte}', vars: [['FN', 'fraudes non détectées'], ['TP + FP', 'nombre total d’alertes'], ['C_{fraude}', 'perte moyenne par fraude'], ['C_{alerte}', 'coût de traitement d’une alerte']] },
+  { id: 'seuil-alerte', name: 'Seuil d’alerte optimal', tex: 'p^* = \\frac{C_{alerte}}{C_{alerte} + C_{fraude}}', vars: [['C_{alerte}', 'coût d’une alerte (temps d’analyste, gêne client)'], ['C_{fraude}', 'perte évitée si la fraude est bloquée']], note: 'Valable pour des probabilités calibrées (modèle sans pondération).' },
+  { id: 'pr-auc', name: 'Précision moyenne (PR-AUC)', tex: '\\text{AP} = \\sum_n (R_n - R_{n-1}) \\, P_n', vars: [['R_n, P_n', 'rappel et précision au n-ième seuil']], note: 'Un modèle au hasard a une PR-AUC égale au taux de fraude (ici 0,011).' },
+]
+
+export const quiz = [
+  { q: 'Sur 10 000 transactions dont 110 fraudes, quelle est l’exactitude d’un modèle qui ne signale jamais de fraude ?', answer: 2, options: [
+    { text: '0 %', why: 'Il a raison sur toutes les transactions saines, soit 9 890 sur 10 000.' },
+    { text: '1,1 %', why: 'C’est le taux de fraude, pas l’exactitude.' },
+    { text: '98,9 %', why: 'Oui : 9 890 / 10 000. Une exactitude excellente pour un modèle inutile.' },
+    { text: '50 %', why: 'Aucune raison : l’exactitude dépend de la part des transactions saines.' },
+  ] },
+  { q: 'Le modèle émet 500 alertes dont 80 fraudes, sur 110 fraudes au total. Quelle est sa précision ?', answer: 0, options: [
+    { text: '16 %', why: 'Oui : 80 / 500.' },
+    { text: '72,7 %', why: 'C’est le rappel : 80 / 110.' },
+    { text: '84 %', why: 'C’est la part des alertes injustifiées : 420 / 500.' },
+    { text: '5 %', why: 'C’est la part des transactions qui déclenchent une alerte : 500 / 10 000.' },
+  ] },
+  { q: 'Une fraude coûte 2 500 MAD et une alerte 20 MAD. À partir de quelle probabilité de fraude faut-il alerter ?', answer: 3, options: [
+    { text: '50 %', why: 'Ce seuil supposerait des coûts identiques.' },
+    { text: '0,8 % … mais seulement si le modèle est pondéré', why: 'C’est l’inverse : la formule vaut pour des probabilités calibrées, donc un modèle NON pondéré.' },
+    { text: '99,2 %', why: 'C’est 2 500 / 2 520 : tu as inversé numérateur et coût.' },
+    { text: 'Environ 0,8 %', why: 'Oui : 20 / (20 + 2 500) = 0,79 %.' },
+  ] },
+  { q: 'Que fait `class_weight="balanced"` dans une régression logistique ?', answer: 1, options: [
+    { text: 'Il duplique les fraudes dans le fichier de test.', why: 'Il ne touche jamais au test : il agit seulement sur l’apprentissage.' },
+    { text: 'Il donne plus de poids aux erreurs sur la classe rare pendant l’apprentissage, ce qui gonfle les probabilités prédites.', why: 'Exact : le classement change peu (AUC 0,850 → 0,859), mais les probabilités montent fortement.' },
+    { text: 'Il supprime une partie des transactions saines.', why: 'Ça, c’est le sous-échantillonnage, une autre technique.' },
+    { text: 'Il améliore toujours la PR-AUC.', why: 'Faux : ici la PR-AUC passe de 0,159 à 0,136.' },
+  ] },
+  { q: 'Pourquoi la PR-AUC est-elle plus informative que l’AUC ROC pour la fraude ?', answer: 2, options: [
+    { text: 'Parce qu’elle est toujours plus élevée.', why: 'C’est souvent l’inverse (0,16 contre 0,85 ici).' },
+    { text: 'Parce que l’AUC ROC ne fonctionne pas avec des classes déséquilibrées.', why: 'Elle fonctionne, mais elle reste flatteuse car le grand nombre de vrais négatifs écrase le taux de faux positifs.' },
+    { text: 'Parce qu’elle se concentre sur la classe rare : elle mesure directement la précision des alertes à chaque niveau de rappel.', why: 'Exact : sa valeur de référence (hasard) est le taux de fraude, 0,011.' },
+    { text: 'Parce que le régulateur l’impose.', why: 'Aucune obligation de ce type.' },
+  ] },
+  { q: 'Rappel 90 %, taux de faux positifs 5 %, taux de fraude 1,1 %. Quelle est la précision ?', answer: 0, options: [
+    { text: 'Environ 16,7 %', why: 'Oui : 0,9 × 1,1 % / (0,9 × 1,1 % + 5 % × 98,9 %) = 0,0099 / 0,0594.' },
+    { text: '90 %', why: 'C’est le rappel : la précision dépend aussi de la rareté de la fraude.' },
+    { text: '95 %', why: 'C’est 1 − FPR, la spécificité.' },
+    { text: '50 %', why: 'Il faudrait que les vraies et les fausses alertes soient aussi nombreuses.' },
+  ] },
+  { q: 'L’équipe ne peut traiter que 300 alertes par jour. Comment fixer le seuil ?', answer: 3, options: [
+    { text: 'Garder 50 % et ignorer la contrainte.', why: 'Le seuil doit tenir compte de la capacité réelle.' },
+    { text: 'Réentraîner le modèle jusqu’à obtenir 300 alertes au seuil de 50 %.', why: 'On ne réentraîne pas un modèle pour ajuster un volume : on bouge le seuil.' },
+    { text: 'Tirer 300 transactions au hasard.', why: 'On perdrait tout l’intérêt du classement.' },
+    { text: 'Traiter les 300 transactions les plus risquées chaque jour (seuil par le rang), et ajouter des analystes si le seuil de coût optimal en demande plus.', why: 'Exact : la capacité est une contrainte, le coût dit s’il faut l’augmenter.' },
+  ] },
+  { q: 'Pourquoi ne faut-il jamais rééquilibrer (suréchantillonner) le jeu de TEST ?', answer: 1, options: [
+    { text: 'Parce que c’est trop long à calculer.', why: 'Ce n’est pas une question de temps.' },
+    { text: 'Parce que les métriques (précision, coût) doivent refléter la vraie proportion de fraudes en production.', why: 'Exact : un test rééquilibré donne une précision artificiellement élevée.' },
+    { text: 'Parce que scikit-learn l’interdit.', why: 'Rien ne l’interdit techniquement.' },
+    { text: 'On peut le faire, c’est même recommandé.', why: 'Non : seul l’entraînement peut être rééquilibré.' },
+  ] },
+  { q: 'Le modèle pondéré a son coût minimal au seuil 0,45 ; le modèle non pondéré autour de 0,01. Pourquoi cet écart ?', answer: 2, options: [
+    { text: 'L’un des deux modèles est faux.', why: 'Les deux classent de façon très proche (AUC 0,85 et 0,86).' },
+    { text: 'Le modèle pondéré détecte deux fois plus de fraudes.', why: 'À coût optimal, ils détectent un nombre de fraudes comparable (53 fraudes sur 67).' },
+    { text: 'La pondération multiplie la cote prédite par environ 88 (rapport sains / fraudes) : les probabilités ne sont plus calibrées.', why: 'Exact : une cote de 0,008 × 88 ≈ 0,70 correspond à une probabilité de 0,41, proche de 0,45.' },
+    { text: 'Le seuil théorique est faux.', why: 'Il est juste, mais pour des probabilités calibrées seulement.' },
+  ] },
+  { q: 'Quelle variable serait dangereuse à utiliser dans un modèle de fraude en temps réel ?', answer: 0, options: [
+    { text: '« Transaction contestée par le client » (connue plusieurs jours après).', why: 'Exact : c’est une fuite d’information, inconnue au moment de la décision.' },
+    { text: 'Le pays du commerçant.', why: 'Connu au moment de l’autorisation, donc utilisable.' },
+    { text: 'Le nombre de transactions dans les 24 dernières heures.', why: 'Calculable en temps réel à partir de l’historique.' },
+    { text: 'L’heure de la transaction.', why: 'Connue instantanément.' },
+  ] },
+]
+
+export const interview = [
+  { q: 'Ton détecteur de fraude a une précision de 4 %. Est-ce grave ?', a: 'Pas forcément. Avec 1 % de fraudes, une précision de 4 % signifie qu’une alerte a quatre fois plus de chances d’être une fraude qu’une transaction au hasard. Ce qui compte, c’est le coût total : fraudes ratées × 2 500 MAD + alertes × 20 MAD. Sur notre test, le modèle divise la facture par 2,7 (62 000 MAD contre 167 500 MAD).' },
+  { q: 'Comment gères-tu le déséquilibre des classes ?', a: 'D’abord avec les bonnes métriques (rappel, précision, PR-AUC, coût). Ensuite, à l’apprentissage, par pondération des classes ou rééchantillonnage, jamais sur le test. Enfin, je fixe le seuil selon les coûts ou la capacité de l’équipe, en sachant qu’une pondération décale les probabilités.' },
+  { q: 'Pourquoi pas SMOTE systématiquement ?', a: 'SMOTE crée des fraudes synthétiques par interpolation ; cela peut aider, mais aussi créer des exemples irréalistes et surajuster. Souvent, une simple pondération et un bon seuil donnent le même résultat. Je le teste en validation croisée, pas par principe.' },
+  { q: 'Quelles données utiliserais-tu pour détecter la fraude carte ?', a: 'Uniquement des informations connues au moment de l’autorisation : montant, heure, pays, canal (e-commerce ou non), nouveauté du commerçant, distance au domicile, vitesse d’utilisation (nombre de transactions sur 24 h). Jamais la contestation du client, connue après coup.' },
+]
+
+export const glossary = [
+  { fr: 'Classes déséquilibrées', en: 'Imbalanced classes', def: 'Situation où l’événement à prédire est rare (fraude, défaut grave).' },
+  { fr: 'Prévalence', en: 'Prevalence / base rate', def: 'Proportion réelle de l’événement dans la population (ici 1,1 %).' },
+  { fr: 'Alerte', en: 'Alert', def: 'Transaction signalée par le modèle et envoyée à un analyste ou bloquée.' },
+  { fr: 'Taux de faux positifs', en: 'False positive rate (FPR)', def: 'Part des transactions saines qui déclenchent une alerte.' },
+  { fr: 'Précision moyenne', en: 'Average precision (PR-AUC)', def: 'Aire sous la courbe précision-rappel ; référence au hasard = prévalence.' },
+  { fr: 'Pondération des classes', en: 'Class weighting', def: 'Donner plus de poids aux erreurs sur la classe rare pendant l’apprentissage.' },
+  { fr: 'Suréchantillonnage', en: 'Oversampling (SMOTE)', def: 'Dupliquer ou synthétiser des exemples de la classe rare dans l’entraînement.' },
+  { fr: 'Sous-échantillonnage', en: 'Undersampling', def: 'Retirer une partie de la classe majoritaire de l’entraînement.' },
+  { fr: 'Fuite d’information', en: 'Data leakage', def: 'Utiliser une variable inconnue au moment réel de la décision.' },
+  { fr: 'Calibration', en: 'Calibration', def: 'Adéquation entre probabilités prédites et fréquences observées.' },
+]
+
+## 📘 Définitions {/* #definitions */}
+
+<Definition title="Classes déséquilibrées">
+On parle de classes déséquilibrées quand l’événement à prédire est **rare** : 1 % de fraudes carte, 0,5 % de fraudes au virement, 2 % de déclarations de sinistre frauduleuses. Le modèle voit très peu d’exemples positifs et les métriques classiques deviennent trompeuses.
+</Definition>
+
+<Definition title="Rappel, précision et taux de faux positifs">
+- **Rappel** : part des fraudes que le modèle attrape, $TP/(TP+FN)$.
+- **Précision** : part des alertes qui sont de vraies fraudes, $TP/(TP+FP)$.
+- **Taux de faux positifs** : part des transactions saines qui déclenchent une alerte, $FP/(FP+TN)$.
+
+Quand la fraude est rare, même un FPR faible produit beaucoup de fausses alertes : la précision reste basse.
+</Definition>
+
+<Definition title="Pondération et rééchantillonnage">
+Pour que le modèle « fasse attention » aux fraudes, on peut **pondérer** les classes (`class_weight="balanced"`), **suréchantillonner** les fraudes (duplication, SMOTE) ou **sous-échantillonner** les transactions saines. Ces techniques s’appliquent **uniquement à l’entraînement**, jamais au test. Elles déplacent les probabilités prédites : le seuil doit être recalculé.
+</Definition>
+
+<EnClair title="Fiche de la notion : détection d’événements rares">
+
+| Rubrique | Contenu |
+|---|---|
+| **Intuition** | Trier des millions de transactions pour envoyer aux analystes les quelques centaines les plus suspectes. |
+| **Quand l’utiliser** | Fraude carte et virement, blanchiment (LCB-FT), fraude à l’assurance, anomalies comptables. |
+| **Quand NE PAS l’utiliser seul** | Fraudes nouvelles jamais vues (le modèle ne les connaît pas) : il faut compléter par des règles d’experts et de la détection d’anomalies. |
+| **Comment l’évaluer** | Rappel, précision, PR-AUC, coût total, nombre d’alertes par jour ; jamais l’exactitude. |
+| **Risques** | Fuites d’information, dérive rapide (les fraudeurs s’adaptent), gêne des clients bloqués à tort. |
+| **Comment le présenter au DAF** | « Le modèle divise par 2,7 le coût de la fraude ; une alerte sur 25 est une fraude, mais une alerte coûte 20 MAD et une fraude 2 500 MAD. » |
+
+</EnClair>
+
+Les banques marocaines et françaises combinent ce type de modèle avec des règles métier et l’authentification forte (3-D Secure) ; les assureurs l’utilisent pour orienter les enquêtes sur les sinistres suspects.
+
+## 🗺️ Schéma {/* #schema */}
+
+```mermaid
+flowchart LR
+  T["Transaction<br/>montant, pays, heure,<br/>canal, commerçant"] --> M["Modèle<br/>probabilité de fraude"]
+  M --> S{"Seuil<br/>coût ou capacité"}
+  S -->|"au-dessus"| A["Alerte<br/>analyste ou SMS client"]
+  S -->|"en dessous"| OK["Paiement accepté"]
+  A --> V{"Fraude confirmée ?"}
+  V -->|"oui"| B["Carte bloquée<br/>2 500 MAD évités"]
+  V -->|"non"| F["Fausse alerte<br/>20 MAD de coût"]
+  B --> R["Retour d'information<br/>réentraînement"]
+  F --> R
+```
+
+<MatriceConfusion tp={80} fp={420} fn={30} tn={9470} pos="Fraude" neg="Légitime" caption="Un mois à la Banque Zénata : 10 000 transactions, 110 fraudes, 500 alertes" />
+
+## 🧮 Formules {/* #formules */}
+
+<Formule id="precision-bayes" />
+<Formule id="cout-alertes" />
+<Formule id="seuil-alerte" />
+<Formule id="pr-auc" />
+
+## 🔢 Exemple chiffré pas à pas {/* #exemple */}
+
+**Le contexte.** La Banque Zénata traite **10 000 transactions** carte par mois dans une agence pilote, dont **110 fraudes** (1,1 %). Une fraude non bloquée coûte en moyenne **2 500 MAD** ; une alerte coûte **20 MAD** (temps d’analyste, appel client).
+
+**Étape 1 — Le modèle qui ne fait rien.** « Jamais fraude » : exactitude $= 9\,890/10\,000 = 98{,}9\,\%$, rappel 0 %, coût $110 \times 2\,500 = 275\,000$ MAD.
+
+**Étape 2 — Le modèle de la banque.** 500 alertes, dont 80 fraudes.
+- Rappel $= 80/110 = 72{,}7\,\%$ ;
+- Précision $= 80/500 = 16\,\%$ ;
+- Fraudes ratées : $110 - 80 = 30$.
+
+**Étape 3 — Le coût.**
+$$
+C = 30 \times 2\,500 + 500 \times 20 = 75\,000 + 10\,000 = 85\,000 \text{ MAD}
+$$
+soit **190 000 MAD évités par mois** par rapport à l’absence de modèle, malgré 84 % de fausses alertes.
+
+**Étape 4 — Pourquoi la précision reste basse : Bayes.** Même un très bon modèle (rappel 90 %, FPR 5 %) :
+$$
+\text{Précision} = \frac{0{,}9 \times 0{,}011}{0{,}9 \times 0{,}011 + 0{,}05 \times 0{,}989} = \frac{0{,}0099}{0{,}0594} = 16{,}7\,\%
+$$
+La rareté de la fraude écrase la précision : c’est normal, pas un défaut du modèle.
+
+**Étape 5 — Le seuil théorique.** $p^* = 20/2\,520 = 0{,}79\,\%$ : on alerte dès qu’une transaction a plus de 0,8 % de risque, si les probabilités sont calibrées.
+
+**Étape 6 — Sur les données réelles du fichier** (12 000 transactions, 134 fraudes, moitié en test : 6 000 transactions, 67 fraudes).
+
+| Modèle | AUC | PR-AUC | Alertes au seuil 0,5 | Rappel au seuil 0,5 |
+|---|---|---|---|---|
+| Logistique sans pondération | 0,850 | 0,159 | 4 | 1 % |
+| Logistique `balanced` | 0,859 | 0,136 | 1 170 | 73 % |
+
+Le classement est presque identique : la pondération a surtout **déplacé les probabilités**. Avec le modèle pondéré, le coût minimal est atteint au seuil **0,45** : 1 357 alertes, 53 fraudes sur 67 détectées (rappel 79 %, précision 3,9 %), coût $14 \times 2\,500 + 1\,357 \times 20 = 62\,140$ MAD contre **167 500 MAD** sans modèle. Avec le modèle non pondéré, le seuil théorique de 0,8 % donne un résultat voisin (1 602 alertes, 53 fraudes détectées, 67 040 MAD).
+
+## ⚠️ Pièges fréquents {/* #pieges */}
+
+<Piege title="Annoncer l’exactitude">
+« 98,9 % de bonnes réponses » ne veut rien dire avec 1,1 % de fraudes. Annonce le rappel, la précision, le nombre d’alertes et le coût.
+</Piege>
+
+<Piege title="Rééquilibrer le test">
+Suréchantillonner les fraudes dans le test gonfle artificiellement la précision. Rééquilibre seulement l’entraînement, et mesure sur la proportion réelle.
+</Piege>
+
+<Piege title="Appliquer le seuil théorique à un modèle pondéré">
+Avec `class_weight="balanced"`, les probabilités sont multipliées en cote par environ 88 (11 866 sains / 134 fraudes). Le seuil de 0,8 % n’a plus de sens : choisis le seuil sur un échantillon de validation, ou recalibre.
+</Piege>
+
+<Piege title="Les fuites d’information">
+Une variable comme « transaction contestée » ou « carte opposée » n’est connue qu’après coup. Vérifie pour chaque variable qu’elle est disponible **au moment de l’autorisation**.
+</Piege>
+
+<Piege title="Oublier que les fraudeurs s’adaptent">
+Un modèle de fraude se dégrade vite. Surveille chaque semaine le rappel sur les fraudes confirmées et réentraîne régulièrement.
+</Piege>
+
+## ✅ 5 notions à retenir {/* #retenir */}
+
+<ARetenir>
+1. Avec 1,1 % de fraudes, « jamais fraude » a **98,9 %** d’exactitude : critère inutile.
+2. Rappel 80/110 = **72,7 %**, précision 80/500 = **16 %** : une précision basse est normale (Bayes).
+3. Coût $= FN \times 2\,500 + \text{alertes} \times 20$ : **85 000 MAD** contre 275 000 MAD sans modèle.
+4. Seuil théorique $p^* = 20/2\,520 = 0{,}79\,\%$ pour des probabilités calibrées.
+5. La pondération des classes déplace les probabilités : sur le fichier, seuil optimal **0,45**, coût 62 140 MAD contre 167 500 MAD.
+</ARetenir>
+
+## ✏️ Exercices pratiques {/* #exercices */}
+
+<Exercise id="ex1">
+<Enonce>
+Une banque traite **40 000** paiements par mois, dont **0,5 %** de fraudes. Son modèle a un rappel de **80 %** et un taux de faux positifs de **1 %**. Une fraude coûte 2 500 MAD, une alerte 20 MAD.
+
+1. Combien y a-t-il de fraudes, de fraudes détectées et de fausses alertes ?
+2. Calcule la précision.
+3. Calcule le coût total avec et sans modèle.
+</Enonce>
+<Indice>
+Fraudes = 0,5 % × 40 000. Les fausses alertes portent sur les transactions saines : 1 % × (40 000 − fraudes).
+</Indice>
+<Indice>
+Coût = fraudes ratées × 2 500 + alertes totales × 20.
+</Indice>
+<Solution>
+1. Fraudes : 0,005 × 40 000 = **200** ; détectées : 0,8 × 200 = **160** ; ratées : 40 ; fausses alertes : 0,01 × 39 800 = **398**.
+2. Alertes : 160 + 398 = 558. Précision = 160 / 558 = **28,7 %**.
+3. Avec modèle : 40 × 2 500 + 558 × 20 = 100 000 + 11 160 = **111 160 MAD**. Sans modèle : 200 × 2 500 = **500 000 MAD**. Le modèle évite 388 840 MAD par mois.
+</Solution>
+</Exercise>
+
+<Exercise id="ex2">
+<Enonce>
+Un assureur auto basé à Casablanca reçoit **1 000 déclarations de sinistre** par mois ; environ **2 %** sont frauduleuses. Une fraude non détectée coûte en moyenne **18 000 MAD** ; une enquête coûte **600 MAD**. L’équipe compte 5 enquêteurs, chacun pouvant traiter 30 dossiers par mois.
+
+1. Calcule le seuil de probabilité théorique au-delà duquel il est rentable d’enquêter.
+2. Le modèle signale 260 dossiers au-dessus de ce seuil. Que fais-tu, compte tenu de la capacité ?
+3. Quel argument présenter à la direction pour recruter un enquêteur supplémentaire ?
+</Enonce>
+<Indice>
+$p^* = C_{enquête} / (C_{enquête} + C_{fraude})$. Capacité = 5 × 30.
+</Indice>
+<Indice>
+Un dossier au-dessus du seuil rapporte en espérance plus qu’il ne coûte : chiffre le gain d’un dossier « moyen » non traité.
+</Indice>
+<Solution>
+1. $p^* = 600 / 18\,600 = 3{,}2\,\%$ : il est rentable d’enquêter dès qu’un dossier a plus de 3,2 % de risque de fraude.
+2. La capacité est de 5 × 30 = **150** enquêtes. On classe les 260 dossiers par probabilité décroissante et on traite les **150 plus risqués** ; les 110 autres, rentables mais non traités, sont suivis par des contrôles allégés (pièces justificatives, appel).
+3. Chaque dossier non traité au-dessus du seuil a une espérance de gain positive : par exemple, un dossier à 10 % de risque rapporte en moyenne 0,10 × 18 000 − 600 = **1 200 MAD**. Un enquêteur supplémentaire traite 30 dossiers par mois : si leur risque moyen est de 10 %, il rapporte environ 36 000 MAD par mois, à comparer à son coût complet.
+</Solution>
+</Exercise>
+
+<Exercise id="ex3">
+<Enonce>
+Avec `fraude_cartes_zenata.csv` :
+
+1. crée la variable `nuit` (heure ≤ 5 ou ≥ 23) ;
+2. sépare 50 / 50 (stratifié, `random_state=1`) ;
+3. compare une logistique standardisée sans pondération et avec `class_weight="balanced"` : AUC, PR-AUC, alertes, rappel et précision au seuil 0,5 ;
+4. pour le modèle pondéré, calcule le coût total (fraude 2 500 MAD, alerte 20 MAD) pour des seuils de 0,05 à 0,95 et trouve le meilleur.
+</Enonce>
+<Indice>
+`make_pipeline(StandardScaler(), LogisticRegression(class_weight=poids, max_iter=1000))` ; `average_precision_score` donne la PR-AUC.
+</Indice>
+<Indice>
+Pour le coût, boucle sur `np.arange(0.05, 1.0, 0.05)` et range les résultats dans un DataFrame ; `idxmin()` donne la ligne du coût minimal.
+</Indice>
+<Solution>
+```python
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import average_precision_score, roc_auc_score
+
+df = pd.read_csv("data/fraude_cartes_zenata.csv")
+df["nuit"] = ((df["heure"] <= 5) | (df["heure"] >= 23)).astype(int)
+X_cols = ["montant", "etranger", "e_commerce", "nb_tx_24h", "distance_km", "nouveau_marchand", "nuit"]
+print(f"Taux de fraude : {df['fraude'].mean():.2%}  ({df['fraude'].sum()} fraudes)")
+X_train, X_test, y_train, y_test = train_test_split(
+    df[X_cols], df["fraude"], test_size=0.5, random_state=1, stratify=df["fraude"])
+y = y_test.to_numpy()
+
+for poids in [None, "balanced"]:
+    m = make_pipeline(StandardScaler(), LogisticRegression(class_weight=poids, max_iter=1000))
+    p = m.fit(X_train, y_train).predict_proba(X_test)[:, 1]
+    pred = p >= 0.5
+    rappel = (pred & (y == 1)).sum() / (y == 1).sum()
+    precision = (pred & (y == 1)).sum() / max(pred.sum(), 1)
+    print(f"class_weight={poids!s:<9} AUC={roc_auc_score(y, p):.3f}  PR-AUC={average_precision_score(y, p):.3f}"
+          f"  au seuil 0,5 : alertes={pred.sum():>4}  rappel={rappel:.0%}  précision={precision:.0%}")
+```
+
+```output
+Taux de fraude : 1.12%  (134 fraudes)
+class_weight=None      AUC=0.850  PR-AUC=0.159  au seuil 0,5 : alertes=   4  rappel=1%  précision=25%
+class_weight=balanced  AUC=0.859  PR-AUC=0.136  au seuil 0,5 : alertes=1170  rappel=73%  précision=4%
+```
+
+```python
+# Suite : p contient les probabilités du modèle "balanced" (dernier tour de boucle)
+COUT_FRAUDE, COUT_ALERTE = 2_500, 20       # fraude non bloquée / alerte traitée (MAD)
+res = []
+for s in np.arange(0.05, 1.0, 0.05):
+    alerte = p >= s
+    ratees = int((~alerte & (y == 1)).sum())
+    res.append((round(s, 2), int(alerte.sum()), ratees, ratees * COUT_FRAUDE + int(alerte.sum()) * COUT_ALERTE))
+res = pd.DataFrame(res, columns=["seuil", "alertes", "fraudes_ratees", "cout_total"])
+print(res.iloc[::3].to_string(index=False))
+best = res.loc[res["cout_total"].idxmin()]
+print(f"Meilleur seuil : {best['seuil']:.2f} -> {int(best['alertes'])} alertes, coût {int(best['cout_total']):,} MAD"
+      f" (sans modèle : {(y == 1).sum() * COUT_FRAUDE:,} MAD)")
+```
+
+```output
+ seuil  alertes  fraudes_ratees  cout_total
+  0.05     5326               0      106520
+  0.20     2899               3       65480
+  0.35     1813              11       63760
+  0.50     1170              18       68400
+  0.65      707              26       79140
+  0.80      349              38      101980
+  0.95       65              50      126300
+Meilleur seuil : 0.45 -> 1357 alertes, coût 62,140 MAD (sans modèle : 167,500 MAD)
+```
+
+**Lecture** : la pondération change peu le classement (AUC 0,850 → 0,859) mais elle multiplie les alertes au seuil de 0,5. Le seuil optimal du modèle pondéré (0,45) correspond, en cote, au seuil théorique de 0,8 % multiplié par environ 88 : $0{,}008 \times 88 \approx 0{,}70$, soit une probabilité de 0,41. Les deux approches se rejoignent.
+</Solution>
+</Exercise>
+
+<Exercise id="ex4">
+<Enonce>
+En comité, le directeur de la monétique s’emporte : « Votre modèle se trompe dans 96 % des alertes ! Mes analystes perdent leur temps. » Réponds-lui en 5 phrases maximum, chiffres du test à l’appui.
+</Enonce>
+<Indice>
+Compare le coût d’une fausse alerte et celui d’une fraude ratée.
+</Indice>
+<Indice>
+Propose une piste concrète pour améliorer le confort des analystes sans perdre en efficacité.
+</Indice>
+<Solution>
+**Réponse modèle :**
+
+« Vous avez raison, environ 96 % des alertes sont de fausses alertes : c’est inévitable quand une transaction sur cent seulement est frauduleuse. Mais une fausse alerte coûte 20 MAD, alors qu’une fraude ratée en coûte 2 500 : sur notre test, le modèle détecte 53 fraudes sur 67 et ramène le coût total de 167 500 à 62 140 MAD. Une alerte du modèle est environ trois fois et demie plus souvent une fraude qu’une transaction prise au hasard (3,9 % contre 1,1 %). Pour soulager vos analystes, nous pouvons traiter automatiquement les alertes les moins risquées par SMS de confirmation au client, et ne passer à l’analyste que les plus risquées. »
+</Solution>
+</Exercise>
