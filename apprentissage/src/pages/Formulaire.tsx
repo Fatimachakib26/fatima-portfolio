@@ -37,9 +37,9 @@ export default function Formulaire() {
         return (
           <section key={s.id} className="mb-10">
             <h2 className="mb-4 flex items-center gap-2 text-xl font-black"><span aria-hidden>{s.emoji}</span> {s.num}. {s.short}</h2>
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {rows.map(({ f, where, to }) => (
-                <div key={`${where}-${f.id}`} className="flex flex-col">
+                <div key={`${where}-${f.id}`} className="flex min-w-0 flex-col">
                   <FormulaCard f={f} compact />
                   <div className="mt-1 px-2 text-xs text-muted">{to ? <Link to={to} className="hover:underline">{where} →</Link> : where}</div>
                 </div>

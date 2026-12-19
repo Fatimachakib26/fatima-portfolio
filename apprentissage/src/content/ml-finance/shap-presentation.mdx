@@ -1,0 +1,405 @@
+{/* Leçon 17.7 — Expliquer (SHAP), surveiller (PSI) et présenter un modèle au DAF. Chiffres vérifiés en Python. */}
+
+export const meta = {
+  title: 'Expliquer, surveiller et présenter un modèle : SHAP, PSI et note au DAF',
+  duration: 45,
+  objectives: [
+    'Calculer et lire des contributions SHAP pour expliquer une décision individuelle et l’importance globale des variables.',
+    'Surveiller un modèle en production avec l’indice de stabilité de la population (PSI).',
+    'Présenter un modèle à un DAF ou un comité en une page : problème, valeur, limites, gouvernance.',
+  ],
+  idea: 'Un modèle n’est utilisable que si l’on peut dire **pourquoi** il a décidé (SHAP), **vérifier** qu’il reste valable dans le temps (PSI), et **convaincre** un décideur non technicien de sa valeur et de ses limites.',
+}
+
+export const video = {
+  title: 'Expliquer, surveiller, présenter',
+  scenes: [
+    { type: 'title', title: 'Expliquer et présenter un modèle', subtitle: 'SHAP, surveillance et note au DAF', say: 'Dernière leçon de la matière. Le modèle de scoring de la Banque Zénata est prêt. Il reste trois questions : pourquoi a-t-il refusé ce client ? Restera-t-il valable dans six mois ? Et comment le présenter au directeur financier ?' },
+    { type: 'pipeline', title: 'Du modèle à la décision', steps: [{ label: 'Données', detail: 'dossiers de crédit' }, { label: 'Variables', detail: 'incidents, endettement…' }, { label: 'Modèle', detail: 'logistique ou boosting' }, { label: 'Évaluation', detail: 'Gini, coût' }, { label: 'Explication', detail: 'SHAP' }, { label: 'Décision', detail: 'comité, client' }], say: 'Rappelons la chaîne complète : des données, des variables, un modèle, une évaluation. Aujourd’hui, on ajoute les deux derniers maillons : l’explication de chaque décision, et la décision elle-même, portée par des humains.' },
+    { type: 'formula', title: 'SHAP pour un modèle linéaire', steps: [{ tex: '\\varphi_j = \\beta_j \\, (x_j - \\bar{x}_j)', note: 'écart à la moyenne × coefficient' }, { tex: '\\varphi_{\\text{inc}} = 0{,}75 \\times (1 - 0{,}33) = 0{,}50', note: 'incident d’Amina' }, { tex: '\\varphi_{\\text{CDD}} = 0{,}5 \\times (1 - 0{,}19) = 0{,}41', note: 'son CDD' }, { tex: '-2{,}58 + 0{,}50 + 0{,}30 + 0{,}08 + 0{,}41 = -1{,}31', note: 'base + contributions = son score' }], say: 'Les valeurs SHAP répartissent un score entre les variables. Pour un modèle linéaire, c’est simple : le coefficient fois l’écart à la moyenne du portefeuille. L’incident d’Amina ajoute zéro virgule cinquante à sa log-cote, son contrat à durée déterminée zéro virgule quarante et un. En partant du client moyen, à moins deux virgule cinquante-huit, on retrouve exactement son score de moins un virgule trente et un.' },
+    { type: 'chart', title: 'Le score d’Amina expliqué en points', chart: { kind: 'waterfall', format: 'num', baseline: 500, decimals: 1, start: { label: 'Client moyen', value: 561.69 }, steps: [{ label: 'Incident', value: -14.5 }, { label: 'Endettement 35 %', value: -8.57 }, { label: 'Ancienneté 4 ans', value: -2.16 }, { label: 'CDD', value: -11.69 }], endLabel: 'Amina : 525' }, caption: 'Axe à partir de 500 points · grille : 600 points pour 50:1, PDO de 20', say: 'Traduit en points de la grille, c’est encore plus parlant. Le client moyen du portefeuille obtient cinq cent soixante-deux points. Amina perd quatorze points et demi pour son incident, près de neuf pour son endettement, deux pour son ancienneté, et près de douze pour son contrat. Elle arrive à cinq cent vingt-cinq points.' },
+    { type: 'bullets', title: 'Ce que SHAP permet, et ne permet pas', bullets: ['Expliquer un refus au client et au conseiller', 'Classer les variables par importance globale', 'Repérer un effet absurde ou une fuite', 'Mais ce n’est pas une relation de cause à effet'], say: 'SHAP permet d’expliquer un refus au client et au conseiller, de classer les variables par importance, et de repérer un effet absurde ou une fuite d’information. Mais attention : SHAP explique le modèle, pas le monde. Ce n’est pas une relation de cause à effet.' },
+    { type: 'formula', title: 'Le modèle dérive-t-il ? L’indice PSI', steps: [{ tex: 'PSI = \\sum_i (o_i - a_i) \\ln \\frac{o_i}{a_i}', note: 'observé contre attendu, par tranche de score' }, { tex: 'PSI_{\\text{mois 1}} = 0{,}020', note: 'moins de 0,10 : stable' }, { tex: 'PSI_{\\text{mois 6}} = 0{,}228', note: 'entre 0,10 et 0,25 : à surveiller' }], say: 'Deuxième question : le modèle reste-t-il valable ? On compare chaque mois la répartition des clients par tranche de score à celle de la mise en production. C’est l’indice PSI. Au premier mois, il vaut zéro virgule zéro deux : stable. Au sixième mois, zéro virgule deux cent vingt-huit : la population a changé, il faut surveiller de près.' },
+    { type: 'compare', title: 'Deux façons de présenter le même modèle', left: { label: 'Gini du modèle', value: 49, format: 'pct', decimals: 0 }, right: { label: 'Pertes évitées pour 900 dossiers', value: 510000, format: 'mad' }, verdict: 'Le DAF retient le second chiffre', say: 'Troisième question : comment présenter le modèle au directeur financier ? Dire que le Gini vaut quarante-neuf pour cent ne lui parle pas. Dire que le modèle évite cinq cent dix mille dirhams de pertes nettes pour neuf cents dossiers, oui. On traduit toujours la performance en argent.' },
+    { type: 'code', title: 'SHAP en Python', code: 'explainer = shap.TreeExplainer(model)\nsv = explainer.shap_values(X_test)\nimp = np.abs(sv).mean(axis=0)', output: 'taux_endettement 0.366\nnb_incidents_12m 0.258\nrevenu_mensuel 0.249', say: 'En Python, la bibliothèque shap calcule les contributions pour un modèle à base d’arbres. La moyenne des valeurs absolues donne l’importance globale : l’endettement arrive en tête, devant les incidents et le revenu.' },
+    { type: 'bullets', title: 'À retenir', bullets: ['SHAP : base + contributions = score du client', 'PSI : moins de 0,10 stable, plus de 0,25 dérive', 'Présenter en argent, avec les limites', 'La décision finale reste humaine et documentée'], say: 'À retenir. Avec SHAP, la valeur de base plus les contributions redonnent le score du client. Avec le PSI, en dessous de zéro virgule dix tout va bien, au-dessus de zéro virgule vingt-cinq le modèle dérive. On présente un modèle en argent, avec ses limites. Et la décision finale reste humaine et documentée. Bravo, tu as terminé la matière.' },
+  ],
+}
+
+export const exercises = [
+  { id: 'ex1', title: 'Les contributions SHAP de Youssef', kind: 'calcul', level: 1 },
+  { id: 'ex2', title: 'Surveillance mensuelle : calculer un PSI', kind: 'cas', level: 2 },
+  { id: 'ex3', title: 'SHAP sur un boosting et PSI en Python', kind: 'python', level: 3, dataset: 'credit_zenata.csv' },
+  { id: 'ex4', title: 'La note d’une page au DAF', kind: 'daf', level: 4 },
+]
+
+export const formulas = [
+  { id: 'shap-additivite', name: 'Additivité des valeurs SHAP', tex: 'f(x) = \\varphi_0 + \\sum_{j=1}^{k} \\varphi_j(x)', vars: [['f(x)', 'sortie du modèle pour le client (ici la log-cote)'], ['\\varphi_0', 'valeur de base : sortie moyenne du modèle'], ['\\varphi_j(x)', 'contribution de la variable j pour ce client']] },
+  { id: 'shap-lineaire', name: 'SHAP pour un modèle linéaire (variables indépendantes)', tex: '\\varphi_j = \\beta_j \\, (x_j - \\bar{x}_j)', vars: [['\\beta_j', 'coefficient de la variable j'], ['\\bar{x}_j', 'moyenne de la variable dans le portefeuille']] },
+  { id: 'psi', name: 'Indice de stabilité de la population (PSI)', tex: 'PSI = \\sum_{i} (o_i - a_i) \\ln\\frac{o_i}{a_i}', vars: [['a_i', 'part des clients dans la tranche i à la mise en production'], ['o_i', 'part observée aujourd’hui']], note: 'Règle usuelle : < 0,10 stable ; 0,10 à 0,25 à surveiller ; > 0,25 dérive significative.' },
+  { id: 'points-shap', name: 'Contribution en points de grille', tex: '\\text{points}_j = -\\text{Facteur} \\times \\varphi_j', vars: [['\\text{Facteur}', '28,85 (PDO de 20)']], note: 'Score = Offset − Facteur × φ₀ + Σ points_j.' },
+]
+
+export const quiz = [
+  { q: 'Que vaut la somme « valeur de base + toutes les contributions SHAP » d’un client ?', answer: 1, options: [
+    { text: 'Zéro.', why: 'C’est la somme des contributions moyennes sur tout le portefeuille, pas pour un client.' },
+    { text: 'La sortie du modèle pour ce client (ici sa log-cote).', why: 'Exact : c’est la propriété d’additivité de SHAP.' },
+    { text: 'La probabilité moyenne du portefeuille.', why: 'C’est (à la transformation près) la seule valeur de base.' },
+    { text: 'L’AUC du modèle.', why: 'Aucun rapport : SHAP explique une prédiction, pas une performance.' },
+  ] },
+  { q: 'Modèle linéaire, β = 0,75 pour les incidents, moyenne 0,33. Contribution SHAP d’un client avec 1 incident ?', answer: 2, options: [
+    { text: '0,75', why: 'C’est le coefficient : il faut le multiplier par l’écart à la moyenne.' },
+    { text: '0,25', why: 'C’est β × 0,33, la contribution du client moyen.' },
+    { text: '0,50', why: 'Oui : 0,75 × (1 − 0,33) = 0,5025.' },
+    { text: '−0,50', why: 'Le client a plus d’incidents que la moyenne : la contribution augmente le risque.' },
+  ] },
+  { q: 'Amina a 4 ans d’ancienneté (moyenne 5,5), coefficient −0,05. Sa contribution SHAP pour l’ancienneté…', answer: 0, options: [
+    { text: 'augmente légèrement son risque (+0,075), car elle a moins d’ancienneté que la moyenne.', why: 'Exact : −0,05 × (4 − 5,5) = +0,075, soit −2,2 points.' },
+    { text: 'diminue son risque, car le coefficient est négatif.', why: 'Le signe dépend aussi de l’écart à la moyenne, ici négatif.' },
+    { text: 'est nulle, car l’ancienneté est peu importante.', why: 'Elle est faible mais pas nulle.' },
+    { text: 'vaut −0,2.', why: 'C’est β × x, la contribution au score brut, pas la contribution SHAP.' },
+  ] },
+  { q: 'Que représente l’importance globale « moyenne des |SHAP| » ?', answer: 3, options: [
+    { text: 'L’effet causal de la variable sur le défaut.', why: 'SHAP explique le modèle, pas la causalité.' },
+    { text: 'Le coefficient de la régression.', why: 'Ce n’est pas un coefficient : c’est une moyenne de contributions.' },
+    { text: 'Le nombre de fois où la variable est utilisée dans les arbres.', why: 'C’est une autre mesure d’importance, moins fiable.' },
+    { text: 'L’influence moyenne de la variable sur les prédictions, en valeur absolue.', why: 'Exact : sur nos données, l’endettement (0,366) arrive en tête.' },
+  ] },
+  { q: 'Répartition par quart de score : référence 25 % partout, observé 10 / 20 / 30 / 40 %. Le PSI vaut 0,228. Conclusion ?', answer: 2, options: [
+    { text: 'Stable : rien à faire.', why: 'Stable correspond à un PSI inférieur à 0,10.' },
+    { text: 'Le modèle est faux, il faut l’arrêter immédiatement.', why: 'Un PSI de 0,228 demande une analyse, pas un arrêt automatique.' },
+    { text: 'À surveiller : la population a changé ; on analyse les causes et on vérifie la performance.', why: 'Exact : entre 0,10 et 0,25, on enquête ; au-delà, on envisage de revoir le modèle.' },
+    { text: 'Le PSI ne peut pas dépasser 0,1.', why: 'Il n’a pas de borne supérieure.' },
+  ] },
+  { q: 'Dans le calcul du PSI au mois 6, quelle tranche contribue le plus ?', answer: 0, options: [
+    { text: 'La première (25 % → 10 %) : 0,137.', why: 'Oui : (0,10 − 0,25) × ln(0,10 / 0,25) = 0,137.' },
+    { text: 'La quatrième (25 % → 40 %) : 0,137.', why: 'Elle contribue 0,0705 : (0,15) × ln(1,6).' },
+    { text: 'La deuxième : 0,011.', why: 'C’est l’une des plus faibles.' },
+    { text: 'Elles contribuent toutes autant.', why: 'Les écarts sont très différents d’une tranche à l’autre.' },
+  ] },
+  { q: 'Un client refusé demande pourquoi. Que lui communiquer ?', answer: 3, options: [
+    { text: 'Rien : le modèle est confidentiel.', why: 'Les bonnes pratiques et de nombreuses réglementations demandent de motiver un refus.' },
+    { text: 'Le code Python du modèle.', why: 'Inutile pour le client, et confidentiel.' },
+    { text: 'Sa probabilité de défaut exacte.', why: 'Peu compréhensible, et ne l’aide pas à agir.' },
+    { text: 'Les principaux motifs, tirés des plus fortes contributions défavorables (ex. incidents récents, endettement élevé).', why: 'Exact : ce sont les « motifs de refus », que SHAP permet de produire.' },
+  ] },
+  { q: 'SHAP montre que le code postal pèse fortement dans le score. Que fais-tu ?', answer: 1, options: [
+    { text: 'Rien, c’est une variable comme une autre.', why: 'Elle peut servir de substitut à des caractéristiques sensibles.' },
+    { text: 'Je vérifie qu’elle ne sert pas de substitut à une caractéristique protégée, et je la retire si elle crée une discrimination injustifiée.', why: 'Exact : SHAP sert aussi à détecter ce type de risque.' },
+    { text: 'J’augmente son poids pour améliorer le Gini.', why: 'On ne modifie pas un modèle à la main ainsi.' },
+    { text: 'Je supprime SHAP du rapport.', why: 'Cacher le problème ne le résout pas.' },
+  ] },
+  { q: 'Comment présenter la performance du modèle à un DAF ?', answer: 2, options: [
+    { text: '« Le Gini est de 49 % et le KS de 38 %. »', why: 'Juste, mais incompréhensible pour un non-spécialiste.' },
+    { text: '« Le modèle utilise un gradient boosting avec 150 arbres. »', why: 'La technique ne l’intéresse pas.' },
+    { text: '« Au seuil retenu, le modèle évite environ 510 000 MAD de pertes nettes pour 900 dossiers, au prix de 199 bons clients refusés. »', why: 'Exact : valeur, contrepartie, en argent.' },
+    { text: '« Le modèle a 92 % d’exactitude. »', why: 'Chiffre trompeur avec 8 % de défauts.' },
+  ] },
+  { q: 'Que contient au minimum la documentation d’un modèle de crédit (fiche modèle) ?', answer: 3, options: [
+    { text: 'Uniquement le code.', why: 'Le code ne dit ni l’objectif, ni les limites, ni les contrôles.' },
+    { text: 'Uniquement l’AUC.', why: 'Insuffisant pour la validation et l’audit.' },
+    { text: 'Le nom du data scientist.', why: 'Utile mais très loin d’être suffisant.' },
+    { text: 'Objectif, données et période, variables, performance, seuil et coûts, limites, plan de surveillance (PSI, Gini) et responsables.', why: 'Exact : c’est ce qu’attendent la validation, l’audit interne et le régulateur.' },
+  ] },
+]
+
+export const interview = [
+  { q: 'Comment expliques-tu une décision d’un modèle de boosting ?', a: 'Avec les valeurs SHAP : elles répartissent l’écart entre la prédiction du client et la prédiction moyenne entre les variables, et leur somme redonne exactement la prédiction. Pour un client, j’en tire les principaux motifs ; pour le modèle, la moyenne des valeurs absolues donne l’importance globale. Je précise toujours que SHAP explique le modèle, pas une relation de cause à effet.' },
+  { q: 'Comment surveilles-tu un modèle en production ?', a: 'Chaque mois : le PSI sur la distribution des scores et des principales variables (seuils 0,10 et 0,25), le taux d’acceptation, et dès que les défauts sont observables, le Gini et la calibration par tranche. Je définis à l’avance les seuils d’alerte et qui décide d’un recalibrage ou d’une refonte.' },
+  { q: 'Tu dois présenter ton modèle au DAF en 5 minutes. Que dis-tu ?', a: 'Le problème en argent, ce que fait le modèle en une phrase, sa valeur chiffrée au seuil retenu, ses limites et contreparties (clients refusés à tort), la gouvernance : qui valide, qui surveille, quand on le revoit. Et je termine par la décision que j’attends de lui.' },
+  { q: 'Différence entre importance des variables et SHAP ?', a: 'L’importance classique d’un arbre compte les gains d’impureté : elle est globale et biaisée vers les variables à beaucoup de valeurs. SHAP donne des contributions signées, client par client, cohérentes et additives, qu’on peut ensuite agréger en importance globale.' },
+]
+
+export const glossary = [
+  { fr: 'Valeurs SHAP', en: 'SHAP values (SHapley Additive exPlanations)', def: 'Contributions de chaque variable à une prédiction, issues de la théorie des jeux (valeurs de Shapley).' },
+  { fr: 'Valeur de base', en: 'Base value / expected value', def: 'Prédiction moyenne du modèle, point de départ de l’explication.' },
+  { fr: 'Explication locale', en: 'Local explanation', def: 'Explication d’une prédiction individuelle.' },
+  { fr: 'Importance globale', en: 'Global feature importance', def: 'Influence moyenne d’une variable sur l’ensemble des prédictions.' },
+  { fr: 'Motifs de refus', en: 'Reason codes / adverse action reasons', def: 'Principales raisons communiquées au client refusé.' },
+  { fr: 'Indice de stabilité de la population', en: 'Population Stability Index (PSI)', def: 'Mesure de l’écart entre la population actuelle et celle de référence.' },
+  { fr: 'Dérive', en: 'Drift', def: 'Changement des données ou de la relation entre variables et cible au fil du temps.' },
+  { fr: 'Fiche modèle', en: 'Model card / model documentation', def: 'Document qui décrit l’objectif, les données, la performance et les limites d’un modèle.' },
+  { fr: 'Validation indépendante', en: 'Independent model validation', def: 'Revue du modèle par une équipe distincte de celle qui l’a construit.' },
+  { fr: 'Recalibrage', en: 'Recalibration', def: 'Ajustement des probabilités d’un modèle sans changer ses variables.' },
+]
+
+## 📘 Définitions {/* #definitions */}
+
+<Definition title="Valeurs SHAP">
+Les valeurs SHAP répartissent l’écart entre la prédiction d’un client et la **prédiction moyenne** du modèle entre les variables, à la manière d’un partage équitable des gains entre joueurs (valeurs de Shapley). Leur propriété clé est l’**additivité** : valeur de base + somme des contributions = prédiction du client. Pour un arbre ou un boosting, la bibliothèque `shap` les calcule exactement ; pour un modèle linéaire, elles valent $\beta_j (x_j - \bar{x}_j)$.
+</Definition>
+
+<Definition title="Indice de stabilité de la population (PSI)">
+Le PSI compare la répartition des clients par tranche de score aujourd’hui à celle de la mise en production. Un PSI élevé signale que **la population a changé** (nouveau canal, crise, nouvelle offre) : le modèle risque d’être moins fiable, même avant qu’on observe les défauts.
+</Definition>
+
+<Definition title="Gouvernance d’un modèle">
+Un modèle utilisé pour décider doit avoir une **fiche** (objectif, données, performance, limites), une **validation indépendante**, un **plan de surveillance** avec des seuils d’alerte, et des **responsables** désignés. Les autorités de supervision (Bank Al-Maghrib au Maroc, ACPR en France, et le règlement européen sur l’IA pour le scoring de crédit) attendent ce niveau de maîtrise (voir matière 21).
+</Definition>
+
+<EnClair title="Fiche de la notion : expliquer et surveiller un modèle">
+
+| Rubrique | Contenu |
+|---|---|
+| **Intuition** | SHAP fait la « facture détaillée » d’un score ; le PSI est le thermomètre qui dit si la clientèle a changé. |
+| **Quand l’utiliser** | Toujours pour un modèle qui décide : crédit, fraude, tarification, provisionnement. |
+| **Quand NE PAS s’y fier seul** | SHAP n’indique pas de causalité ; le PSI ne mesure pas la performance (il faut aussi suivre Gini et calibration). |
+| **Comment l’évaluer** | Additivité vérifiée, cohérence des signes avec le métier, stabilité des explications ; PSI mensuel avec seuils définis. |
+| **Risques** | Variables corrélées qui se partagent la contribution, explications mal comprises, surveillance sans plan d’action. |
+| **Comment le présenter au DAF** | « Pour chaque refus, nous savons dire les trois raisons principales ; chaque mois, un indicateur nous alerte si la clientèle s’éloigne de celle du modèle. » |
+
+</EnClair>
+
+## 🗺️ Schéma {/* #schema */}
+
+```mermaid
+flowchart LR
+  M["Modèle validé"] --> P["Production<br/>scores quotidiens"]
+  P --> E["Explication<br/>SHAP par dossier"]
+  E --> C["Conseiller et client<br/>motifs de refus"]
+  P --> S["Surveillance mensuelle<br/>PSI, taux d'acceptation"]
+  S --> D{"PSI > 0,25<br/>ou Gini en baisse ?"}
+  D -->|"oui"| R["Analyse, recalibrage<br/>ou refonte"]
+  D -->|"non"| P
+  R --> V["Validation indépendante"]
+  V --> M
+```
+
+## 🧮 Formules {/* #formules */}
+
+<Formule id="shap-additivite" />
+<Formule id="shap-lineaire" />
+<Formule id="points-shap" />
+<Formule id="psi" />
+
+## 🔢 Exemple chiffré pas à pas {/* #exemple */}
+
+**Étape 1 — Le client moyen.** Avec le modèle de la leçon 2 ($z = -3{,}3 + 0{,}75\,\text{inc} + 2{,}7\,\text{endet} - 0{,}05\,\text{anc} + 0{,}5\,\text{CDD}$) et les moyennes du portefeuille (0,33 incident ; 24 % d’endettement ; 5,5 ans ; 19 % de CDD) :
+$$
+\varphi_0 = -3{,}3 + 0{,}75 \times 0{,}33 + 2{,}7 \times 0{,}24 - 0{,}05 \times 5{,}5 + 0{,}5 \times 0{,}19 = -2{,}5845
+$$
+soit une PD de 7,0 % et $487{,}12 + 28{,}85 \times 2{,}5845 = 561{,}7$ points.
+
+**Étape 2 — Les contributions d’Amina** (1 incident, 35 %, 4 ans, CDD) :
+
+| Variable | Calcul | $\varphi_j$ (log-cote) | Points |
+|---|---|---|---|
+| Incidents | $0{,}75 \times (1 - 0{,}33)$ | +0,5025 | −14,5 |
+| Endettement | $2{,}7 \times (0{,}35 - 0{,}24)$ | +0,297 | −8,6 |
+| Ancienneté | $-0{,}05 \times (4 - 5{,}5)$ | +0,075 | −2,2 |
+| CDD | $0{,}5 \times (1 - 0{,}19)$ | +0,405 | −11,7 |
+| **Total** | | **+1,2795** | **−36,9** |
+
+**Étape 3 — Vérifier l’additivité** : $-2{,}5845 + 1{,}2795 = -1{,}305$, exactement le score d’Amina (PD 21,3 %), et $561{,}7 - 36{,}9 = 524{,}8 \approx 525$ points.
+
+<Graphique caption="Le score d’Amina décomposé en points de grille (cascade SHAP, axe à partir de 500 points)." spec={{ kind: 'waterfall', format: 'num', baseline: 500, decimals: 1, start: { label: 'Client moyen', value: 561.69 }, steps: [{ label: 'Incident', value: -14.5 }, { label: 'Endettement 35 %', value: -8.57 }, { label: 'Ancienneté 4 ans', value: -2.16 }, { label: 'CDD', value: -11.69 }], endLabel: 'Amina : 525' }} />
+
+**Motifs à communiquer** : « incident de paiement récent » et « type de contrat », puis « niveau d’endettement ».
+
+**Étape 4 — Sur un boosting** (6 variables, données réelles) : la bibliothèque `shap` donne l’importance globale suivante : endettement 0,366 ; incidents 0,258 ; revenu 0,249 ; CDD 0,098 ; âge 0,076 ; ancienneté 0,051. Pour le dossier le plus risqué du test (2 incidents, 52,7 % d’endettement, PD 75,8 %), l’explication est : base −2,633 ; incidents +1,833 ; endettement +1,640 ; revenu +0,277… Deux variables expliquent presque tout.
+
+**Étape 5 — La surveillance par le PSI.** À la mise en production, les clients sont répartis 25 % / 25 % / 25 % / 25 % par quart de score. Six mois plus tard : 10 % / 20 % / 30 % / 40 %.
+
+| Tranche | $a_i$ | $o_i$ | $(o_i - a_i)\ln(o_i/a_i)$ |
+|---|---|---|---|
+| 1 (meilleurs scores) | 0,25 | 0,10 | $(-0{,}15)(-0{,}916) = 0{,}137$ |
+| 2 | 0,25 | 0,20 | $(-0{,}05)(-0{,}223) = 0{,}011$ |
+| 3 | 0,25 | 0,30 | $(0{,}05)(0{,}182) = 0{,}009$ |
+| 4 (moins bons) | 0,25 | 0,40 | $(0{,}15)(0{,}470) = 0{,}071$ |
+| **PSI** | | | **0,228** |
+
+Le PSI (0,228) est dans la zone « à surveiller » : la clientèle s’est déplacée vers les scores moins bons. On cherche la cause (nouveau canal de distribution ? hausse des taux ?) et on vérifie la calibration dès que les premiers défauts sont observés.
+
+**Étape 6 — La note d’une page au DAF** (structure) :
+1. **Problème** : 8,2 % de défauts sur le crédit à la consommation ; pertes moyennes de 27 000 MAD par défaut.
+2. **Solution** : un score qui classe les dossiers (Gini 49 %), avec un seuil de refus à 10 % de PD.
+3. **Valeur** : environ 510 000 MAD de pertes nettes évitées pour 900 dossiers.
+4. **Contreparties** : 199 bons clients refusés (marge perdue incluse dans le calcul) ; 32 défauts encore acceptés.
+5. **Gouvernance** : motifs de refus par SHAP, PSI mensuel, revue annuelle, validation indépendante.
+6. **Décision attendue** : feu vert pour un pilote de 3 mois dans 10 agences.
+
+## ⚠️ Pièges fréquents {/* #pieges */}
+
+<Piege title="Lire SHAP comme une causalité">
+« L’endettement cause le défaut » : SHAP ne le dit pas. Il dit que le **modèle** utilise l’endettement. Une variable corrélée à la vraie cause peut recevoir une grande contribution.
+</Piege>
+
+<Piege title="Oublier l’échelle de sortie">
+Pour une classification, `TreeExplainer` donne par défaut des contributions en **log-cote**, pas en points de probabilité. Additionne-les à la valeur de base avant de transformer en probabilité.
+</Piege>
+
+<Piege title="Variables très corrélées">
+Revenu et montant du crédit se « partagent » la contribution : chaque variable paraît moins importante qu’elle ne l’est. Regroupe les variables corrélées avant d’interpréter.
+</Piege>
+
+<Piege title="Un PSI sans plan d’action">
+Calculer un PSI chaque mois ne sert à rien si personne ne sait quoi faire à 0,25. Définis à l’avance les seuils, les analyses à mener et qui décide.
+</Piege>
+
+<Piege title="Présenter la technique au lieu de la valeur">
+Un DAF retient « 510 000 MAD évités, 199 bons clients refusés, pilote de 3 mois », pas « boosting à 150 arbres, AUC 0,745 ».
+</Piege>
+
+## ✅ 5 notions à retenir {/* #retenir */}
+
+<ARetenir>
+1. **Additivité** : valeur de base + contributions SHAP = prédiction du client ($-2{,}5845 + 1{,}2795 = -1{,}305$ pour Amina).
+2. Modèle linéaire : $\varphi_j = \beta_j (x_j - \bar{x}_j)$ ; en points : $-28{,}85 \times \varphi_j$ (Amina : 561,7 − 36,9 = 525).
+3. SHAP explique le modèle, **pas la causalité** ; il sert aux motifs de refus et à détecter les effets suspects.
+4. **PSI** $= \sum (o_i - a_i)\ln(o_i/a_i)$ : < 0,10 stable, 0,10 à 0,25 à surveiller, > 0,25 dérive (mois 6 : 0,228).
+5. Présenter un modèle : problème, valeur en argent, contreparties, gouvernance, décision attendue.
+</ARetenir>
+
+## ✏️ Exercices pratiques {/* #exercices */}
+
+<Exercise id="ex1">
+<Enonce>
+Youssef : 0 incident, endettement 20 %, 10 ans d’ancienneté, CDI. Avec le modèle de la leçon 2 et les moyennes du portefeuille (0,33 ; 0,24 ; 5,5 ; 0,19) :
+
+1. calcule ses 4 contributions SHAP ;
+2. vérifie l’additivité ($\varphi_0 = -2{,}5845$) ;
+3. convertis les contributions en points et retrouve son score de 581 points.
+</Enonce>
+<Indice>
+$\varphi_j = \beta_j (x_j - \bar{x}_j)$. Par exemple, pour l’endettement : $2{,}7 \times (0{,}20 - 0{,}24)$.
+</Indice>
+<Indice>
+Points $= -28{,}85 \times \varphi_j$ ; le client moyen a 561,7 points.
+</Indice>
+<Solution>
+1. Incidents : $0{,}75 \times (0 - 0{,}33) = -0{,}2475$ ; endettement : $2{,}7 \times (0{,}20 - 0{,}24) = -0{,}108$ ; ancienneté : $-0{,}05 \times (10 - 5{,}5) = -0{,}225$ ; CDD : $0{,}5 \times (0 - 0{,}19) = -0{,}095$.
+2. Somme $= -0{,}6755$ ; $-2{,}5845 - 0{,}6755 = -3{,}26$ : c’est bien le score de Youssef (PD 3,7 %).
+3. Points : $+7{,}1$ ; $+3{,}1$ ; $+6{,}5$ ; $+2{,}7$, soit $+19{,}5$. Score $= 561{,}7 + 19{,}5 = 581{,}2 \approx 581$ points. Toutes ses caractéristiques sont meilleures que la moyenne : toutes ses contributions sont favorables.
+</Solution>
+</Exercise>
+
+<Exercise id="ex2">
+<Enonce>
+Au mois 3, la répartition des clients par quart de score est 18 % / 22 % / 28 % / 32 % (référence : 25 % partout). Au mois 1, le PSI était de 0,020.
+
+1. Calcule le PSI du mois 3.
+2. Quel est le diagnostic ? Que recommandes-tu au comité des risques ?
+3. Le PSI est faible mais le taux de défaut observé double. Est-ce possible ? Que faut-il surveiller en plus ?
+</Enonce>
+<Indice>
+Calcule chaque terme $(o_i - a_i) \ln(o_i / a_i)$ ; par exemple $(0{,}18 - 0{,}25) \ln(0{,}72)$.
+</Indice>
+<Indice>
+Le PSI compare des répartitions de scores ; il ne voit pas si la relation entre score et défaut change.
+</Indice>
+<Solution>
+1. Termes : $(-0{,}07)\ln(0{,}72) = 0{,}023$ ; $(-0{,}03)\ln(0{,}88) = 0{,}004$ ; $(0{,}03)\ln(1{,}12) = 0{,}003$ ; $(0{,}07)\ln(1{,}28) = 0{,}017$. **PSI = 0,048**.
+2. Le PSI reste sous 0,10 : **stable**. Mais il a plus que doublé en deux mois (0,020 → 0,048) et le glissement va toujours vers les scores moins bons : on recommande de suivre la tendance chaque mois et d’en chercher la cause (canal, campagne commerciale), sans toucher au modèle pour l’instant.
+3. Oui : la population peut rester identique alors que **la relation entre variables et défaut change** (crise économique, hausse des taux). Il faut donc aussi suivre la **performance** (Gini) et la **calibration** (PD prédite contre taux observé par tranche) dès que les défauts sont observables.
+</Solution>
+</Exercise>
+
+<Exercise id="ex3">
+<Enonce>
+1. Avec `credit_zenata.csv`, entraîne un gradient boosting sur 6 variables (incidents, endettement, ancienneté, CDD, revenu, âge), calcule les valeurs SHAP sur le test, l’importance globale et l’explication du dossier le plus risqué.
+2. Écris une fonction `psi(attendu, observe)` et applique-la aux mois 1 et 6 de la leçon, avec un diagnostic automatique.
+
+*Note : la bibliothèque `shap` n’est pas disponible dans le navigateur ; exécute le premier bloc dans Jupyter ou Colab. Le second bloc fonctionne ici.*
+</Enonce>
+<Indice>
+`shap.TreeExplainer(model).shap_values(X_test)` renvoie un tableau (clients × variables) en log-cote.
+</Indice>
+<Indice>
+Pour le PSI : `np.sum((o - a) * np.log(o / a))` avec des tableaux numpy.
+</Indice>
+<Solution>
+```python
+import numpy as np
+import pandas as pd
+import shap
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import GradientBoostingClassifier
+
+df = pd.read_csv("data/credit_zenata.csv")
+df["CDD"] = (df["type_contrat"] == "CDD").astype(int)
+X_cols = ["nb_incidents_12m", "taux_endettement", "anciennete_emploi", "CDD", "revenu_mensuel", "age"]
+X_train, X_test, y_train, y_test = train_test_split(df[X_cols], df["defaut"], test_size=0.3,
+                                                    random_state=42, stratify=df["defaut"])
+model = GradientBoostingClassifier(n_estimators=150, max_depth=2, learning_rate=0.05,
+                                   random_state=0).fit(X_train, y_train)
+
+explainer = shap.TreeExplainer(model)          # contributions en log-odds
+sv = explainer.shap_values(X_test)
+
+# 1) Importance globale : moyenne des |SHAP|
+imp = pd.Series(np.abs(sv).mean(axis=0), index=X_cols).sort_values(ascending=False)
+print(imp.round(3).to_string())
+
+# 2) Explication locale : le dossier le plus risqué du test
+i = int(np.argmax(model.predict_proba(X_test)[:, 1]))
+print("\nValeur de base (log-odds) :", round(float(np.ravel(explainer.expected_value)[0]), 3))
+print(pd.Series(sv[i], index=X_cols).round(3).sort_values(ascending=False).to_string())
+```
+
+```output
+taux_endettement     0.366
+nb_incidents_12m     0.258
+revenu_mensuel       0.249
+CDD                  0.098
+age                  0.076
+anciennete_emploi    0.051
+
+Valeur de base (log-odds) : -2.633
+nb_incidents_12m     1.833
+taux_endettement     1.640
+revenu_mensuel       0.277
+age                  0.051
+anciennete_emploi    0.010
+CDD                 -0.039
+```
+
+**Lecture** : base + contributions $= -2{,}633 + 3{,}772 = 1{,}139$, soit une PD de $1/(1 + e^{-1{,}139}) = 75{,}8\,\%$. Ce dossier (2 incidents, 52,7 % d’endettement) est expliqué presque entièrement par deux variables.
+
+```python
+import numpy as np
+
+def psi(attendu, observe):
+    """Population Stability Index entre deux répartitions (en proportions)."""
+    a, o = np.asarray(attendu), np.asarray(observe)
+    return float(np.sum((o - a) * np.log(o / a)))
+
+reference = [0.25, 0.25, 0.25, 0.25]          # répartition des scores à la mise en production
+mois_1 = [0.20, 0.25, 0.25, 0.30]
+mois_6 = [0.10, 0.20, 0.30, 0.40]
+for nom, obs in [("mois 1", mois_1), ("mois 6", mois_6)]:
+    v = psi(reference, obs)
+    etat = "stable" if v < 0.10 else "à surveiller" if v < 0.25 else "dérive : revoir le modèle"
+    print(f"{nom} : PSI = {v:.3f} -> {etat}")
+```
+
+```output
+mois 1 : PSI = 0.020 -> stable
+mois 6 : PSI = 0.228 -> à surveiller
+```
+</Solution>
+</Exercise>
+
+<Exercise id="ex4">
+<Enonce>
+Rédige la note d’une page (8 à 10 lignes) que tu enverrais au DAF de la Banque Zénata pour obtenir le lancement d’un pilote du score de crédit. Utilise les chiffres des leçons 2, 3 et 7.
+</Enonce>
+<Indice>
+Structure : problème, solution, valeur, contreparties, gouvernance, décision attendue.
+</Indice>
+<Indice>
+Chaque phrase doit contenir un chiffre ou une décision ; pas de jargon technique.
+</Indice>
+<Solution>
+**Note modèle :**
+
+**Objet : lancement d’un pilote de score d’octroi pour le crédit à la consommation**
+
+- **Problème** : 8,2 % de nos crédits à la consommation font défaut ; chaque défaut nous coûte en moyenne 27 000 MAD.
+- **Solution** : un score qui classe chaque demande selon son risque, à partir de quatre informations simples (incidents, endettement, ancienneté, contrat), avec une grille de points lisible par les conseillers.
+- **Valeur** : sur 900 dossiers de test, refuser les demandes dont le risque dépasse 10 % évite environ 510 000 MAD de pertes nettes, marge perdue comprise.
+- **Contreparties** : 199 bons clients auraient été refusés et 32 défauts restent acceptés ; les dossiers proches du seuil passent en étude manuelle.
+- **Transparence** : chaque refus est motivé par ses trois raisons principales.
+- **Surveillance** : indicateur mensuel de stabilité de la clientèle, revue de la performance tous les 6 mois, validation par une équipe indépendante.
+- **Décision demandée** : accord pour un pilote de 3 mois dans 10 agences, avec un bilan chiffré à l’issue.
+</Solution>
+</Exercise>

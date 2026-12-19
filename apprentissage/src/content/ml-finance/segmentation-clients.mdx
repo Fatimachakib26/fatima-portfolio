@@ -1,0 +1,371 @@
+{/* Leçon 17.6 — Segmentation clients : k-means et analyse RFM. Chiffres vérifiés en Python. */}
+
+export const meta = {
+  title: 'Segmentation clients : k-means et analyse RFM',
+  duration: 45,
+  objectives: [
+    'Distinguer l’apprentissage non supervisé du supervisé, et savoir quand une segmentation est utile.',
+    'Dérouler l’algorithme des k-means à la main, après avoir standardisé les variables.',
+    'Choisir le nombre de segments (coude, silhouette, sens métier) et transformer les segments en actions.',
+  ],
+  idea: 'Le k-means regroupe les clients qui se **ressemblent** sans qu’on lui dise quoi chercher ; il ne vaut quelque chose que si les variables sont **mises à la même échelle** et si chaque segment débouche sur **une action différente**.',
+}
+
+export const video = {
+  title: 'Segmenter ses clients avec les k-means',
+  scenes: [
+    { type: 'title', title: 'Segmentation clients : les k-means', subtitle: 'Récence, fréquence, montant', say: 'La direction marketing de la Banque Zénata veut arrêter d’envoyer la même offre à tout le monde. Dans cette leçon, on regroupe huit cents clients en segments homogènes avec l’algorithme des k-means, à partir de trois variables : récence, fréquence et montant.' },
+    { type: 'bullets', title: 'Supervisé ou non supervisé ?', bullets: ['Supervisé : on connaît la réponse (défaut, fraude, churn)', 'Non supervisé : pas de réponse, on cherche des groupes', 'Les k-means : k groupes autour de k centres', 'Le résultat se juge à son utilité métier'], say: 'Jusqu’ici, on prédisait une réponse connue : défaut, fraude, départ. C’était de l’apprentissage supervisé. Ici, il n’y a pas de réponse : on cherche des groupes de clients qui se ressemblent. C’est de l’apprentissage non supervisé. Les k-means forment k groupes autour de k centres. Et le résultat se juge à son utilité.' },
+    { type: 'formula', title: 'Mettre les variables à la même échelle', steps: [{ tex: 'z = \\frac{x - \\mu}{\\sigma}', note: 'centrer, réduire' }, { tex: 'z_{\\text{montant}} = \\frac{120\\,000 - 60\\,000}{40\\,000} = 1{,}5', note: 'en écarts-types' }, { tex: 'z_{\\text{récence}} = \\frac{10 - 70}{60} = -1', note: 'venu il y a 10 jours' }], say: 'Première étape indispensable : mettre les variables à la même échelle. On retire la moyenne et on divise par l’écart-type. Un client à cent vingt mille dirhams de flux, pour une moyenne de soixante mille et un écart-type de quarante mille, a un score de un virgule cinq. Venu il y a dix jours, pour une moyenne de soixante-dix, sa récence standardisée vaut moins un.' },
+    { type: 'formula', title: 'Sans standardisation, le montant écrase tout', steps: [{ tex: 'd(X, Y) = \\sqrt{90^2 + 1\\,000^2} = 1\\,004', note: 'Y : 100 jours sans visite, +1 000 MAD' }, { tex: 'd(X, W) = \\sqrt{2^2 + 4\\,000^2} = 4\\,000', note: 'W : même récence, +4 000 MAD' }, { tex: '\\text{standardisé : } d(X, Y) = 1{,}50 \\quad d(X, W) = 0{,}11', note: 'W redevient le plus proche' }], say: 'Pourquoi c’est indispensable ? En données brutes, le client Y, absent depuis cent jours, paraît plus proche de X que le client W, qui a la même récence mais quatre mille dirhams de plus. Les dirhams écrasent les jours. Après standardisation, W redevient beaucoup plus proche de X, ce qui a du sens.' },
+    { type: 'chart', title: 'Quatre segments sur 800 clients', chart: { kind: 'scatter', xLabel: 'récence (standardisée, log)', yLabel: 'montant (standardisé, log)', points: [{ x: 0.95, y: -0.47, group: 2 }, { x: 0.32, y: -0.85, group: 2 }, { x: -0.81, y: 1.41, group: 0 }, { x: 0.8, y: -0.57, group: 2 }, { x: -0.32, y: 0.67, group: 1 }, { x: 1.81, y: -1.45, group: 3 }, { x: 1.01, y: -1.12, group: 2 }, { x: -0.75, y: 0.78, group: 1 }, { x: -0.25, y: 0.5, group: 1 }, { x: 0.12, y: -0.46, group: 2 }, { x: -1.91, y: 1.26, group: 0 }, { x: -1.36, y: 0.95, group: 0 }, { x: 1.66, y: -1.82, group: 3 }, { x: -1.36, y: 0.61, group: 1 }, { x: -0.35, y: 0.39, group: 1 }, { x: -0.1, y: 0.33, group: 1 }, { x: 0.53, y: -0.48, group: 2 }, { x: -1.26, y: 1.45, group: 0 }, { x: 0.73, y: -0.93, group: 2 }, { x: 0.03, y: 0.8, group: 1 }, { x: -0.47, y: 0.69, group: 1 }, { x: 0.86, y: -0.44, group: 2 }, { x: -1.26, y: 1.97, group: 0 }, { x: 0.05, y: 0.21, group: 1 }, { x: 0.74, y: -0.37, group: 2 }, { x: -1.36, y: 1.72, group: 0 }, { x: 1.81, y: -1.72, group: 3 }, { x: 1.64, y: -1.52, group: 3 }, { x: -0.39, y: 0.44, group: 1 }, { x: -1.36, y: 0.27, group: 1 }, { x: 1.96, y: -1.07, group: 3 }, { x: 1.58, y: -2.1, group: 3 }, { x: -0.47, y: 0.18, group: 1 }, { x: -0.6, y: 0.19, group: 1 }, { x: -0.13, y: 0.7, group: 1 }, { x: 0.47, y: 0.44, group: 2 }, { x: -0.65, y: 0.58, group: 1 }, { x: -0.87, y: 1.6, group: 0 }, { x: 1.07, y: -0.34, group: 2 }, { x: -0.47, y: 0.62, group: 1 }, { x: 0.73, y: -0.99, group: 2 }, { x: -0.55, y: -0.15, group: 1 }, { x: 0.44, y: -0.79, group: 2 }, { x: 0.64, y: -0.95, group: 2 }, { x: 1.8, y: -1.58, group: 3 }, { x: -1.91, y: 1.11, group: 0 }, { x: -1.47, y: 0.66, group: 0 }, { x: 0.01, y: -0.29, group: 2 }, { x: 0.86, y: -0.97, group: 2 }, { x: 0.58, y: -0.27, group: 2 }, { x: -1.17, y: 1.14, group: 0 }, { x: 0.37, y: 0.03, group: 2 }, { x: -1.17, y: -0.04, group: 1 }, { x: 1.21, y: -0.61, group: 2 }, { x: -1.08, y: 1.91, group: 0 }, { x: -1.01, y: 0.73, group: 1 }, { x: 0.27, y: -0.09, group: 2 }, { x: 0.03, y: -1.29, group: 2 }, { x: -1.08, y: 1.34, group: 0 }, { x: -0.7, y: 0.04, group: 1 }, { x: 1.34, y: -1.57, group: 3 }, { x: -0.35, y: 0.96, group: 1 }, { x: 0.37, y: -0.31, group: 2 }, { x: -2.4, y: 1.83, group: 0 }, { x: 1.42, y: -1.85, group: 3 }, { x: -1.17, y: 1.99, group: 0 }, { x: -0.13, y: 1.05, group: 1 }, { x: -1.59, y: 1.82, group: 0 }, { x: 2.04, y: -1.89, group: 3 }, { x: 1.88, y: -1.78, group: 3 }, { x: 1.7, y: -1.3, group: 3 }, { x: 0.83, y: -0.2, group: 2 }, { x: 0.5, y: -0.65, group: 2 }, { x: 1.02, y: -0.32, group: 2 }], centers: [{ x: -1.41, y: 1.42 }, { x: -0.42, y: 0.43 }, { x: 0.57, y: -0.58 }, { x: 1.64, y: -1.65 }] }, caption: 'Échantillon de 74 clients · ✕ = centres des segments', say: 'Voici le résultat sur un échantillon de clients. En haut à gauche, des clients récents qui font de gros montants. En bas à droite, des clients absents depuis longtemps, avec de petits montants. Entre les deux, deux segments intermédiaires. Les croix sont les centres trouvés par l’algorithme.' },
+    { type: 'chart', title: 'Combien de segments ? La méthode du coude', chart: { kind: 'line', xLabel: 'nombre de segments k', yLabel: 'inertie', series: [{ name: 'Inertie intra-segment', points: [[2, 802.3], [3, 515.1], [4, 292.9], [5, 260.9], [6, 241.1], [7, 225.3]] }] }, caption: 'Coude à k = 4 · silhouette 0,548', say: 'Combien de segments garder ? L’inertie mesure la dispersion à l’intérieur des segments. Elle baisse toujours quand on ajoute des segments, mais la baisse devient faible après quatre : c’est le coude. Le score de silhouette de quatre segments, zéro virgule cinq cent quarante-huit, est bon. On retient quatre segments.' },
+    { type: 'bullets', title: 'Quatre segments, quatre actions', bullets: ['Premium (131) : 8 jours, 177 770 MAD → banquier dédié', 'Actifs (316) : 26 jours, 59 885 MAD → équipement épargne', 'Occasionnels (244) : 73 jours, 19 565 MAD → activation mobile', 'Dormants (109) : 231 jours, 6 350 MAD → réactivation ou clôture'], say: 'Chaque segment appelle une action différente. Cent trente et un clients premium, venus il y a huit jours en médiane, avec près de cent soixante-dix-huit mille dirhams de flux : un banquier dédié. Trois cent seize actifs : on les équipe en épargne. Deux cent quarante-quatre occasionnels : activation de l’application. Et cent neuf dormants : campagne de réactivation, ou clôture.' },
+    { type: 'code', title: 'Les k-means en Python', code: 'Z = StandardScaler().fit_transform(np.log1p(X))\nfor k in range(2, 8):\n    km = KMeans(n_clusters=k, n_init=10).fit(Z)\n    print(k, km.inertia_, silhouette_score(Z, km.labels_))', output: 'k=3 inertie 515.1 silhouette 0.544\nk=4 inertie 292.9 silhouette 0.548\nk=5 inertie 260.9 silhouette 0.555', say: 'En Python : on passe les montants en logarithme pour écraser les très gros clients, on standardise, puis on teste plusieurs valeurs de k en regardant l’inertie et la silhouette. Il reste à profiler les segments avec un simple groupby.' },
+    { type: 'bullets', title: 'À retenir', bullets: ['Non supervisé : pas de cible, on cherche des groupes', 'Toujours standardiser avant les k-means', 'Choisir k : coude, silhouette et sens métier', 'Un segment sans action dédiée ne sert à rien'], say: 'À retenir. La segmentation est non supervisée : pas de cible. On standardise toujours avant les k-means. On choisit k avec le coude, la silhouette et le bon sens métier. Et un segment qui ne débouche sur aucune action ne sert à rien. À toi de jouer.' },
+  ],
+}
+
+export const exercises = [
+  { id: 'ex1', title: 'Deux itérations de k-means à la main', kind: 'calcul', level: 1 },
+  { id: 'ex2', title: 'Du segment à l’action commerciale', kind: 'cas', level: 2 },
+  { id: 'ex3', title: 'Segmentation RFM en Python', kind: 'python', level: 3, dataset: 'segmentation_clients_zenata.csv' },
+  { id: 'ex4', title: 'Expliquer la segmentation au comité de direction', kind: 'daf', level: 2 },
+]
+
+export const formulas = [
+  { id: 'zscore', name: 'Standardisation (score z)', tex: 'z = \\frac{x - \\mu}{\\sigma}', vars: [['x', 'valeur brute'], ['\\mu', 'moyenne de la variable'], ['\\sigma', 'écart-type de la variable']] },
+  { id: 'distance-euclidienne', name: 'Distance euclidienne entre deux clients', tex: 'd(a, b) = \\sqrt{\\sum_j (a_j - b_j)^2}', vars: [['a_j, b_j', 'valeurs (standardisées) de la variable j pour les clients a et b']] },
+  { id: 'inertie', name: 'Inertie intra-segment (ce que minimise k-means)', tex: 'I = \\sum_{k=1}^{K} \\sum_{i \\in S_k} \\lVert x_i - c_k \\rVert^2', vars: [['S_k', 'clients du segment k'], ['c_k', 'centre (moyenne) du segment k']] },
+  { id: 'silhouette', name: 'Score de silhouette d’un client', tex: 's_i = \\frac{b_i - a_i}{\\max(a_i, b_i)}', vars: [['a_i', 'distance moyenne aux clients de son segment'], ['b_i', 'distance moyenne aux clients du segment voisin le plus proche']], note: 'De −1 (mal classé) à 1 (très bien séparé) ; on fait la moyenne sur tous les clients.' },
+]
+
+export const quiz = [
+  { q: 'Qu’est-ce qui distingue la segmentation par k-means d’un modèle de scoring ?', answer: 2, options: [
+    { text: 'Les k-means sont plus précis.', why: 'La précision n’a pas de sens ici : il n’y a pas de réponse à prédire.' },
+    { text: 'Les k-means utilisent plus de variables.', why: 'Le nombre de variables n’est pas la différence.' },
+    { text: 'Il n’y a pas de variable cible : on cherche des groupes sans réponse connue (non supervisé).', why: 'Exact : le scoring est supervisé (on connaît le défaut passé), la segmentation non.' },
+    { text: 'Les k-means ne fonctionnent qu’avec deux variables.', why: 'Ils fonctionnent avec autant de variables que l’on veut.' },
+  ] },
+  { q: 'Montant 120 000 MAD, moyenne 60 000, écart-type 40 000. Score z ?', answer: 0, options: [
+    { text: '1,5', why: 'Oui : (120 000 − 60 000) / 40 000.' },
+    { text: '3', why: 'C’est 120 000 / 40 000 : il faut d’abord retirer la moyenne.' },
+    { text: '0,5', why: 'C’est 60 000 / 120 000.' },
+    { text: '60 000', why: 'C’est l’écart brut, pas standardisé.' },
+  ] },
+  { q: 'Pourquoi standardiser avant les k-means ?', answer: 3, options: [
+    { text: 'Pour accélérer le calcul.', why: 'L’effet sur la vitesse est négligeable.' },
+    { text: 'Parce que scikit-learn refuse les données brutes.', why: 'Il les accepte, c’est bien le danger.' },
+    { text: 'Pour rendre les données normales.', why: 'La standardisation ne change pas la forme de la distribution.' },
+    { text: 'Parce que la distance euclidienne est dominée par la variable à la plus grande échelle (les dirhams écrasent les jours).', why: 'Exact : sans standardisation, la segmentation ne repose que sur le montant.' },
+  ] },
+  { q: 'Que fait l’algorithme des k-means à chaque itération ?', answer: 1, options: [
+    { text: 'Il ajoute un nouveau segment.', why: 'k est fixé au départ.' },
+    { text: 'Il affecte chaque client au centre le plus proche, puis recalcule chaque centre comme la moyenne de ses clients.', why: 'Exact : on répète jusqu’à ce que les affectations ne changent plus.' },
+    { text: 'Il supprime les clients atypiques.', why: 'Les k-means ne suppriment rien (et sont sensibles aux valeurs extrêmes).' },
+    { text: 'Il calcule une probabilité d’appartenance.', why: 'C’est le cas des mélanges gaussiens, pas des k-means (affectation dure).' },
+  ] },
+  { q: 'L’inertie passe de 515 (k = 3) à 293 (k = 4) puis 261 (k = 5). Que conclure ?', answer: 2, options: [
+    { text: 'Il faut prendre k = 7, l’inertie la plus basse.', why: 'L’inertie baisse toujours avec k : le minimum serait un segment par client.' },
+    { text: 'Il faut prendre k = 2, l’inertie la plus haute.', why: 'Une inertie élevée signifie des segments peu homogènes.' },
+    { text: 'Le coude est à k = 4 : au-delà, un segment de plus n’apporte presque rien.', why: 'Exact : la baisse passe de −222 à −32.' },
+    { text: 'L’inertie ne sert pas à choisir k.', why: 'C’est l’un des deux critères classiques, avec la silhouette.' },
+  ] },
+  { q: 'Un client a $a_i = 0{,}4$ (distance moyenne à son segment) et $b_i = 1{,}0$ (segment voisin). Sa silhouette ?', answer: 0, options: [
+    { text: '0,6', why: 'Oui : (1,0 − 0,4) / max(0,4 ; 1,0) = 0,6.' },
+    { text: '−0,6', why: 'Le signe serait négatif si le client était plus proche du segment voisin.' },
+    { text: '2,5', why: 'C’est b / a ; la silhouette est toujours entre −1 et 1.' },
+    { text: '0,4', why: 'C’est a_i lui-même.' },
+  ] },
+  { q: 'Pourquoi passer les montants en logarithme avant la segmentation ?', answer: 3, options: [
+    { text: 'Pour que tous les montants soient positifs.', why: 'Ils le sont déjà.' },
+    { text: 'Pour exprimer les montants en milliers.', why: 'Ce serait une simple division, sans effet après standardisation.' },
+    { text: 'Parce que les k-means l’exigent.', why: 'Aucune exigence formelle.' },
+    { text: 'Parce que quelques très gros clients (jusqu’à 570 000 MAD) écraseraient l’échelle et attireraient un centre à eux seuls.', why: 'Exact : le log rapproche les ordres de grandeur.' },
+  ] },
+  { q: 'Tu relances les k-means avec une autre graine aléatoire et obtiens des segments différents. Pourquoi ?', answer: 1, options: [
+    { text: 'Les données ont changé.', why: 'Ce sont les mêmes données.' },
+    { text: 'Le résultat dépend des centres initiaux : l’algorithme peut converger vers un optimum local.', why: 'Exact : d’où `n_init=10` (dix départs, on garde la meilleure inertie).' },
+    { text: 'Les k-means sont aléatoires par nature et donc inutilisables.', why: 'Avec plusieurs initialisations, les résultats deviennent stables.' },
+    { text: 'C’est un bug de scikit-learn.', why: 'C’est une propriété connue de l’algorithme.' },
+  ] },
+  { q: 'Le segment « Dormants » compte 109 clients (récence médiane 231 jours, 6 350 MAD de flux). Quelle action est la plus cohérente ?', answer: 2, options: [
+    { text: 'Leur proposer un banquier privé.', why: 'Le coût serait disproportionné par rapport à leur valeur actuelle.' },
+    { text: 'Ne rien faire.', why: 'On peut chercher à les réactiver ou à réduire leur coût de gestion.' },
+    { text: 'Une campagne de réactivation peu coûteuse (SMS, appli), puis, sans réponse, une proposition de clôture ou de compte à frais réduits.', why: 'Exact : action proportionnée à leur valeur.' },
+    { text: 'Leur accorder un crédit sans étude.', why: 'Aucun rapport avec leur profil et dangereux.' },
+  ] },
+  { q: 'Quelle est la meilleure validation d’une segmentation ?', answer: 3, options: [
+    { text: 'Une silhouette proche de 1.', why: 'Utile, mais une segmentation très séparée peut être inutile commercialement.' },
+    { text: 'Un nombre de segments élevé.', why: 'Trop de segments rend l’exploitation impossible.' },
+    { text: 'Des segments de taille égale.', why: 'Aucune raison que les segments soient de même taille.' },
+    { text: 'Des segments stables dans le temps, interprétables, et qui conduisent à des actions dont l’effet se mesure.', why: 'Exact : une segmentation est un outil de décision.' },
+  ] },
+]
+
+export const interview = [
+  { q: 'Comment segmenterais-tu la clientèle d’une banque ?', a: 'Je partirais de variables de comportement simples, par exemple RFM : récence, fréquence et montant des opérations. Je passerais les montants en logarithme, standardiserais les variables, puis testerais les k-means pour k de 2 à 8, en regardant le coude de l’inertie et la silhouette. Je profilerais chaque segment avec des médianes, et je ne garderais que les segments qui appellent une action différente.' },
+  { q: 'Quelles sont les limites des k-means ?', a: 'Il faut choisir k ; le résultat dépend de l’initialisation ; l’algorithme suppose des groupes plutôt ronds et de tailles comparables ; il est sensible aux valeurs extrêmes et à l’échelle des variables. Alternatives : mélanges gaussiens, DBSCAN, classification hiérarchique.' },
+  { q: 'Comment vérifies-tu qu’une segmentation est utile ?', a: 'Elle doit être interprétable (on peut nommer chaque segment), stable (les clients ne changent pas de segment tous les mois), et actionnable : chaque segment reçoit une offre ou un traitement différent, et on mesure l’effet avec des groupes témoins.' },
+  { q: 'Peut-on utiliser une segmentation dans un modèle de scoring ?', a: 'Oui, comme variable explicative (le segment) ou pour construire un modèle par segment quand les comportements diffèrent fortement. Il faut alors vérifier que la segmentation est calculée uniquement avec des informations disponibles au moment du score.' },
+]
+
+export const glossary = [
+  { fr: 'Apprentissage non supervisé', en: 'Unsupervised learning', def: 'Méthodes qui cherchent une structure dans les données sans variable cible.' },
+  { fr: 'Segmentation', en: 'Customer segmentation / clustering', def: 'Partition des clients en groupes homogènes.' },
+  { fr: 'K-moyennes', en: 'K-means', def: 'Algorithme qui forme k groupes en minimisant la distance des points à leur centre.' },
+  { fr: 'Centre de segment', en: 'Centroid', def: 'Point moyen des clients d’un segment.' },
+  { fr: 'Standardisation', en: 'Standardization (z-score)', def: 'Centrer et réduire une variable : (x − μ) / σ.' },
+  { fr: 'Inertie', en: 'Inertia / within-cluster sum of squares', def: 'Somme des distances au carré entre chaque client et le centre de son segment.' },
+  { fr: 'Méthode du coude', en: 'Elbow method', def: 'Choisir k là où la baisse de l’inertie ralentit nettement.' },
+  { fr: 'Silhouette', en: 'Silhouette score', def: 'Mesure de séparation des segments, entre −1 et 1.' },
+  { fr: 'RFM', en: 'Recency, Frequency, Monetary', def: 'Trois variables classiques de comportement client.' },
+  { fr: 'Optimum local', en: 'Local optimum', def: 'Solution stable mais pas forcément la meilleure, selon le point de départ.' },
+]
+
+## 📘 Définitions {/* #definitions */}
+
+<Definition title="Apprentissage non supervisé">
+Dans les leçons précédentes, on connaissait la **réponse** pour les clients passés (défaut, fraude, départ) : c’était de l’apprentissage **supervisé**. Ici, aucune réponse n’existe : on cherche une **structure** dans les données, des groupes de clients qui se ressemblent. On ne peut donc pas calculer d’AUC : la qualité se juge à la cohérence et à l’utilité des groupes.
+</Definition>
+
+<Definition title="L’algorithme des k-means">
+1. Choisir k et placer k centres de départ.
+2. **Affecter** chaque client au centre le plus proche.
+3. **Recalculer** chaque centre comme la moyenne de ses clients.
+4. Répéter 2 et 3 jusqu’à ce que les affectations ne changent plus.
+
+L’algorithme minimise l’**inertie**, la somme des distances au carré entre chaque client et son centre.
+</Definition>
+
+<Definition title="Analyse RFM">
+Trois variables de comportement très utilisées en banque et en distribution : **R**écence (jours depuis la dernière opération), **F**réquence (nombre d’opérations sur 12 mois), **M**ontant (flux sur 12 mois). Elles résument l’intensité de la relation client.
+</Definition>
+
+<EnClair title="Fiche de la notion : segmentation par k-means">
+
+| Rubrique | Contenu |
+|---|---|
+| **Intuition** | Ranger les clients en quelques « familles » de comportements, autour de profils moyens. |
+| **Quand l’utiliser** | Personnaliser les offres, organiser la relation client (banquier dédié, digital), piloter un portefeuille par segment. |
+| **Quand NE PAS l’utiliser** | Quand on a une cible précise à prédire (utiliser un modèle supervisé) ; quand les groupes ont des formes très irrégulières. |
+| **Comment l’évaluer** | Coude de l’inertie, silhouette, stabilité dans le temps, interprétabilité, effet mesuré des actions par segment. |
+| **Risques** | Oublier de standardiser, segments instables, segments « jolis » mais sans action, variables sensibles (discrimination). |
+| **Comment la présenter au DAF** | « 16 % des clients (premium) font l’essentiel des flux ; on leur dédie un banquier, et on traite les 14 % de dormants par le digital, à moindre coût. » |
+
+</EnClair>
+
+## 🗺️ Schéma {/* #schema */}
+
+```mermaid
+flowchart LR
+  D["Données RFM<br/>récence, fréquence, montant"] --> L["Log des montants<br/>et standardisation"]
+  L --> K["k-means<br/>k = 2 à 7"]
+  K --> C{"Choix de k<br/>coude, silhouette,<br/>sens métier"}
+  C --> P["Profils<br/>médianes par segment"]
+  P --> A["Actions<br/>banquier dédié, épargne,<br/>activation, réactivation"]
+  A --> M["Mesure<br/>vs groupe témoin"]
+```
+
+<Graphique caption="Échantillon de 74 clients sur les 800 : 4 segments (Premium, Actifs, Occasionnels, Dormants) et leurs centres." spec={{ kind: 'scatter', xLabel: 'récence (standardisée, log)', yLabel: 'montant (standardisé, log)', points: [{ x: 0.95, y: -0.47, group: 2 }, { x: 0.32, y: -0.85, group: 2 }, { x: -0.81, y: 1.41, group: 0 }, { x: 0.8, y: -0.57, group: 2 }, { x: -0.32, y: 0.67, group: 1 }, { x: 1.81, y: -1.45, group: 3 }, { x: 1.01, y: -1.12, group: 2 }, { x: -0.75, y: 0.78, group: 1 }, { x: -0.25, y: 0.5, group: 1 }, { x: 0.12, y: -0.46, group: 2 }, { x: -1.91, y: 1.26, group: 0 }, { x: -1.36, y: 0.95, group: 0 }, { x: 1.66, y: -1.82, group: 3 }, { x: -1.36, y: 0.61, group: 1 }, { x: -0.35, y: 0.39, group: 1 }, { x: -0.1, y: 0.33, group: 1 }, { x: 0.53, y: -0.48, group: 2 }, { x: -1.26, y: 1.45, group: 0 }, { x: 0.73, y: -0.93, group: 2 }, { x: 0.03, y: 0.8, group: 1 }, { x: -0.47, y: 0.69, group: 1 }, { x: 0.86, y: -0.44, group: 2 }, { x: -1.26, y: 1.97, group: 0 }, { x: 0.05, y: 0.21, group: 1 }, { x: 0.74, y: -0.37, group: 2 }, { x: -1.36, y: 1.72, group: 0 }, { x: 1.81, y: -1.72, group: 3 }, { x: 1.64, y: -1.52, group: 3 }, { x: -0.39, y: 0.44, group: 1 }, { x: -1.36, y: 0.27, group: 1 }, { x: 1.96, y: -1.07, group: 3 }, { x: 1.58, y: -2.1, group: 3 }, { x: -0.47, y: 0.18, group: 1 }, { x: -0.6, y: 0.19, group: 1 }, { x: -0.13, y: 0.7, group: 1 }, { x: 0.47, y: 0.44, group: 2 }, { x: -0.65, y: 0.58, group: 1 }, { x: -0.87, y: 1.6, group: 0 }, { x: 1.07, y: -0.34, group: 2 }, { x: -0.47, y: 0.62, group: 1 }, { x: 0.73, y: -0.99, group: 2 }, { x: -0.55, y: -0.15, group: 1 }, { x: 0.44, y: -0.79, group: 2 }, { x: 0.64, y: -0.95, group: 2 }, { x: 1.8, y: -1.58, group: 3 }, { x: -1.91, y: 1.11, group: 0 }, { x: -1.47, y: 0.66, group: 0 }, { x: 0.01, y: -0.29, group: 2 }, { x: 0.86, y: -0.97, group: 2 }, { x: 0.58, y: -0.27, group: 2 }, { x: -1.17, y: 1.14, group: 0 }, { x: 0.37, y: 0.03, group: 2 }, { x: -1.17, y: -0.04, group: 1 }, { x: 1.21, y: -0.61, group: 2 }, { x: -1.08, y: 1.91, group: 0 }, { x: -1.01, y: 0.73, group: 1 }, { x: 0.27, y: -0.09, group: 2 }, { x: 0.03, y: -1.29, group: 2 }, { x: -1.08, y: 1.34, group: 0 }, { x: -0.7, y: 0.04, group: 1 }, { x: 1.34, y: -1.57, group: 3 }, { x: -0.35, y: 0.96, group: 1 }, { x: 0.37, y: -0.31, group: 2 }, { x: -2.4, y: 1.83, group: 0 }, { x: 1.42, y: -1.85, group: 3 }, { x: -1.17, y: 1.99, group: 0 }, { x: -0.13, y: 1.05, group: 1 }, { x: -1.59, y: 1.82, group: 0 }, { x: 2.04, y: -1.89, group: 3 }, { x: 1.88, y: -1.78, group: 3 }, { x: 1.7, y: -1.3, group: 3 }, { x: 0.83, y: -0.2, group: 2 }, { x: 0.5, y: -0.65, group: 2 }, { x: 1.02, y: -0.32, group: 2 }], centers: [{ x: -1.41, y: 1.42 }, { x: -0.42, y: 0.43 }, { x: 0.57, y: -0.58 }, { x: 1.64, y: -1.65 }] }} />
+
+## 🧮 Formules {/* #formules */}
+
+<Formule id="zscore" />
+<Formule id="distance-euclidienne" />
+<Formule id="inertie" />
+<Formule id="silhouette" />
+
+## 🔢 Exemple chiffré pas à pas {/* #exemple */}
+
+**Étape 1 — Standardiser.** Dans le portefeuille, le flux annuel moyen est de 60 000 MAD (écart-type 40 000) et la récence moyenne de 70 jours (écart-type 60). Un client à 120 000 MAD venu il y a 10 jours :
+$$
+z_{\text{montant}} = \frac{120\,000 - 60\,000}{40\,000} = 1{,}5 \qquad z_{\text{récence}} = \frac{10 - 70}{60} = -1
+$$
+
+**Étape 2 — Pourquoi c’est indispensable.** Trois clients : X (10 jours, 60 000 MAD), Y (100 jours, 61 000 MAD), W (12 jours, 64 000 MAD).
+- Données brutes : $d(X,Y) = \sqrt{90^2 + 1\,000^2} = 1\,004$ et $d(X,W) = \sqrt{2^2 + 4\,000^2} = 4\,000$ : Y semble plus proche de X, alors qu’il n’est pas venu depuis 100 jours !
+- Données standardisées : $d(X,Y) = \sqrt{1{,}5^2 + 0{,}025^2} = 1{,}50$ et $d(X,W) = \sqrt{0{,}033^2 + 0{,}1^2} = 0{,}11$ : W redevient le plus proche.
+
+**Étape 3 — Une itération de k-means à la main.** Six clients (variables déjà standardisées) : A(−1,2 ; −1,0), B(−1,0 ; −1,4), C(−0,6 ; −0,8), D(0,8 ; 1,0), E(1,2 ; 0,8), F(1,0 ; 1,4). On prend k = 2, centres de départ A et D.
+- Affectation : C est à $d^2 = 0{,}6^2 + 0{,}2^2 = 0{,}40$ de A et $1{,}4^2 + 1{,}8^2 = 5{,}2$ de D, donc avec A. Segments : (A, B, C) et (D, E, F).
+- Nouveaux centres : $c_1 = (-0{,}933 ; -1{,}067)$ et $c_2 = (1{,}0 ; 1{,}067)$.
+- Une nouvelle affectation ne change rien : l’algorithme a convergé, avec une inertie de **0,64**.
+
+**Étape 4 — Choisir k sur les 800 clients** (log des variables RFM, puis standardisation) :
+
+| k | Inertie | Silhouette |
+|---|---|---|
+| 2 | 802,3 | 0,569 |
+| 3 | 515,1 | 0,544 |
+| **4** | **292,9** | **0,548** |
+| 5 | 260,9 | 0,555 |
+| 6 | 241,1 | 0,368 |
+
+L’inertie chute fortement jusqu’à k = 4 (−222), puis à peine (−32) : c’est le **coude**. La silhouette reste bonne à k = 4 et s’effondre à k = 6. Deux segments seraient trop grossiers pour le marketing : on retient **k = 4**.
+
+**Étape 5 — Profiler et agir** (médianes) :
+
+| Segment | Clients | Récence | Fréquence | Montant 12 mois | Produits | Action |
+|---|---|---|---|---|---|---|
+| Premium | 131 | 8 j | 60 | 177 770 MAD | 3 | banquier dédié, gestion de patrimoine |
+| Actifs | 316 | 26 j | 30 | 59 885 MAD | 2 | équipement épargne et assurance |
+| Occasionnels | 244 | 73 j | 10 | 19 565 MAD | 1 | activation de l’appli, domiciliation du salaire |
+| Dormants | 109 | 231 j | 2 | 6 350 MAD | 1 | réactivation digitale ou clôture |
+
+## ⚠️ Pièges fréquents {/* #pieges */}
+
+<Piege title="Oublier de standardiser">
+Sans standardisation, la variable exprimée dans la plus grande unité (les dirhams) décide seule des segments. Standardise toujours, et passe les montants très dispersés en logarithme.
+</Piege>
+
+<Piege title="Choisir k sur la seule inertie">
+L’inertie baisse toujours quand k augmente. Utilise le coude, la silhouette **et** le bon sens métier : combien de traitements différents l’équipe peut-elle réellement mettre en place ?
+</Piege>
+
+<Piege title="Une seule initialisation">
+Les k-means peuvent converger vers un optimum local. Utilise `n_init=10` (ou plus) et fixe `random_state` pour la reproductibilité.
+</Piege>
+
+<Piege title="Des segments sans action">
+« Segment 2 : clients moyens » n’apporte rien. Si deux segments reçoivent la même action, fusionne-les.
+</Piege>
+
+<Piege title="Variables sensibles">
+Segmenter sur l’âge, le sexe ou la nationalité peut conduire à des traitements discriminatoires. Préfère des variables de comportement et vérifie l’usage qui est fait des segments.
+</Piege>
+
+## ✅ 5 notions à retenir {/* #retenir */}
+
+<ARetenir>
+1. La segmentation est **non supervisée** : pas de cible, on juge à l’utilité.
+2. **Standardiser** : $z = (x - \mu)/\sigma$ ; sinon les dirhams écrasent les jours (1 004 contre 4 000 en brut, 1,50 contre 0,11 standardisé).
+3. K-means : affecter au centre le plus proche, recalculer les centres, répéter ; il minimise l’**inertie**.
+4. Choix de k : coude (k = 4, inertie 292,9), silhouette (0,548) et sens métier.
+5. Quatre segments, quatre actions : Premium 131, Actifs 316, Occasionnels 244, Dormants 109.
+</ARetenir>
+
+## ✏️ Exercices pratiques {/* #exercices */}
+
+<Exercise id="ex1">
+<Enonce>
+Six clients (variables standardisées) : P1(0 ; 0), P2(1 ; 0), P3(0 ; 1), P4(5 ; 5), P5(6 ; 5), P6(5 ; 6). On lance les k-means avec k = 2 et une **mauvaise initialisation** : centres de départ P1 et P2.
+
+1. Fais la première affectation et calcule les nouveaux centres.
+2. Fais la deuxième itération. Que se passe-t-il ?
+3. Calcule l’inertie finale.
+</Enonce>
+<Indice>
+Compare les distances au carré. Par exemple, P4 est à $5^2 + 5^2 = 50$ de P1 et à $4^2 + 5^2 = 41$ de P2.
+</Indice>
+<Indice>
+Après la première itération, le centre du segment de P2 est tiré vers (4,25 ; 4) : P2 se retrouve plus proche de l’autre centre.
+</Indice>
+<Solution>
+1. P3 : $d^2 = 1$ à P1 et 2 à P2 → avec P1. P4, P5, P6 sont plus proches de P2. Segments : (P1, P3) et (P2, P4, P5, P6). Centres : $(0 ; 0{,}5)$ et $\left(\frac{1+5+6+5}{4} ; \frac{0+5+5+6}{4}\right) = (4{,}25 ; 4)$.
+2. P2 est à $1 + 0{,}25 = 1{,}25$ du premier centre et à $3{,}25^2 + 4^2 = 26{,}6$ du second → il change de segment. Segments : (P1, P2, P3) et (P4, P5, P6), centres $(1/3 ; 1/3)$ et $(16/3 ; 16/3)$. Une troisième itération ne change plus rien : convergence.
+3. Dans chaque segment : $\frac{2}{9} + \frac{5}{9} + \frac{5}{9} = \frac{12}{9} = 1{,}333$. Inertie totale **2,667**. L’algorithme a corrigé la mauvaise initialisation ici, mais ce n’est pas toujours le cas : d’où plusieurs initialisations (`n_init`).
+</Solution>
+</Exercise>
+
+<Exercise id="ex2">
+<Enonce>
+Le directeur du réseau de la Banque Zénata reçoit le tableau des 4 segments de la leçon. Il propose : « Mettons un banquier dédié pour les Premium et les Actifs, soit 447 clients. »
+
+1. Quel pourcentage des clients représentent les Premium ? Et les Dormants ?
+2. Pourquoi sa proposition est-elle discutable ? Propose une action différente par segment.
+3. Comment vérifieras-tu dans 6 mois que la segmentation a été utile ?
+</Enonce>
+<Indice>
+Il y a 800 clients au total. Compare les flux médians des Premium et des Actifs.
+</Indice>
+<Indice>
+Pour la question 3, pense au groupe témoin et à la stabilité des segments.
+</Indice>
+<Solution>
+1. Premium : 131 / 800 = **16,4 %** ; Dormants : 109 / 800 = **13,6 %**.
+2. Les Actifs ont un flux médian trois fois plus faible (59 885 contre 177 770 MAD) : un banquier dédié pour eux coûterait cher pour un gain limité, et diluerait le service des Premium. Proposition : **Premium** → banquier dédié et gestion de patrimoine ; **Actifs** → offre d’épargne et d’assurance via l’appli et un conseiller en agence ; **Occasionnels** → campagne d’activation (domiciliation du salaire, carte) ; **Dormants** → relance digitale puis, sans réaction, clôture ou compte à frais réduits.
+3. Pour chaque segment, garder un **groupe témoin** non traité et comparer, après 6 mois, l’évolution des flux et du nombre de produits. Vérifier aussi la **stabilité** : quelle part des clients a changé de segment ? Si les segments bougent beaucoup, ils ne peuvent pas servir à organiser le réseau.
+</Solution>
+</Exercise>
+
+<Exercise id="ex3">
+<Enonce>
+Avec `segmentation_clients_zenata.csv` :
+
+1. passe `recence_jours`, `frequence_12m` et `montant_12m` en `log1p`, puis standardise ;
+2. calcule l’inertie et la silhouette pour k de 2 à 7 (`n_init=10`, `random_state=0`) ;
+3. avec k = 4, affiche le profil médian de chaque segment (avec `nb_produits` et le nombre de clients), trié par montant décroissant.
+</Enonce>
+<Indice>
+`StandardScaler().fit_transform(np.log1p(X))` ; `km.inertia_` et `silhouette_score(Z, km.labels_)`.
+</Indice>
+<Indice>
+`df.groupby("segment")[cols].median()` puis `df["segment"].value_counts()` pour les effectifs.
+</Indice>
+<Solution>
+```python
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+df = pd.read_csv("data/segmentation_clients_zenata.csv")
+X = df[["recence_jours", "frequence_12m", "montant_12m"]].copy()
+X = np.log1p(X)                                  # écrase les très gros montants
+Z = StandardScaler().fit_transform(X)            # même échelle pour chaque variable
+
+for k in range(2, 8):
+    km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(Z)
+    print(f"k={k}  inertie={km.inertia_:7.1f}  silhouette={silhouette_score(Z, km.labels_):.3f}")
+```
+
+```output
+k=2  inertie=  802.3  silhouette=0.569
+k=3  inertie=  515.1  silhouette=0.544
+k=4  inertie=  292.9  silhouette=0.548
+k=5  inertie=  260.9  silhouette=0.555
+k=6  inertie=  241.1  silhouette=0.368
+k=7  inertie=  225.3  silhouette=0.344
+```
+
+```python
+# Suite : on réutilise df, Z et KMeans du bloc précédent
+cols = ["recence_jours", "frequence_12m", "montant_12m"]
+df["segment"] = KMeans(n_clusters=4, n_init=10, random_state=0).fit_predict(Z)
+
+profil = df.groupby("segment")[cols + ["nb_produits"]].median()
+profil["clients"] = df["segment"].value_counts()
+print(profil.sort_values("montant_12m", ascending=False).round(0).astype(int).to_string())
+```
+
+```output
+         recence_jours  frequence_12m  montant_12m  nb_produits  clients
+segment                                                                 
+3                    8             60       177770            3      131
+0                   26             30        59885            2      316
+1                   73             10        19565            1      244
+2                  231              2         6350            1      109
+```
+
+**Lecture** : les numéros de segment (3, 0, 1, 2) sont arbitraires ; c’est toi qui leur donnes un nom métier : Premium, Actifs, Occasionnels, Dormants.
+</Solution>
+</Exercise>
+
+<Exercise id="ex4">
+<Enonce>
+Explique la segmentation au comité de direction, sans jargon (pas de « k-means », « silhouette » ni « standardisation »), en 5 phrases maximum.
+</Enonce>
+<Indice>
+Parle de familles de clients et de leurs comportements, avec les chiffres clés.
+</Indice>
+<Indice>
+Termine par ce que la banque va faire différemment, et comment on mesurera le résultat.
+</Indice>
+<Solution>
+**Réponse modèle :**
+
+« Nous avons regroupé nos 800 clients en quatre familles selon trois comportements : depuis quand ils sont venus, combien d’opérations ils font et quels montants ils font transiter. Les 131 clients Premium, soit 16 % du portefeuille, font en médiane près de 178 000 MAD de flux par an : ils auront un banquier dédié. Les Actifs et les Occasionnels recevront des offres d’épargne et d’activation adaptées, principalement par l’application. Les 109 Dormants, qui ne sont pas venus depuis plus de sept mois, recevront une relance digitale peu coûteuse. Dans six mois, nous comparerons chaque famille à un petit groupe non sollicité pour mesurer ce que ces actions ont rapporté. »
+</Solution>
+</Exercise>

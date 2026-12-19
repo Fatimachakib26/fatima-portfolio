@@ -194,3 +194,7 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* La couche MathML (accessibilité) de KaTeX est en position absolue : on la rattache à la formule
+   pour qu'elle reste dans les conteneurs défilants et ne crée pas de débordement horizontal sur mobile. */
+.katex { position: relative; }

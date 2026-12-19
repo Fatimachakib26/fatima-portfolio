@@ -1,0 +1,383 @@
+{/* Leçon 17.5 — Attrition client (churn) et ciblage rentable. Chiffres vérifiés en Python. */}
+
+export const meta = {
+  title: 'Attrition client (churn) et ciblage rentable',
+  duration: 45,
+  objectives: [
+    'Construire un score d’attrition et le lire avec un tableau de lift par décile.',
+    'Calculer la valeur d’un client (CLV) et le seuil de rentabilité d’une action de rétention.',
+    'Choisir combien de clients cibler pour maximiser le gain net, et non le nombre de churners touchés.',
+  ],
+  idea: 'Un score de churn ne sert pas à prédire qui va partir, il sert à **dépenser le budget de rétention là où il rapporte le plus** : on cible les clients tant que le gain espéré dépasse le coût du contact.',
+}
+
+export const video = {
+  title: 'Churn : cibler les bons clients',
+  scenes: [
+    { type: 'title', title: 'Attrition client : cibler pour retenir', subtitle: 'Score de churn, lift et gain net', say: 'La Banque Zénata perd chaque année un client sur cinq. Le marketing veut lancer une campagne de rétention. Dans cette leçon, on construit un score de départ, puis on calcule combien de clients il faut contacter pour gagner le plus d’argent.' },
+    { type: 'bullets', title: 'Les signaux d’un départ', bullets: ['Solde en baisse sur trois mois', 'Réclamations récentes', 'Un seul produit détenu', 'Application mobile inactive'], say: 'Quels sont les signaux d’un départ ? Un solde qui baisse sur trois mois, des réclamations récentes, un seul produit détenu, une application mobile qui n’est plus utilisée. Le modèle combine ces signaux pour donner à chaque client une probabilité de partir dans l’année.' },
+    { type: 'formula', title: 'Ce que vaut un client', steps: [{ tex: '\\text{CLV} = \\frac{m \\, r}{1 + d - r}', note: 'marge, rétention, actualisation' }, { tex: '\\text{CLV} = \\frac{1\\,200 \\times 0{,}8}{1 + 0{,}1 - 0{,}8}', note: 'marge 1 200 MAD par an' }, { tex: '\\text{CLV} = 3\\,200 \\text{ MAD}', note: 'valeur actuelle d’un client' }], say: 'Combien vaut un client ? Il rapporte une marge de mille deux cents dirhams par an, reste d’une année sur l’autre avec une probabilité de quatre-vingts pour cent, et on actualise à dix pour cent. Sa valeur actuelle, la CLV, vaut trois mille deux cents dirhams.' },
+    { type: 'formula', title: 'Quand faut-il appeler un client ?', steps: [{ tex: '\\text{gain espéré} = p \\times 30\\,\\% \\times 3\\,200 = p \\times 960', note: 'p : probabilité de départ' }, { tex: 'p \\times 960 > 250', note: 'coût du contact : 250 MAD' }, { tex: 'p^* = \\frac{250}{960} = 26\\,\\%', note: 'appeler au-dessus de 26 %' }], say: 'Une action de rétention coûte deux cent cinquante dirhams par client, appel et geste commercial. Elle réussit une fois sur trois environ, trente pour cent. Le gain espéré vaut donc la probabilité de départ fois neuf cent soixante dirhams. On appelle si ce gain dépasse deux cent cinquante, c’est-à-dire si le risque dépasse vingt-six pour cent.' },
+    { type: 'chart', title: 'Lift par décile (2 000 clients de test)', chart: { kind: 'bar', decimals: 2, data: [{ label: 'D1', value: 2.49, color: '#A8E6CF' }, { label: 'D2', value: 1.73 }, { label: 'D3', value: 1.38 }, { label: 'D4', value: 1.14 }, { label: 'D5', value: 1.19 }, { label: 'D6', value: 0.67 }, { label: 'D7', value: 0.54 }, { label: 'D8', value: 0.49 }, { label: 'D9', value: 0.27 }, { label: 'D10', value: 0.1, color: '#FFC8A8' }] }, caption: 'Décile 1 : 50,5 % de churners contre 20,2 % en moyenne', say: 'Voici le tableau de lift. On classe les deux mille clients de test du plus risqué au moins risqué, puis on les coupe en dix paquets. Dans le premier décile, cinquante virgule cinq pour cent des clients partent, deux virgule cinq fois plus que la moyenne. Dans le dernier, seulement deux pour cent.' },
+    { type: 'compare', title: 'Contacter 400 clients sur 4 000', left: { label: 'Au hasard : gain net', value: -23200, format: 'mad' }, right: { label: 'Guidé par le score : gain net', value: 92000, format: 'mad' }, verdict: 'Même budget, la campagne passe de perte à gain', say: 'Comparons deux campagnes de quatre cents appels sur quatre mille clients. Au hasard, on touche quatre-vingts futurs partants : la campagne perd vingt-trois mille deux cents dirhams. Avec le score, on cible les quatre cents plus risqués, dont la moitié allait partir : gain net de quatre-vingt-douze mille dirhams.' },
+    { type: 'chart', title: 'Gain net selon la part de clients ciblés', chart: { kind: 'line', xLabel: '% de clients ciblés', yLabel: 'gain net (milliers de MAD)', series: [{ name: 'Gain net', points: [[5, 28.76], [10, 46.96], [20, 64.16], [30, 67.92], [50, 58.16], [100, -111.2]] }] }, caption: 'Optimum vers 30 % : 67 920 MAD sur 2 000 clients', say: 'Combien de clients cibler ? Le gain net monte vite, plafonne autour de trente pour cent des clients, avec soixante-sept mille neuf cent vingt dirhams, puis redescend. Contacter tout le monde ferait perdre cent onze mille dirhams.' },
+    { type: 'code', title: 'Le tableau de gain en Python', code: 'ordre = np.argsort(-p)\ny = y_test.to_numpy()[ordre]\nn = int(0.30 * len(y))\ngain = y[:n].sum() * 0.30 * 3200 - n * 250', output: 'cibler 30 % (600 clients) : 227 churners\ngain net 67 920 MAD', say: 'En Python : on trie les clients par probabilité décroissante, on prend les premiers, et on calcule le gain : churners touchés fois trente pour cent fois trois mille deux cents, moins le coût des contacts.' },
+    { type: 'bullets', title: 'À retenir', bullets: ['Lire un score de churn par déciles et par lift', 'CLV = valeur actuelle des marges futures', 'Seuil = coût du contact sur gain si retenu', 'Maximiser le gain net, pas le nombre de churners touchés'], say: 'À retenir. On lit un score de churn par déciles et par lift. La CLV donne la valeur d’un client. Le seuil est le coût du contact divisé par le gain si le client est retenu. Et on maximise le gain net, pas le nombre de churners touchés. À toi de jouer.' },
+  ],
+}
+
+export const exercises = [
+  { id: 'ex1', title: 'CLV et seuil de rentabilité d’une campagne', kind: 'calcul', level: 1 },
+  { id: 'ex2', title: 'Arbitrer le budget de la campagne de rétention', kind: 'cas', level: 2 },
+  { id: 'ex3', title: 'Score de churn, lift et gain net en Python', kind: 'python', level: 3, dataset: 'churn_zenata.csv' },
+  { id: 'ex4', title: 'Présenter la campagne au DAF en 5 phrases', kind: 'daf', level: 2 },
+]
+
+export const formulas = [
+  { id: 'clv', name: 'Valeur vie client (CLV) à marge constante', tex: '\\text{CLV} = \\sum_{t \\geq 1} \\frac{m \\, r^t}{(1+d)^t} = \\frac{m \\, r}{1 + d - r}', vars: [['m', 'marge annuelle par client'], ['r', 'taux de rétention annuel'], ['d', 'taux d’actualisation']], note: 'Convention : la première marge est perçue dans un an si le client est encore là.' },
+  { id: 'seuil-retention', name: 'Seuil de rentabilité d’une action de rétention', tex: 'p^* = \\frac{c}{s \\times \\text{CLV}}', vars: [['c', 'coût de l’action par client contacté'], ['s', 'probabilité que l’action retienne un client qui allait partir'], ['\\text{CLV}', 'valeur du client retenu']] },
+  { id: 'gain-campagne', name: 'Gain net d’une campagne', tex: 'G(n) = s \\times \\text{CLV} \\times \\text{churners}(n) - c \\times n', vars: [['n', 'nombre de clients contactés (les plus risqués d’abord)'], ['\\text{churners}(n)', 'futurs partants parmi eux']] },
+  { id: 'lift-decile', name: 'Lift d’un décile', tex: '\\text{Lift}_k = \\frac{\\text{taux de churn du décile } k}{\\text{taux de churn moyen}}', vars: [['k', 'décile de score (1 = le plus risqué)']] },
+]
+
+export const quiz = [
+  { q: 'Marge 1 200 MAD par an, rétention 80 %, actualisation 10 %. Quelle est la CLV ?', answer: 1, options: [
+    { text: '1 200 MAD', why: 'C’est une seule année de marge.' },
+    { text: '3 200 MAD', why: 'Oui : 1 200 × 0,8 / (1 + 0,1 − 0,8) = 960 / 0,3.' },
+    { text: '6 000 MAD', why: 'C’est 1 200 / 0,2 : on oublie l’actualisation.' },
+    { text: '12 000 MAD', why: 'C’est 1 200 / 0,1 : une rente perpétuelle sans attrition.' },
+  ] },
+  { q: 'Contact à 250 MAD, succès 30 %, CLV 3 200 MAD. À partir de quelle probabilité de départ faut-il contacter ?', answer: 3, options: [
+    { text: '7,8 %', why: 'C’est 250 / 3 200 : tu as oublié le taux de succès.' },
+    { text: '30 %', why: 'C’est le taux de succès de l’action, pas le seuil.' },
+    { text: '50 %', why: 'Aucune raison économique.' },
+    { text: 'Environ 26 %', why: 'Oui : 250 / (0,30 × 3 200) = 250 / 960.' },
+  ] },
+  { q: 'Le premier décile a un taux de churn de 50,5 % contre 20,2 % en moyenne. Quel est son lift ?', answer: 0, options: [
+    { text: '2,5', why: 'Oui : 50,5 / 20,2 = 2,5.' },
+    { text: '30,3', why: 'C’est une différence en points, pas un lift.' },
+    { text: '0,4', why: 'C’est l’inverse du lift.' },
+    { text: '50,5', why: 'C’est le taux du décile.' },
+  ] },
+  { q: 'Pourquoi ne pas contacter tous les clients pour maximiser le nombre de churners touchés ?', answer: 2, options: [
+    { text: 'Parce que la loi l’interdit.', why: 'Le démarchage de ses propres clients est autorisé, dans le respect du consentement.' },
+    { text: 'Parce que le modèle ne donne pas de probabilité à tous les clients.', why: 'Il en donne une à chacun.' },
+    { text: 'Parce que, chez les clients peu risqués, le gain espéré est inférieur au coût du contact : le gain net devient négatif (−111 200 MAD).', why: 'Exact : on maximise le gain net, pas le nombre de churners touchés.' },
+    { text: 'Parce que les churners touchés ne valent rien.', why: 'Chaque client retenu vaut 3 200 MAD.' },
+  ] },
+  { q: 'Campagne de 400 appels sur 4 000 clients (20 % de churn) choisis AU HASARD. Gain net ?', answer: 1, options: [
+    { text: '+92 000 MAD', why: 'C’est la campagne guidée par le score (200 churners touchés).' },
+    { text: '−23 200 MAD', why: 'Oui : 80 churners × 0,3 × 3 200 − 400 × 250 = 76 800 − 100 000.' },
+    { text: '0 MAD', why: 'Le gain espéré par appel (192 MAD) est inférieur au coût (250 MAD).' },
+    { text: '+76 800 MAD', why: 'Tu as oublié de déduire le coût des 400 appels.' },
+  ] },
+  { q: 'Quel indicateur suffit pour juger un score de churn destiné au marketing ?', answer: 3, options: [
+    { text: 'L’exactitude.', why: 'Avec 20 % de churn, « personne ne part » a déjà 80 % d’exactitude.' },
+    { text: 'L’AUC seule.', why: 'Utile pour le classement, mais elle ne dit pas combien cibler ni ce que ça rapporte.' },
+    { text: 'Le nombre de variables.', why: 'Sans rapport avec la valeur métier.' },
+    { text: 'Aucun seul : AUC pour le classement, lift par décile pour le marketing, gain net pour la décision.', why: 'Exact : chaque indicateur répond à une question différente.' },
+  ] },
+  { q: 'Le score identifie bien les partants, mais la campagne ne rapporte rien. Quelle explication est la plus plausible ?', answer: 0, options: [
+    { text: 'Les clients ciblés partent de toute façon : l’action n’a pas d’effet sur eux (il faudrait un modèle d’uplift).', why: 'Exact : prédire le départ n’est pas prédire l’effet de l’action ; on mesure l’effet avec un groupe témoin.' },
+    { text: 'L’AUC est trop élevée.', why: 'Une AUC élevée n’est jamais une cause d’échec.' },
+    { text: 'Il fallait contacter tout le monde.', why: 'Cela aurait coûté encore plus cher.' },
+    { text: 'Le seuil de 26 % est trop bas.', why: 'Le seuil n’explique pas l’absence d’effet de l’action.' },
+  ] },
+  { q: 'Pourquoi garder un groupe témoin (clients à risque NON contactés) ?', answer: 2, options: [
+    { text: 'Pour économiser le budget.', why: 'L’économie est marginale ; ce n’est pas l’objectif.' },
+    { text: 'Pour améliorer l’AUC.', why: 'Le témoin ne change pas le modèle.' },
+    { text: 'Pour mesurer l’effet réel de la campagne : comparer le churn des contactés à celui des non-contactés.', why: 'Exact : sans témoin, on ne sait pas si les clients restés seraient restés de toute façon.' },
+    { text: 'Parce que le RGPD l’impose.', why: 'Aucune obligation de ce type.' },
+  ] },
+  { q: 'Entre 30 % et 50 % de clients ciblés, le gain net passe de 67 920 à 58 160 MAD. Que signifie cette baisse ?', answer: 1, options: [
+    { text: 'Le modèle se trompe sur ces clients.', why: 'Il les classe correctement : ils sont simplement moins risqués.' },
+    { text: 'Les clients ajoutés ont un risque inférieur au seuil de 26 % : chaque appel coûte plus qu’il ne rapporte.', why: 'Exact : le gain marginal devient négatif au-delà du seuil.' },
+    { text: 'Le coût du contact augmente avec le volume.', why: 'Il est supposé constant à 250 MAD.' },
+    { text: 'La CLV baisse.', why: 'La CLV est fixe dans ce calcul.' },
+  ] },
+  { q: 'Quelle variable pose un problème de fuite d’information dans un modèle de churn ?', answer: 3, options: [
+    { text: 'Le nombre de produits détenus il y a 3 mois.', why: 'Connu au moment de la prédiction.' },
+    { text: 'Le nombre de réclamations sur les 12 derniers mois.', why: 'Connu au moment de la prédiction.' },
+    { text: 'L’âge du client.', why: 'Connu et stable.' },
+    { text: '« Demande de clôture de compte reçue ».', why: 'Exact : c’est quasiment la cible elle-même ; quand on la connaît, il est trop tard.' },
+  ] },
+]
+
+export const interview = [
+  { q: 'Comment décides-tu du nombre de clients à cibler dans une campagne de rétention ?', a: 'Je calcule la valeur d’un client retenu (CLV × probabilité de succès de l’action) et le coût du contact. On contacte les clients tant que leur probabilité de départ dépasse le seuil coût / (succès × CLV), ici 26 %. Je vérifie sur un échantillon test avec une courbe de gain net : l’optimum était à environ 30 % des clients.' },
+  { q: 'Quelle est la différence entre un modèle de churn et un modèle d’uplift ?', a: 'Le modèle de churn prédit qui va partir. Le modèle d’uplift prédit sur qui l’action change le comportement. Un client qui partira quoi qu’on fasse, ou qui restera de toute façon, ne doit pas être contacté. L’uplift nécessite des données d’expérience avec groupe témoin.' },
+  { q: 'Comment présentes-tu un score de churn au directeur marketing ?', a: 'Avec un tableau de lift par décile : « dans les 10 % de clients les plus risqués, un sur deux part, contre un sur cinq en moyenne ». Puis avec le gain net de la campagne selon la part ciblée, et la proposition d’un groupe témoin pour mesurer l’effet réel.' },
+  { q: 'Comment calcules-tu la CLV ?', a: 'Dans sa forme simple : marge annuelle × rétention / (1 + taux d’actualisation − rétention). Avec 1 200 MAD de marge, 80 % de rétention et 10 % d’actualisation : 3 200 MAD. En pratique, on la segmente par type de client et on intègre les ventes croisées.' },
+]
+
+export const glossary = [
+  { fr: 'Attrition', en: 'Churn / attrition', def: 'Départ d’un client (clôture, transfert vers un concurrent, inactivité).' },
+  { fr: 'Valeur vie client', en: 'Customer lifetime value (CLV)', def: 'Valeur actuelle des marges futures attendues d’un client.' },
+  { fr: 'Taux de rétention', en: 'Retention rate', def: 'Probabilité qu’un client reste d’une période à la suivante.' },
+  { fr: 'Décile', en: 'Decile', def: 'Un dixième de la population, classée par score.' },
+  { fr: 'Tableau de lift', en: 'Lift table / gains chart', def: 'Taux de l’événement par décile, rapporté au taux moyen.' },
+  { fr: 'Ciblage', en: 'Targeting', def: 'Choix des clients à contacter dans une campagne.' },
+  { fr: 'Gain net', en: 'Net gain / profit', def: 'Valeur retenue moins coût des actions.' },
+  { fr: 'Groupe témoin', en: 'Control group', def: 'Clients éligibles non contactés pour mesurer l’effet réel de l’action.' },
+  { fr: 'Modèle d’uplift', en: 'Uplift model', def: 'Modèle qui prédit l’effet d’une action sur chaque client.' },
+  { fr: 'Rétention', en: 'Retention campaign', def: 'Ensemble d’actions destinées à garder un client à risque.' },
+]
+
+## 📘 Définitions {/* #definitions */}
+
+<Definition title="Attrition (churn)">
+Le **churn** est le départ d’un client : clôture de compte, transfert de ses avoirs vers une autre banque, non-renouvellement d’un contrat d’assurance, ou inactivité prolongée. La définition doit être **précise et datée** : par exemple « clôture ou solde quasi nul dans les 12 mois suivant la date d’observation ».
+</Definition>
+
+<Definition title="Valeur vie client (CLV)">
+La CLV est la **valeur actuelle des marges futures** qu’un client va rapporter, en tenant compte de la probabilité qu’il reste chaque année. Elle dit combien on peut dépenser, au maximum, pour garder ce client.
+</Definition>
+
+<Definition title="Tableau de lift par décile">
+On classe les clients du plus risqué au moins risqué et on les découpe en **dix paquets égaux**. Pour chaque décile, on calcule le taux de churn observé et le **lift** (taux du décile / taux moyen). C’est le langage préféré des équipes marketing.
+</Definition>
+
+<EnClair title="Fiche de la notion : score de churn et ciblage">
+
+| Rubrique | Contenu |
+|---|---|
+| **Intuition** | Repérer les clients sur le départ pour concentrer les efforts de rétention sur eux. |
+| **Quand l’utiliser** | Banque de détail, assurance (non-renouvellement), télécoms ; quand une action de rétention existe et coûte quelque chose. |
+| **Quand NE PAS l’utiliser** | Quand aucune action n’est possible, ou quand l’action n’a pas d’effet (il faut alors un modèle d’uplift et des tests). |
+| **Comment l’évaluer** | AUC, lift par décile, et surtout gain net de la campagne mesuré contre un groupe témoin. |
+| **Risques** | Fuites (variables qui annoncent la clôture), gêne client si trop de sollicitations, confusion entre prédire le départ et prédire l’effet de l’action. |
+| **Comment le présenter au DAF** | « En appelant les 30 % de clients les plus risqués, la campagne rapporte environ 34 MAD par client du portefeuille ; appeler tout le monde ferait perdre de l’argent. » |
+
+</EnClair>
+
+## 🗺️ Schéma {/* #schema */}
+
+```mermaid
+flowchart LR
+  D["Données clients<br/>solde, produits,<br/>réclamations, appli"] --> M["Score de churn<br/>probabilité de départ"]
+  M --> C["Classement<br/>et déciles"]
+  C --> S{"p > 26 % ?"}
+  S -->|"oui"| A["Action de rétention<br/>250 MAD"]
+  S -->|"non"| N["Pas d'action"]
+  A --> T["Mesure vs groupe témoin"]
+  T --> G["Gain net réel"]
+```
+
+## 🧮 Formules {/* #formules */}
+
+<Formule id="clv" />
+<Formule id="seuil-retention" />
+<Formule id="gain-campagne" />
+<Formule id="lift-decile" />
+
+## 🔢 Exemple chiffré pas à pas {/* #exemple */}
+
+**Le contexte.** La Banque Zénata suit **4 000 clients** dans une région pilote ; **20 %** (800) partiront dans l’année. Un client rapporte **1 200 MAD** de marge par an. Une action de rétention (appel + geste commercial) coûte **250 MAD** et retient **30 %** des clients qui allaient partir.
+
+**Étape 1 — La CLV** (rétention 80 %, actualisation 10 %) :
+$$
+\text{CLV} = \frac{1\,200 \times 0{,}8}{1 + 0{,}1 - 0{,}8} = \frac{960}{0{,}3} = 3\,200 \text{ MAD}
+$$
+
+**Étape 2 — Le gain d’un client retenu en espérance** : $0{,}30 \times 3\,200 = 960$ MAD par futur partant contacté.
+
+**Étape 3 — Le seuil** : on contacte si $p \times 960 > 250$, soit $p^* = 250/960 = 26\,\%$.
+
+**Étape 4 — Campagne au hasard** : 400 clients contactés, dont 20 % de futurs partants, soit 80.
+$$
+G = 80 \times 960 - 400 \times 250 = 76\,800 - 100\,000 = -23\,200 \text{ MAD}
+$$
+
+**Étape 5 — Campagne guidée par le score** : les 400 clients les plus risqués (premier décile), dont la moitié partiront, soit 200.
+$$
+G = 200 \times 960 - 400 \times 250 = 192\,000 - 100\,000 = +92\,000 \text{ MAD}
+$$
+Même budget, mais la campagne passe d’une perte à un gain de 92 000 MAD : c’est la **valeur du modèle**.
+
+**Étape 6 — Sur les données réelles** (`churn_zenata.csv`, moitié en test : 2 000 clients, 20,2 % de churn, AUC 0,744) :
+
+| Décile | Clients | Churners | Taux | Lift |
+|---|---|---|---|---|
+| 1 | 200 | 101 | 50,5 % | 2,49 |
+| 2 | 200 | 70 | 35,0 % | 1,73 |
+| 3 | 200 | 56 | 28,0 % | 1,38 |
+| 4 | 200 | 46 | 23,0 % | 1,14 |
+
+<Graphique caption="Gain net selon la part de clients ciblés (milliers de MAD, 2 000 clients de test)" spec={{ kind: 'line', xLabel: '% de clients ciblés', yLabel: 'gain net (milliers de MAD)', series: [{ name: 'Gain net', points: [[5, 28.76], [10, 46.96], [20, 64.16], [30, 67.92], [50, 58.16], [100, -111.2]] }] }} />
+
+| Part ciblée | Clients | Churners touchés | Gain net |
+|---|---|---|---|
+| 10 % | 200 | 101 | 46 960 MAD |
+| 20 % | 400 | 171 | 64 160 MAD |
+| **30 %** | **600** | **227** | **67 920 MAD** |
+| 50 % | 1 000 | 321 | 58 160 MAD |
+| 100 % | 2 000 | 405 | −111 200 MAD |
+
+L’optimum se situe vers **30 %** : au-delà, les clients ajoutés ont un risque inférieur à 26 % (les déciles 4 et 5 sont à 23–24 %), chaque appel coûte plus qu’il ne rapporte.
+
+## ⚠️ Pièges fréquents {/* #pieges */}
+
+<Piege title="Maximiser le nombre de churners touchés">
+Plus on contacte de clients, plus on touche de partants… et plus on dépense. L’objectif est le **gain net**, qui a un maximum.
+</Piege>
+
+<Piege title="Confondre « va partir » et « peut être retenu »">
+Un client qui a déjà ouvert un compte ailleurs et transféré son salaire partira quoi qu’on fasse. Le score de churn ne mesure pas l’effet de l’action : seul un test avec **groupe témoin** (ou un modèle d’uplift) le mesure.
+</Piege>
+
+<Piege title="Une définition floue du churn">
+« Client inactif » sans durée ni seuil de solde donne une cible instable. Fixe une définition précise, une date d’observation et une fenêtre de prédiction (ex. 12 mois).
+</Piege>
+
+<Piege title="Les variables qui annoncent la clôture">
+« Demande de clôture reçue », « virement permanent annulé hier » : ces variables donnent une AUC magnifique et un modèle inutile, car il est trop tard pour agir.
+</Piege>
+
+<Piege title="Oublier la CLV dans le ciblage">
+Garder un client à faible marge peut coûter plus qu’il ne rapporte. Pour aller plus loin, classe les clients par **gain espéré** $p \times s \times \text{CLV}_i$, et pas seulement par probabilité de départ.
+</Piege>
+
+## ✅ 5 notions à retenir {/* #retenir */}
+
+<ARetenir>
+1. **CLV** $= m\,r/(1 + d - r) = 1\,200 \times 0{,}8/0{,}3 = 3\,200$ MAD.
+2. Seuil de contact $p^* = c/(s \times \text{CLV}) = 250/960 = 26\,\%$.
+3. 400 appels au hasard : **−23 200 MAD** ; guidés par le score : **+92 000 MAD**.
+4. Lift du premier décile : 50,5 % / 20,2 % = **2,49**.
+5. Sur le test, le gain net est maximal vers **30 %** de clients ciblés (67 920 MAD) ; tout le monde : −111 200 MAD.
+</ARetenir>
+
+## ✏️ Exercices pratiques {/* #exercices */}
+
+<Exercise id="ex1">
+<Enonce>
+Pour les clients « jeunes actifs » de la Banque Zénata : marge annuelle **900 MAD**, rétention **75 %**, actualisation **10 %**. L’action de rétention (offre tarifaire) coûte **150 MAD** et réussit dans **25 %** des cas.
+
+1. Calcule la CLV de ce segment.
+2. Calcule le seuil de probabilité de départ au-delà duquel l’action est rentable.
+3. Un client a 40 % de risque de départ : quel est le gain espéré du contact ?
+</Enonce>
+<Indice>
+$\text{CLV} = m\,r/(1 + d - r)$ avec $1 + 0{,}10 - 0{,}75 = 0{,}35$.
+</Indice>
+<Indice>
+$p^* = c/(s \times \text{CLV})$ ; gain espéré $= p \times s \times \text{CLV} - c$.
+</Indice>
+<Solution>
+1. $\text{CLV} = 900 \times 0{,}75 / 0{,}35 = 675 / 0{,}35 = 1\,929$ MAD.
+2. Gain si retenu : $0{,}25 \times 1\,929 = 482$ MAD ; $p^* = 150/482 = 31{,}1\,\%$.
+3. Gain espéré $= 0{,}40 \times 482 - 150 = 193 - 150 = 43$ MAD : le contact est rentable, mais de peu. Pour ce segment, le seuil est plus élevé que pour la moyenne des clients (26 %), car la CLV est plus faible.
+</Solution>
+</Exercise>
+
+<Exercise id="ex2">
+<Enonce>
+Le directeur marketing dispose d’un budget de contact de **100 000 MAD** pour les 2 000 clients du test (250 MAD par contact). Il propose : « Prenons les 400 clients les plus risqués. » Le directeur commercial préfère « 600 clients, car on touchera plus de partants ».
+
+1. Avec le tableau de gain de la leçon, compare les deux options.
+2. Le passage de 400 à 600 clients vaut-il le budget supplémentaire ?
+3. Quelle expérience proposes-tu pour mesurer l’effet réel de la campagne ?
+</Enonce>
+<Indice>
+Gain net à 20 % (400 clients) : 64 160 MAD ; à 30 % (600 clients) : 67 920 MAD. Calcule le gain marginal et le coût marginal.
+</Indice>
+<Indice>
+Pense à un groupe de clients à risque volontairement non contactés.
+</Indice>
+<Solution>
+1. 400 clients : coût 100 000 MAD, 171 partants touchés, gain net **64 160 MAD**. 600 clients : coût 150 000 MAD, 227 partants touchés, gain net **67 920 MAD**.
+2. Les 200 clients supplémentaires coûtent 50 000 MAD et ajoutent 56 partants touchés, soit $56 \times 960 = 53\,760$ MAD de valeur : gain marginal de seulement **3 760 MAD**. C’est positif mais faible, et fragile (une petite erreur sur le taux de succès le rend négatif). Avec un budget limité à 100 000 MAD, l’option à 400 clients est la bonne ; on peut proposer les 200 suivants en action peu coûteuse (e-mail).
+3. Tirer au hasard, par exemple, **10 % des clients ciblés** et ne pas les contacter (groupe témoin). Après 12 mois, la différence de churn entre contactés et témoins mesure l’effet réel de l’action, et donc le vrai taux de succès $s$.
+</Solution>
+</Exercise>
+
+<Exercise id="ex3">
+<Enonce>
+Avec `churn_zenata.csv` :
+
+1. encode les variables (le `segment` est catégoriel), sépare 50 / 50 (stratifié, `random_state=7`) ;
+2. entraîne un gradient boosting (200 arbres de profondeur 2, taux 0,05) et affiche l’AUC ;
+3. construis le tableau de lift des 4 premiers déciles ;
+4. calcule le gain net (CLV 3 200 MAD, succès 30 %, contact 250 MAD) pour 5, 10, 20, 30, 50 et 100 % de clients ciblés.
+</Enonce>
+<Indice>
+`pd.qcut(t["p"].rank(method="first", ascending=False), 10, labels=range(1, 11))` crée les déciles (1 = plus risqué).
+</Indice>
+<Indice>
+`np.argsort(-p)` trie du plus risqué au moins risqué ; `y[:n].sum()` compte les churners parmi les n premiers.
+</Indice>
+<Solution>
+```python
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.metrics import roc_auc_score
+
+df = pd.read_csv("data/churn_zenata.csv")
+X = pd.get_dummies(df.drop(columns=["client_id", "churn"]), drop_first=True, dtype=int)
+X_train, X_test, y_train, y_test = train_test_split(X, df["churn"], test_size=0.5, random_state=7, stratify=df["churn"])
+model = GradientBoostingClassifier(max_depth=2, n_estimators=200, learning_rate=0.05, random_state=0)
+p = model.fit(X_train, y_train).predict_proba(X_test)[:, 1]
+print(f"AUC : {roc_auc_score(y_test, p):.3f} | taux de churn test : {y_test.mean():.1%}")
+
+# Tableau de lift par décile (décile 1 = 10 % de clients les plus à risque)
+t = pd.DataFrame({"p": p, "churn": y_test.to_numpy()})
+t["decile"] = pd.qcut(t["p"].rank(method="first", ascending=False), 10, labels=range(1, 11))
+lift = t.groupby("decile", observed=True)["churn"].agg(clients="size", churners="sum", taux="mean")
+lift["lift"] = (lift["taux"] / t["churn"].mean()).round(2)
+lift["taux"] = (lift["taux"] * 100).round(1)
+print(lift.head(4).to_string())
+```
+
+```output
+AUC : 0.744 | taux de churn test : 20.2%
+        clients  churners  taux  lift
+decile                               
+1           200       101  50.5  2.49
+2           200        70  35.0  1.73
+3           200        56  28.0  1.38
+4           200        46  23.0  1.14
+```
+
+```python
+# Suite : on réutilise p (probabilités de churn) et y_test du bloc précédent
+import numpy as np
+
+CLV, SUCCES, COUT_CONTACT = 3_200, 0.30, 250   # MAD, taux de rétention réussie, MAD par client contacté
+ordre = np.argsort(-p)                        # du plus risqué au moins risqué
+y = y_test.to_numpy()[ordre]
+for part in [0.05, 0.10, 0.20, 0.30, 0.50, 1.00]:
+    n = int(part * len(y))
+    gain = y[:n].sum() * SUCCES * CLV - n * COUT_CONTACT
+    print(f"cibler {part:>4.0%} ({n:>4} clients) : churners touchés {y[:n].sum():>3} -> gain net {gain:>9,.0f} MAD")
+```
+
+```output
+cibler   5% ( 100 clients) : churners touchés  56 -> gain net    28,760 MAD
+cibler  10% ( 200 clients) : churners touchés 101 -> gain net    46,960 MAD
+cibler  20% ( 400 clients) : churners touchés 171 -> gain net    64,160 MAD
+cibler  30% ( 600 clients) : churners touchés 227 -> gain net    67,920 MAD
+cibler  50% (1000 clients) : churners touchés 321 -> gain net    58,160 MAD
+cibler 100% (2000 clients) : churners touchés 405 -> gain net  -111,200 MAD
+```
+
+**Lecture** : le premier décile concentre 101 des 405 partants du test (25 %). Le gain net plafonne vers 30 % de clients ciblés.
+</Solution>
+</Exercise>
+
+<Exercise id="ex4">
+<Enonce>
+Le DAF doit valider le budget de la campagne. Présente-lui le projet en 5 phrases maximum : ce que fait le modèle, ce que rapporte la campagne, combien de clients cibler, et comment on vérifiera le résultat.
+</Enonce>
+<Indice>
+Commence par le problème business (un client sur cinq part), pas par l’algorithme.
+</Indice>
+<Indice>
+Termine par la mesure : groupe témoin.
+</Indice>
+<Solution>
+**Réponse modèle :**
+
+« Nous perdons chaque année un client sur cinq, et chaque client perdu représente environ 3 200 MAD de marges futures. Le modèle classe nos clients selon leur risque de départ : dans les 10 % les plus risqués, un client sur deux part, contre un sur cinq en moyenne. En appelant les 20 à 30 % de clients les plus risqués, la campagne rapporte environ 64 000 à 68 000 MAD net pour 2 000 clients, alors qu’appeler tout le monde ferait perdre 111 000 MAD. Je propose 400 appels pour 100 000 MAD de budget. Nous garderons 10 % des clients ciblés sans appel pour mesurer, dans un an, l’effet réel de la campagne. »
+</Solution>
+</Exercise>

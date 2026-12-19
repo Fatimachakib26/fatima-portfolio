@@ -1,0 +1,174 @@
+{/*
+  GABARIT DE LEÇON — copie ce fichier dans src/content/<id-matiere>/<slug-chapitre>.mdx
+  - <id-matiere> et <slug-chapitre> doivent exister dans src/data/curriculum.ts.
+  - Les sections 1, 2, 3, 11, 12, 13 et 14 (objectifs, idée, vidéo, QCM, entretien, glossaire, bouton)
+    sont générées automatiquement à partir des exports ci-dessous.
+  - Le corps du fichier contient les sections 4 à 10, dans CET ordre, avec CES identifiants.
+  - Vérifie ensuite : npm run check && npm run verify:python && npm run build
+  Ce dossier (_modele) est ignoré par le site et par les scripts de contrôle.
+*/}
+
+export const meta = {
+  title: 'Titre de la leçon',
+  duration: 45,
+  objectives: [
+    'Objectif 1 (verbe d’action : calculer, interpréter, choisir…).',
+    'Objectif 2.',
+    'Objectif 3 (3 au maximum).',
+  ],
+  idea: 'L’idée de la leçon en **une phrase**, avec un ou deux mots en gras.',
+}
+
+export const video = {
+  title: 'Titre de la vidéo',
+  // 7 à 9 scènes. Le texte "say" est lu à voix haute : écris les nombres en toutes lettres
+  // si besoin, et AUCUN symbole mathématique (pas de %, +, =, /, ×, <, >, $ ni \).
+  scenes: [
+    { type: 'title', title: 'Titre', subtitle: 'Sous-titre', say: 'Phrase d’introduction, avec le fil rouge.' },
+    { type: 'bullets', title: 'Les idées clés', bullets: ['Idée 1', 'Idée 2', 'Idée 3'], say: 'Texte lu.' },
+    { type: 'formula', title: 'La formule pas à pas', steps: [{ tex: 'a = b + c', note: 'définition' }, { tex: 'a = 2 + 3 = 5', note: 'application' }], say: 'Texte lu.' },
+    { type: 'timeline', title: 'Flux dans le temps', points: [{ label: 'Année 0', value: '−100' }, { label: 'Année 1', value: '+60' }, { label: 'Année 2', value: '+60' }], flows: [{ from: 2, to: 0, label: 'actualiser', kind: 'actualisation' }], say: 'Texte lu.' },
+    { type: 'compare', title: 'Comparer deux chiffres', left: { label: 'Option A', value: 24, format: 'num' }, right: { label: 'Option B', value: 48, format: 'num' }, verdict: 'B est deux fois meilleure', say: 'Texte lu.' },
+    { type: 'chart', title: 'Un graphique', chart: { kind: 'bar', format: 'mad', data: [{ label: 'A', value: 1000 }, { label: 'B', value: 1500 }] }, caption: 'Légende', say: 'Texte lu.' },
+    { type: 'pipeline', title: 'La chaîne de décision', steps: [{ label: 'Données' }, { label: 'Variables' }, { label: 'Modèle' }, { label: 'Évaluation' }, { label: 'Explication' }, { label: 'Décision' }], say: 'Texte lu.' },
+    { type: 'code', title: 'En Python', code: 'x = 2 + 3\nprint(x)', output: '5', say: 'Texte lu.' },
+    { type: 'bullets', title: 'À retenir', bullets: ['Point 1', 'Point 2', 'Point 3'], say: 'Conclusion, puis invitation aux exercices.' },
+  ],
+}
+
+export const exercises = [
+  // 3 à 4 exercices de difficulté croissante. kind : 'calcul' | 'cas' | 'python' | 'excel' | 'daf'
+  { id: 'ex1', title: 'Exercice de calcul', kind: 'calcul', level: 1 },
+  { id: 'ex2', title: 'Cas professionnel', kind: 'cas', level: 2 },
+  { id: 'ex3', title: 'Exercice Python sur un jeu de données', kind: 'python', level: 3, dataset: 'credit_zenata.csv' },
+]
+
+export const formulas = [
+  // Formules réutilisées par <Formule id="..." /> ; dans les chaînes JS, double les antislashs (\\frac).
+  { id: 'ma-formule', name: 'Nom de la formule', tex: 'a = b + c', vars: [['a', 'ce que c’est'], ['b', 'ce que c’est'], ['c', 'ce que c’est']], note: 'Remarque facultative.' },
+]
+
+export const quiz = [
+  // 10 questions, 4 options, une explication ("why") par option, answer = index de la bonne (0 à 3).
+  // Varie la position de la bonne réponse.
+  { q: 'Question 1 ?', answer: 0, options: [
+    { text: 'Bonne réponse', why: 'Pourquoi c’est juste.' },
+    { text: 'Distracteur 1', why: 'Pourquoi c’est faux.' },
+    { text: 'Distracteur 2', why: 'Pourquoi c’est faux.' },
+    { text: 'Distracteur 3', why: 'Pourquoi c’est faux.' },
+  ] },
+  // … jusqu’à 10 questions
+]
+
+export const interview = [
+  { q: 'Question d’entretien ?', a: 'Réponse modèle, structurée et chiffrée.' },
+]
+
+export const glossary = [
+  { fr: 'Terme', en: 'Term', def: 'Définition courte.' },
+]
+
+## 📘 Définitions {/* #definitions */}
+
+<Definition title="Notion 1">
+Définition claire, avec un exemple du fil rouge (Banque Zénata à Casablanca ou Boughaz Industrie à Tanger).
+</Definition>
+
+<EnClair title="Fiche de la notion">
+
+| Rubrique | Contenu |
+|---|---|
+| **Intuition** | … |
+| **Quand l’utiliser** | … |
+| **Quand NE PAS l’utiliser** | … |
+| **Comment l’évaluer** | … |
+| **Risques** | … |
+| **Comment la présenter au DAF** | … |
+
+</EnClair>
+
+## 🗺️ Schéma {/* #schema */}
+
+```mermaid
+flowchart LR
+  A["Étape 1"] --> B["Étape 2"] --> C["Étape 3"]
+```
+
+## 🧮 Formules {/* #formules */}
+
+<Formule id="ma-formule" />
+
+## 🔢 Exemple chiffré pas à pas {/* #exemple */}
+
+**Étape 1 —** … (mêmes chiffres que dans la vidéo, les exercices et le QCM). En KaTeX, écris les décimales avec `{,}` : $0{,}75$.
+
+## ⚠️ Pièges fréquents {/* #pieges */}
+
+<Piege title="Piège 1">
+Explication du piège et de la bonne pratique.
+</Piege>
+
+## ✅ 5 notions à retenir {/* #retenir */}
+
+<ARetenir>
+1. …
+2. …
+3. …
+4. …
+5. …
+</ARetenir>
+
+## ✏️ Exercices pratiques {/* #exercices */}
+
+<Exercise id="ex1">
+<Enonce>
+Énoncé.
+</Enonce>
+<Indice>
+Premier indice (léger).
+</Indice>
+<Indice>
+Second indice (plus précis).
+</Indice>
+<Solution>
+Solution détaillée.
+</Solution>
+</Exercise>
+
+<Exercise id="ex2">
+<Enonce>
+Énoncé du cas professionnel.
+</Enonce>
+<Indice>
+Indice 1.
+</Indice>
+<Indice>
+Indice 2.
+</Indice>
+<Solution>
+Solution.
+</Solution>
+</Exercise>
+
+<Exercise id="ex3">
+<Enonce>
+Énoncé Python (le fichier est lu depuis `data/`).
+</Enonce>
+<Indice>
+Indice 1.
+</Indice>
+<Indice>
+Indice 2.
+</Indice>
+<Solution>
+```python
+import pandas as pd
+df = pd.read_csv("data/credit_zenata.csv")
+print(len(df))
+```
+
+```output
+3000
+```
+</Solution>
+</Exercise>

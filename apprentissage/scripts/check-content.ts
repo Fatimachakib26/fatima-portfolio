@@ -10,6 +10,8 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { evaluate } from '@mdx-js/mdx'
 import * as runtime from 'react/jsx-runtime'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import remarkHeadingId from '../remark-heading-id.ts'
@@ -25,6 +27,9 @@ for (const dir of readdirSync(root)) {
     modules[`/src/content/${dir}/${f}`] = (await evaluate(src, { ...runtime, remarkPlugins: [remarkGfm, remarkMath, remarkHeadingId] } as never)) as unknown as LessonModule
   }
 }
+const MDX_COMPONENTS = ['Definition', 'EnClair', 'Piege', 'Entretien', 'ARetenir', 'EnPython', 'FormuleLibre', 'Highlight',
+  'Mermaid', 'Exercise', 'Enonce', 'Indice', 'Solution', 'Formule', 'Graphique',
+  'SchemaSigmoide', 'MatriceConfusion', 'SchemaDecoupage', 'SchemaArbre']
 const SECTIONS = ['definitions', 'schema', 'formules', 'exemple', 'pieges', 'retenir', 'exercices']
 let errors = 0
 const fail = (file: string, msg: string) => {
@@ -39,6 +44,16 @@ for (const [path, mod] of Object.entries(modules)) {
   const raw = readFileSync(new URL(`..${path}`, import.meta.url), 'utf8')
   const subject = SUBJECTS.find((s) => s.id === subjectId)
   if (!subject?.chapters.some((c) => c.slug === slug)) fail(file, 'aucun chapitre correspondant dans curriculum.ts')
+
+  // Rendu complet du corps avec des composants factices : détecte les expressions {…} invalides
+  // (ex. « {A, B} » dans le texte) et les composants inconnus, qui ne cassent qu'à l'affichage.
+  const stub = ({ children }: { children?: unknown }) => createElement('div', null, children as never)
+  const components = Object.fromEntries(MDX_COMPONENTS.map((c) => [c, stub]))
+  try {
+    renderToStaticMarkup(createElement((mod as unknown as { default: (p: { components: object }) => never }).default, { components }))
+  } catch (e) {
+    fail(file, `rendu du corps impossible : ${(e as Error).message}`)
+  }
 
   const { meta, video, quiz, exercises, interview, glossary, formulas } = mod
   if (!meta?.objectives?.length || meta.objectives.length > 3) fail(file, 'meta.objectives : 1 à 3 objectifs')

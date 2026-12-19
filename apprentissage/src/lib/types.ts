@@ -91,7 +91,7 @@ export type ChartSpec =
   | { kind: 'bar'; data: { label: string; value: number; color?: string }[]; format?: NumFormat; decimals?: number }
   | { kind: 'line'; series: { name: string; points: [number, number][]; color?: string }[]; xLabel?: string; yLabel?: string; yFormat?: NumFormat }
   | { kind: 'distribution'; series: { name: string; mean: number; sd: number; color?: string }[]; threshold?: number; xLabel?: string }
-  | { kind: 'waterfall'; start: { label: string; value: number }; steps: { label: string; value: number }[]; endLabel: string; format?: NumFormat }
+  | { kind: 'waterfall'; start: { label: string; value: number }; steps: { label: string; value: number }[]; endLabel: string; format?: NumFormat; baseline?: number; decimals?: number }
   | { kind: 'forecast'; labels: string[]; actual: (number | null)[]; forecast: (number | null)[]; lower: (number | null)[]; upper: (number | null)[] }
   | { kind: 'frontier'; points: { risk: number; ret: number; label?: string }[]; highlight?: { risk: number; ret: number; label: string } }
   | { kind: 'roc'; curves: { name: string; auc: number; points: [number, number][]; color?: string }[] }

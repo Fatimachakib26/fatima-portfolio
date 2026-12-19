@@ -38,7 +38,7 @@ export default function Dashboard() {
           </Ring>
           <div className="text-sm">
             <div className="text-lg font-black">Progression globale</div>
-            <p className="text-muted">{avail.length} leçons rédigées sur {totalChapters} prévues.</p>
+            <p className="text-muted">{avail.length} {avail.length > 1 ? "leçons rédigées" : "leçon rédigée"} sur {totalChapters} prévues.</p>
             <p className="mt-2">🎬 {Object.keys(p.videos).length} vidéos vues<br />✏️ {Object.keys(p.exercises).length} exercices réussis<br />📝 QCM moyen : {avgQuiz === null ? '—' : `${avgQuiz} %`}</p>
           </div>
         </div>

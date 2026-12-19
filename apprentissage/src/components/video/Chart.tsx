@@ -17,7 +17,7 @@ interface Props {
   fontScale?: number
 }
 
-const M = { l: 70, r: 30, t: 24, b: 56 }
+const M = { l: 70, r: 30, t: 34, b: 56 }
 
 function ticks(min: number, max: number, n = 5) {
   const span = max - min || 1
@@ -53,7 +53,8 @@ export function Chart({ spec, t = 1, width = 900, height = 460, fontScale = 1 }:
       ))}
       <line x1={M.l} x2={W - M.r} y1={H - M.b} y2={H - M.b} stroke="currentColor" strokeOpacity={0.35} />
       {xLabel && <text x={M.l + pw / 2} y={H - 8} textAnchor="middle" fontWeight={700} opacity={0.8}>{xLabel}</text>}
-      {yLabel && <text x={16} y={M.t + ph / 2} textAnchor="middle" fontWeight={700} opacity={0.8} transform={`rotate(-90 16 ${M.t + ph / 2})`}>{yLabel}</text>}
+      {/* libellé de l'axe Y au-dessus de l'axe (horizontal) : ne chevauche jamais les graduations */}
+      {yLabel && <text x={M.l} y={M.t - 12} textAnchor="start" fontWeight={700} opacity={0.8}>{yLabel}</text>}
     </g>
   )
 
@@ -157,14 +158,16 @@ export function Chart({ spec, t = 1, width = 900, height = 460, fontScale = 1 }:
     case 'waterfall': {
       const bars: { label: string; from: number; to: number; type: 'total' | 'up' | 'down' }[] = []
       let cur = spec.start.value
-      bars.push({ label: spec.start.label, from: 0, to: cur, type: 'total' })
+      const base = spec.baseline ?? 0 // axe tronqué possible (ex. 500 points) pour lire de petits écarts
+      bars.push({ label: spec.start.label, from: base, to: cur, type: 'total' })
       for (const s of spec.steps) {
         bars.push({ label: s.label, from: cur, to: cur + s.value, type: s.value >= 0 ? 'up' : 'down' })
         cur += s.value
       }
-      bars.push({ label: spec.endLabel, from: 0, to: cur, type: 'total' })
+      bars.push({ label: spec.endLabel, from: base, to: cur, type: 'total' })
       const vals = bars.flatMap((b) => [b.from, b.to])
-      const vmin = Math.min(0, ...vals), vmax = Math.max(...vals) * 1.12
+      const vmin = Math.min(base, ...vals), vmax = base + (Math.max(...vals) - base) * 1.12
+      const wf = (v: number) => (spec.decimals != null ? fmt(v, 'num', spec.decimals) : shortNum(v))
       const sy = (v: number) => M.t + ph - ((v - vmin) / (vmax - vmin)) * ph
       const slot = pw / bars.length
       const bw = slot * 0.6
@@ -185,7 +188,7 @@ export function Chart({ spec, t = 1, width = 900, height = 460, fontScale = 1 }:
                 <text x={x + bw / 2} y={H - M.b + 20} textAnchor="middle" fontSize={fs * 0.78} fill="currentColor" opacity={0.85}>{b.label}</text>
                 {k >= 1 && (
                   <text x={x + bw / 2} y={Math.min(sy(b.from), sy(b.to)) - 8} textAnchor="middle" fontSize={fs * 0.9} fontWeight={800} fill="currentColor">
-                    {b.type === 'total' ? shortNum(b.to) : `${delta > 0 ? '+' : '−'}${shortNum(Math.abs(delta))}`}
+                    {b.type === 'total' ? wf(b.to) : `${delta > 0 ? '+' : '−'}${wf(Math.abs(delta))}`}
                   </text>
                 )}
               </g>
