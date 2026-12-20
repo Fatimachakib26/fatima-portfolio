@@ -3,3 +3,4 @@ dist
 *.log
 __pycache__
 *.tsbuildinfo
+dist-artifact

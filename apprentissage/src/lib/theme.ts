@@ -5,7 +5,7 @@ export function useTheme() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
-    localStorage.setItem('fz-theme', dark ? 'dark' : 'light')
+    try { localStorage.setItem('fz-theme', dark ? 'dark' : 'light') } catch { /* stockage indisponible */ }
     window.dispatchEvent(new CustomEvent('fz-theme', { detail: dark }))
   }, [dark])
   return { dark, toggle: () => setDark((d) => !d) }

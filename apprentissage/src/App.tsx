@@ -1,6 +1,6 @@
 /** Routes de l'application */
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, type ReactNode } from 'react'
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Shell } from '@/components/layout/Shell'
 import { Loading } from '@/components/ui/ui'
 import Dashboard from '@/pages/Dashboard'
@@ -15,9 +15,15 @@ const Labo = lazy(() => import('@/pages/Labo'))
 const Entretiens = lazy(() => import('@/pages/Entretiens'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 
+// VITE_ROUTER=memory : routage interne (page hébergée dans un cadre, sans réécriture d'URL possible)
+const Router = ({ children }: { children: ReactNode }) =>
+  import.meta.env.VITE_ROUTER === 'memory'
+    ? <MemoryRouter>{children}</MemoryRouter>
+    : <BrowserRouter basename={import.meta.env.BASE_URL}>{children}</BrowserRouter>
+
 export default function App() {
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <Router>
       <Shell>
         <Suspense fallback={<Loading />}>
           <Routes>
@@ -33,6 +39,6 @@ export default function App() {
           </Routes>
         </Suspense>
       </Shell>
-    </BrowserRouter>
+    </Router>
   )
 }
