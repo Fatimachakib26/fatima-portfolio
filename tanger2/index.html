@@ -1236,6 +1236,69 @@ table.dl td:last-child{font-weight:600}
         </div></div>
     </section>
 
+
+    <!-- ===================== PLAN DE CRISE ===================== -->
+    <section class="page" data-page="crise" hidden>
+      <div class="lead"><div><span class="eyebrow">Analyse</span><h2>Plan de <em class="g">crise</em> : sauver la liquidité, puis la rentabilité</h2>
+        <p>Le stress combiné (CAPEX +20 % et 6 mois de retard) vide la trésorerie et détruit de la valeur. Les mesures de financement sauvent la liquidité, mais pas la VAN : il faut aussi des mesures opérationnelles. Tous les chiffres sont recalculés en direct par le moteur du modèle (montage B).</p></div></div>
+      <div class="grid3" id="crSteps"></div>
+      <div class="verdict" id="crVerdict"></div>
+      <div class="panel"><div class="lead"><div><h3>Étape 3 : les leviers qui restaurent la rentabilité</h3>
+        <p class="muted" style="margin:4px 0 0">Appliqués en plus des mesures de financement de l'étape 2. Bougez un curseur : la VAN, le TRI des fonds propres, le DSCR et la trésorerie se recalculent.</p></div>
+        <button class="btn" type="button" id="crReset">Remettre à zéro</button></div>
+        <div class="sim">
+          <div class="ctrls" id="crCtrls"></div>
+          <div style="display:grid;gap:18px;min-width:0">
+            <div class="tiles" id="crTiles"></div>
+            <div class="chart" id="crWater"></div>
+          </div>
+        </div></div>
+      <div class="grid2">
+        <div class="panel"><h3>Un seul levier suffirait-il ?</h3><p class="muted" style="margin:0">Effort minimal de chaque levier, pris seul, pour ramener la VAN à zéro après les mesures de financement (calcul par dichotomie sur le moteur).</p>
+          <div class="tablewrap"><table id="crSeuils"></table></div></div>
+        <div class="panel"><h3>Trésorerie de clôture (MDH)</h3><div class="chart" id="crCash"></div></div>
+      </div>
+      <div class="panel"><h3>Plan d'action</h3><div class="tablewrap"><table id="crPlan"></table></div>
+        <p class="muted" style="font-size:.84rem;margin:0">La VAN mesure la valeur créée par l'usine, indépendamment de la façon dont elle est financée : un apport ou une dette supplémentaire protège la trésorerie mais ne rend pas l'usine plus rentable. Seuls le prix, les coûts, les volumes, le CAPEX et les délais changent la VAN (le taux de la dette agit un peu, via le coût du capital).</p></div>
+    </section>
+
+    <!-- ===================== COÛT DE REVIENT ===================== -->
+    <section class="page" data-page="cout" hidden>
+      <div class="lead"><div><span class="eyebrow">Pilotage &amp; contrôle</span><h2>Coût de revient d'un <em class="g">kit</em></h2>
+        <p>Un kit équipe un véhicule : 2 pare-chocs, 4 panneaux de porte, une console, 2 grilles et les clips. Chaque poste vient du moteur de calcul (montage B, cas central), en DH par kit. Les curseurs simulent une variation de chaque poste.</p></div>
+        <div class="toolbar"><label class="f" for="coYear">Année<select id="coYear"></select></label><button class="btn" type="button" id="coReset">Remettre à zéro</button></div></div>
+      <div class="sim">
+        <div class="ctrls" id="coCtrls"></div>
+        <div style="display:grid;gap:18px;min-width:0">
+          <div class="tiles" id="coTiles"></div>
+          <div class="verdict" id="coNote"></div>
+          <div class="chart" id="coWater"></div>
+        </div>
+      </div>
+      <div class="panel"><h3>Détail par poste (DH par kit)</h3><div class="tablewrap"><table id="coTable"></table></div>
+        <p class="muted" style="font-size:.84rem;margin:0">Sources : hypothèses du modèle Excel reprises dans le moteur (prix 3 500 DH en 2028, −0,5 %/an ; matières 2 188 DH, soit 62,5 % du prix ; énergie 115 DH, +2 %/an ; main-d'œuvre directe 108 DH, +1,5 %/an ; autres coûts variables 5 % du CA ; personnel indirect 60 MDH, +3,5 %/an ; frais généraux 52 MDH, +2 %/an ; maintenance 2 % des équipements). Pendant la montée en cadence, les surcoûts de démarrage (5 % puis 2 %) s'ajoutent aux matières et à la main-d'œuvre.</p></div>
+      <div class="panel"><h3>Coût complet par kit selon l'année : l'effet de la montée en cadence</h3><div class="chart tall" id="coYears"></div></div>
+    </section>
+
+    <!-- ===================== MINI-ERP ===================== -->
+    <section class="page" data-page="erp" hidden>
+      <div class="lead"><div><span class="eyebrow">Comptabilité</span><h2>Mini-ERP : de la <em class="g">commande</em> au paiement</h2>
+        <p>Un seul circuit relie les départements : l'achat passe la commande, le magasin la réceptionne, la comptabilité saisit la facture (l'écriture part au journal), le superviseur la signe, la trésorerie la paie. Chaque étape met à jour les indicateurs.</p></div>
+        <div class="toolbar"><button class="btn primary" type="button" id="erNew">Nouvelle commande</button><button class="btn" type="button" id="erDemo">Charger un exemple</button></div></div>
+      <ol class="stepper" id="erFlow" style="grid-template-columns:repeat(6,minmax(0,1fr))"></ol>
+      <div class="tiles" id="erTiles"></div>
+      <div class="panel" id="erForm" hidden><h3 id="erFormT">Nouvelle commande</h3>
+        <div class="formgrid" id="erFields"></div>
+        <div class="toolbar"><button class="btn primary" type="button" id="erSave">Enregistrer</button><button class="btn" type="button" id="erCancel">Annuler</button><span class="err" id="erMsg"></span></div></div>
+      <div class="panel"><div class="lead"><h3>Commandes</h3><div class="seg" id="erSeg"></div></div>
+        <div class="tablewrap"><table id="erTable"></table></div>
+        <p class="muted" id="erStore" style="font-size:.84rem;margin:0"></p></div>
+      <div class="grid2">
+        <div class="panel"><h3>Contrôles automatiques</h3><div class="checklist" id="erChecks"></div></div>
+        <div class="panel"><h3>Engagements par étape (MAD TTC)</h3><div class="chart short" id="erChart"></div></div>
+      </div>
+    </section>
+
     <!-- ===================== MONTE-CARLO ===================== -->
     <section class="page" data-page="mc" hidden>
       <div class="lead"><div><span class="eyebrow">Modèle avancé</span><h2>Monte-<em class="g">Carlo</em></h2><p>Sept facteurs de risque tirés ensemble avec leurs corrélations (copule gaussienne, décomposition de Cholesky) : prix, volumes, matières, énergie, dépassement du CAPEX (loi triangulaire), retard (exponentielle tronquée à 18 mois) et taux.</p></div></div>
@@ -2030,6 +2093,7 @@ const T2 = (() => {
     const cm = 1 + s.capex_overrun;
     const fixed = kidx.map((i, k) => (60 * Math.pow(1.035, i) + 52 * Math.pow(1.02, i) + 0.02 * MAINT_BASE * cm * Math.pow(1.02, i)) * fcoef[k]);
     const ebitda = ca.map((c, k) => c - varc[k] - fixed[k] + s.ebitda_margin * c);
+    const persI = kidx.map((i, k) => 60 * Math.pow(1.035, i) * fcoef[k]), ohF = kidx.map((i, k) => 52 * Math.pow(1.02, i) * fcoef[k]), mtF = kidx.map((i, k) => 0.02 * MAINT_BASE * cm * Math.pow(1.02, i) * fcoef[k]);
 
     const capexSem = zeros(NS);
     CAPEX_ITEMS.forEach(([, amt, , split]) => split.forEach((p, i) => { capexSem[i] += amt * cm * p; }));
@@ -2190,7 +2254,7 @@ const T2 = (() => {
       table: { year: YEARS, vol, ca, varc, fixed, ebitda, rents, interest, tax: taxCo, net, bfr, dbfr, capex: capexTot,
         fcff, cfads, service, dscr, debtBal, leaseBal, brBal, cash, netDebt, lev, eqIn, div, primeY,
         capexInit, renew, debtDraw, principal, leaseY, brDraw, brRep, feesY,
-        margin: ebitda.map((e, k) => ca[k] > 0 ? e / ca[k] : 0) },
+        margin: ebitda.map((e, k) => ca[k] > 0 ? e / ca[k] : 0), price, matU, eneU, dlU, oc: U.oc, persI, oh: ohF, mt: mtF, dep: depCo },
       kpi: { need: sum(capexInit) + bfr[1] + reserve + fees + sum(idc), wacc, ke, betaL, npv, tri, triEq,
         dscrMin, dscrAvg, levMax, minCash, gap, dilution: Math.max(0, (E - EQ_CAP) / E), tv, breakeven,
         ebitda32: ebitda[k32], ca32: ca[k32], prime,
@@ -2310,9 +2374,9 @@ $("logout").addEventListener("click", () => { if (!$("rpOverlay").hidden) closeR
 
 const PAGES = [["home", "Accueil", false, "Mon espace"], ["analyste", "Espace analyste", true, "Mon espace"], ["daily", "Au quotidien", false, "Équipe"], ["chat", "Messagerie", false, "Équipe"], ["rapports", "Rapports", false, "Équipe"], ["formations", "Formations", false, "Équipe"], ["rh", "Ressources humaines", false, "Équipe"], ["dash", "Synthèse", false, "Dossier"], ["projet", "Le projet", false, "Dossier"], ["montage", "Montage retenu", false, "Dossier"], ["plan", "Plan de financement", false, "Dossier"], ["legal", "Cadre juridique", false, "Dossier"], ["oeuvre", "Mise en œuvre", false, "Dossier"],
   ["syllabus", "Syllabus A → Z", false, "Guide de l'investisseur"], ["juridique", "SA ou SARL, taux et aides", false, "Guide de l'investisseur"], ["terrain", "Terrain et implantation", false, "Guide de l'investisseur"], ["carte", "Carte 4D du site", false, "Guide de l'investisseur"], ["usine", "Usine 4D (intérieur)", false, "Guide de l'investisseur"], ["bp5", "Business plan 5 ans", false, "Guide de l'investisseur"], ["financer", "Banques et financement", false, "Guide de l'investisseur"],
-  ["sim", "Simulateur", false, "Analyse"], ["form", "Votre montage", false, "Analyse"], ["stress", "Sensibilités & stress", false, "Analyse"], ["levier", "Effet de levier", false, "Analyse"],
+  ["sim", "Simulateur", false, "Analyse"], ["form", "Votre montage", false, "Analyse"], ["stress", "Sensibilités & stress", false, "Analyse"], ["levier", "Effet de levier", false, "Analyse"], ["crise", "Plan de crise", false, "Analyse"],
   ["mc", "Monte-Carlo", false, "Modèle avancé"], ["opt", "Optimiseur", true, "Modèle avancé"], ["live", "En direct", false, "Démonstration"],
-  ["compta", "Saisie des factures", false, "Comptabilité"], ["treso", "Trésorerie", false, "Pilotage & contrôle"], ["fx", "Taux de change", false, "Pilotage & contrôle"], ["cdg", "Contrôle de gestion", false, "Pilotage & contrôle"], ["ci", "Contrôle interne", false, "Pilotage & contrôle"], ["audit", "Audit interne", false, "Pilotage & contrôle"], ["agent", "Agent IA", false, "Contrôle & formation"], ["stage", "Stagiaires", false, "Contrôle & formation"], ["methode", "Méthode & formules", false, "Annexes"], ["data", "Power BI", true, "Annexes"]];
+  ["compta", "Saisie des factures", false, "Comptabilité"], ["erp", "Mini-ERP (achats → paiement)", false, "Comptabilité"], ["treso", "Trésorerie", false, "Pilotage & contrôle"], ["fx", "Taux de change", false, "Pilotage & contrôle"], ["cdg", "Contrôle de gestion", false, "Pilotage & contrôle"], ["cout", "Coût de revient d'un kit", false, "Pilotage & contrôle"], ["ci", "Contrôle interne", false, "Pilotage & contrôle"], ["audit", "Audit interne", false, "Pilotage & contrôle"], ["agent", "Agent IA", false, "Contrôle & formation"], ["stage", "Stagiaires", false, "Contrôle & formation"], ["methode", "Méthode & formules", false, "Annexes"], ["data", "Power BI", true, "Annexes"]];
 let current = "dash";
 function enterApp() {
   $("login").hidden = true; $("app").hidden = false; lastAct = Date.now(); logAudit("Connexion");
@@ -2335,7 +2399,7 @@ function show(id) {
   document.querySelectorAll("section.page").forEach((s) => { s.hidden = s.dataset.page !== id; });
   document.querySelectorAll("#tabs button").forEach((b) => { b.setAttribute("aria-selected", b.dataset.page === id); });
   try { localStorage.setItem("t2tab", id); } catch (e) {}
-  ({ dash: renderDash, projet: renderProjet, montage: renderMontage, oeuvre: renderOeuvre, methode: renderMethode, legal: renderLegal, daily: renderDaily, compta: initCompta, home: initHome, analyste: initAnalyste, treso: initTreso, formations: initFormations, fx: initFx, plan: initPlan, cdg: initCdg, ci: initCi, audit: initAudit, rh: initRh, chat: initChat, rapports: initRapports, agent: initAgent, stage: initStage, levier: renderLevier, sim: renderSim, form: renderForm, stress: renderStress, mc: initMc, opt: initOpt, live: initLive, data: renderData, syllabus: initSyllabus, juridique: initJuridique, terrain: initTerrain, carte: initCarte, usine: initUsine, bp5: initBp5, financer: initFinancer })[id]();
+  ({ dash: renderDash, projet: renderProjet, montage: renderMontage, oeuvre: renderOeuvre, methode: renderMethode, legal: renderLegal, daily: renderDaily, compta: initCompta, home: initHome, analyste: initAnalyste, treso: initTreso, formations: initFormations, fx: initFx, plan: initPlan, cdg: initCdg, ci: initCi, audit: initAudit, rh: initRh, chat: initChat, rapports: initRapports, agent: initAgent, stage: initStage, levier: renderLevier, crise: initCrise, cout: initCout, erp: initErp, sim: renderSim, form: renderForm, stress: renderStress, mc: initMc, opt: initOpt, live: initLive, data: renderData, syllabus: initSyllabus, juridique: initJuridique, terrain: initTerrain, carte: initCarte, usine: initUsine, bp5: initBp5, financer: initFinancer })[id]();
   rendered[id] = true;
   afterShow(id);
 }
@@ -6220,5 +6284,381 @@ function u4Loop() {
 const rerender = () => { if (!user) return; show(current); if (current === "opt") drawOpt(); if (current === "live" && liveMode === "film") filmFrame(11); };
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender); } catch (e) {}
 new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+// ---------- Plan de crise ----------
+const CR_LEVERS = [
+  ["price", "Hausse du prix de vente (renégociation, indexation)", 0, 5, 0.1, "%", 0.01],
+  ["materials", "Baisse du coût des matières (achats, rebuts)", 0, 10, 0.1, "%", -0.01],
+  ["volume", "Volumes supplémentaires (nouveau client)", 0, 15, 0.5, "%", 0.01],
+  ["capex_overrun", "Dépassement du CAPEX ramené à", 0, 20, 0.5, "%", 0.01],
+  ["delay_months", "Retard de mise en service ramené à", 0, 6, 0.5, " mois", 1],
+  ["rate", "Baisse du taux de la dette", 0, 1, 0.05, " pt", -0.01],
+  ["extra_equity2", "Apport supplémentaire de la maison mère", 0, 150, 5, " MDH", 1],
+];
+const CR_BASE = () => Object.assign({}, CASES["7. Combiné + mesures"]);
+let crInit = false;
+function crVals() {
+  const o = {}; CR_LEVERS.forEach(([k]) => { o[k] = +$("cr_" + k).value; }); return o;
+}
+function crShocks(v) {
+  const s = CR_BASE();
+  s.price = v.price / 100; s.materials = -v.materials / 100; s.volume = v.volume / 100;
+  s.capex_overrun = v.capex_overrun / 100; s.delay_months = v.delay_months; s.rate = -v.rate / 100;
+  s.extra_equity = 90 + v.extra_equity2;
+  return s;
+}
+function crDefaults() { return { price: 0, materials: 0, volume: 0, capex_overrun: 20, delay_months: 6, rate: 0, extra_equity2: 0 }; }
+function crSet(v) { CR_LEVERS.forEach(([k]) => { $("cr_" + k).value = v[k]; }); }
+function crStatus(k) {
+  const liq = k.minCash >= 0, cov = k.dscrMin >= 1.2 && k.levMax <= 3.5, val = k.npv >= 0;
+  return `<div style="display:flex;flex-wrap:wrap;gap:6px">${liq ? '<span class="pill ok">Liquidité sauvée</span>' : '<span class="pill ko">Trésorerie négative</span>'}`
+    + `${cov ? '<span class="pill ok">Covenants respectés</span>' : '<span class="pill ko">Covenants rompus</span>'}`
+    + `${val ? '<span class="pill ok">Valeur créée</span>' : '<span class="pill ko">Valeur détruite</span>'}</div>`;
+}
+function crCard(n, title, sub, k) {
+  return `<div class="panel scard"><div class="hd"><h3><span class="num2">${n}</span> ${title}</h3></div><p class="muted" style="margin:0;font-size:.88rem">${sub}</p>
+    <div class="kv"><span>VAN du projet</span><span>${fmt(k.npv, 1)} MDH</span><span>TRI des fonds propres</span><span>${pct(k.triEq, 1)}</span>
+    <span>DSCR minimum</span><span>${xx(k.dscrMin)}</span><span>Trésorerie minimale</span><span>${fmt(k.minCash, 1)} MDH</span><span>Dette nette / EBITDA max</span><span>${xx(k.levMax)}</span></div>${crStatus(k)}</div>`;
+}
+function crSolve(key, lo, hi) {
+  const base = CR_BASE(), f = (x) => run(S.B, Object.assign({}, base, { [key]: x })).kpi.npv;
+  const flo = f(lo), fhi = f(hi);
+  if (flo >= 0) return lo;
+  if ((flo >= 0) === (fhi >= 0)) return NaN;
+  let a = lo, b = hi;
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if ((f(m) >= 0) === (flo >= 0)) a = m; else b = m; }
+  return (a + b) / 2;
+}
+function initCrise() {
+  const c = COLS();
+  if (!crInit) {
+    crInit = true;
+    $("crCtrls").innerHTML = CR_LEVERS.map(([k, l, mn, mx, st, u]) => `<div class="rng"><div class="row"><label for="cr_${k}">${l}</label><output id="cr_${k}O"></output></div><input type="range" id="cr_${k}" min="${mn}" max="${mx}" step="${st}"></div>`).join("");
+    crSet(crDefaults());
+    CR_LEVERS.forEach(([k]) => $("cr_" + k).addEventListener("input", drawCrise));
+    $("crReset").addEventListener("click", () => { crSet(crDefaults()); drawCrise(); });
+    const kS = run(S.B, CASES["6. Stress combiné"]).kpi, kM = run(S.B, CASES["7. Combiné + mesures"]).kpi;
+    const seuils = [
+      ["Hausse du prix de vente", crSolve("price", 0, 0.10), (x) => "+" + pct(x, 1), "Clause d'indexation et renégociation annuelle avec les constructeurs"],
+      ["Baisse du coût des matières", crSolve("materials", 0, -0.20), (x) => pct(x, 1), "Appels d'offres sur les résines, broyage et recyclage des rebuts"],
+      ["Volumes supplémentaires", crSolve("volume", 0, 0.30), (x) => "+" + pct(x, 1), "Nomination sur un nouveau véhicule ou un second client"],
+      ["Dépassement du CAPEX limité à", crSolve("capex_overrun", 0.20, 0), (x) => pct(x, 1), "Contrat clé en main à prix forfaitaire et provision pour aléas"],
+      ["Retard limité à", crSolve("delay_months", 6, 0), (x) => fmt(x, 1) + " mois", "Pénalités de retard et planning de mise en service suivi chaque mois"],
+      ["Apport supplémentaire", NaN, () => "aucun montant", "Ne change pas la VAN : le financement ne rend pas l'usine plus rentable"],
+    ];
+    $("crSeuils").innerHTML = `<thead><tr><th class="wrap">Levier pris seul et moyen de l'obtenir</th><th>Effort nécessaire</th></tr></thead><tbody>`
+      + seuils.map(([l, v, f, h]) => `<tr><td class="wrap"><b>${l}</b><div class="muted" style="font-size:.84rem">${h}</div></td><td class="n">${isFinite(v) ? f(v) : l === "Apport supplémentaire" ? f() : "insuffisant seul"}</td></tr>`).join("") + "</tbody>";
+    $("crSteps").innerHTML = crCard(1, "Stress combiné", "CAPEX +20 % et mise en service retardée de 6 mois, sans réaction.", kS)
+      + crCard(2, "Mesures de financement", "Apport supplémentaire de 90 MDH, dette de réserve de 70 MDH, 25 MDH d'investissements reportés, différé allongé d'un an.", kM)
+      + `<div class="panel scard" id="crCard3"></div>`;
+  }
+  drawCrise();
+}
+function drawCrise() {
+  const c = COLS(), v = crVals();
+  CR_LEVERS.forEach(([k, , , , , u]) => { const x = v[k]; $("cr_" + k + "O").value = (k === "capex_overrun" || k === "delay_months" ? "" : x > 0 ? (k === "materials" || k === "rate" ? "−" : "+") : "") + fmt(x, k === "extra_equity2" ? 0 : 1) + u; });
+  const kC = run(S.B, CASES["1. Central"]).kpi, kS = run(S.B, CASES["6. Stress combiné"]).kpi, kM = run(S.B, CASES["7. Combiné + mesures"]).kpi;
+  const sh3 = crShocks(v), r3 = run(S.B, sh3), k3 = r3.kpi;
+  $("crCard3").innerHTML = `<div class="hd"><h3><span class="num2">3</span> Mesures opérationnelles</h3></div><p class="muted" style="margin:0;font-size:.88rem">Étape 2 plus les leviers choisis ci-dessous.</p>`
+    + `<div class="kv"><span>VAN du projet</span><span>${fmt(k3.npv, 1)} MDH</span><span>TRI des fonds propres</span><span>${pct(k3.triEq, 1)}</span>`
+    + `<span>DSCR minimum</span><span>${xx(k3.dscrMin)}</span><span>Trésorerie minimale</span><span>${fmt(k3.minCash, 1)} MDH</span><span>Dette nette / EBITDA max</span><span>${xx(k3.levMax)}</span></div>${crStatus(k3)}`;
+  const vd = $("crVerdict");
+  const saved = k3.minCash >= 0 && k3.dscrMin >= 1.2, value = k3.npv >= 0;
+  vd.className = "verdict " + (saved && value ? "ok" : saved ? "warn" : "ko");
+  vd.innerHTML = saved && value ? `<b>Plan complet.</b> La liquidité est sauvée (trésorerie minimale ${fmt(k3.minCash, 1)} MDH, DSCR ${xx(k3.dscrMin)}) et la rentabilité est restaurée : VAN ${fmt(k3.npv, 1)} MDH, TRI des fonds propres ${pct(k3.triEq, 1)}.`
+    : saved ? `<b>Liquidité sauvée, rentabilité non restaurée.</b> Les mesures de financement font passer la trésorerie minimale de ${fmt(kS.minCash, 1)} à ${fmt(k3.minCash, 1)} MDH et le DSCR de ${xx(kS.dscrMin)} à ${xx(k3.dscrMin)}, mais la VAN reste à ${fmt(k3.npv, 1)} MDH. Activez un levier opérationnel : un seul suffit (tableau ci-dessous).`
+    : `<b>Liquidité non sauvée.</b> Trésorerie minimale ${fmt(k3.minCash, 1)} MDH, DSCR ${xx(k3.dscrMin)} : les leviers choisis ne suffisent pas à passer la crise.`;
+  $("crTiles").innerHTML = tile("VAN du projet", fmt(k3.npv, 1) + " MDH", `central : ${fmt(kC.npv, 1)}`, k3.npv >= 0 ? "delta up" : "delta down")
+    + tile("TRI des fonds propres", pct(k3.triEq, 1), `central : ${pct(kC.triEq, 1)}`)
+    + tile("DSCR minimum", xx(k3.dscrMin), "covenant : 1,20x", k3.dscrMin >= 1.2 ? "delta up" : "delta down")
+    + tile("Trésorerie minimale", fmt(k3.minCash, 1) + " MDH", `stress seul : ${fmt(kS.minCash, 1)}`, k3.minCash >= 0 ? "delta up" : "delta down");
+  const stepsV = [["Cas<br>central", kC.npv], ["Stress<br>combiné", kS.npv - kC.npv], ["Mesures de<br>financement", kM.npv - kS.npv], ["Mesures<br>opérationnelles", k3.npv - kM.npv]];
+  plot("crWater", [{ type: "waterfall", orientation: "v", measure: ["absolute", "relative", "relative", "relative", "total"],
+    x: stepsV.map((s) => s[0]).concat(["Résultat<br>du plan"]), y: stepsV.map((s) => s[1]).concat([0]),
+    text: stepsV.map((s, i) => (i && s[1] >= 0 ? "+" : "") + fmt(s[1], 1)).concat([fmt(k3.npv, 1)]), textposition: "outside", cliponaxis: false,
+    increasing: { marker: { color: c.ok } }, decreasing: { marker: { color: c.ko } }, totals: { marker: { color: c.B } }, connector: { line: { color: c.line } } }],
+    { hovermode: "closest", showlegend: false, yaxis: { title: { text: "VAN (MDH)" }, gridcolor: c.line, color: c.muted, range: [Math.min(0, kS.npv, k3.npv) - 45, Math.max(kC.npv, k3.npv) + 35] }, xaxis: { tickangle: 0, color: c.muted }, margin: { l: 56, r: 16, t: 30, b: 60 } });
+  const tC = run(S.B, CASES["1. Central"]).table, tS = run(S.B, CASES["6. Stress combiné"]).table, tM = run(S.B, CASES["7. Combiné + mesures"]).table, t3 = r3.table;
+  plot("crCash", [
+    { type: "scatter", x: Y, y: tC.cash, name: "Central", line: { color: c.muted, dash: "dot" } },
+    { type: "scatter", x: Y, y: tS.cash, name: "Stress combiné", line: { color: c.ko, width: 2 } },
+    { type: "scatter", x: Y, y: tM.cash, name: "+ financement", line: { color: c.warn, width: 2 } },
+    { type: "scatter", x: Y, y: t3.cash, name: "+ opérationnel", line: { color: c.ok, width: 3 } }],
+    { shapes: [hline(0, c.ko), hline(40, c.muted, "dot")], yaxis: { title: { text: "MDH" }, gridcolor: c.line, color: c.muted } });
+  const base = CR_BASE(), bk = run(S.B, base).kpi;
+  const one = (o) => { const k = run(S.B, Object.assign({}, base, o)).kpi; return [k.npv - bk.npv, k.minCash - bk.minCash]; };
+  const sign = (x) => (x >= 0 ? "+" : "") + fmt(x, 1);
+  const rows = [
+    ["Apport de 90 MDH et dette de réserve de 70 MDH", "Financière", [kM.minCash - kS.minCash, null], "Maison mère, pool bancaire", "Engagements signés avec le crédit principal"],
+    ["25 MDH d'investissements reportés, différé allongé", "Financière", [null, null], "Direction industrielle, banques", "Déjà négocié (position de repli)"],
+    [`Prix de vente +${fmt(v.price, 1)} %`, "Opérationnelle", v.price ? one({ price: v.price / 100 }) : null, "Constructeurs automobiles", "Clause d'indexation matières dans les lettres de nomination"],
+    [`Matières −${fmt(v.materials, 1)} %`, "Opérationnelle", v.materials ? one({ materials: -v.materials / 100 }) : null, "Achats, fournisseurs de résines", "Mise en concurrence, recyclage des rebuts"],
+    [`Volumes +${fmt(v.volume, 1)} %`, "Opérationnelle", v.volume ? one({ volume: v.volume / 100 }) : null, "Direction commerciale", "Nouveau programme véhicule"],
+    [`Dépassement du CAPEX limité à ${fmt(v.capex_overrun, 1)} %`, "Opérationnelle", v.capex_overrun < 20 ? one({ capex_overrun: v.capex_overrun / 100 }) : null, "Constructeur de l'usine", "Contrat clé en main à prix forfaitaire"],
+    [`Retard limité à ${fmt(v.delay_months, 1)} mois`, "Opérationnelle", v.delay_months < 6 ? one({ delay_months: v.delay_months }) : null, "Chef de projet", "Pénalités de retard, suivi mensuel"],
+    [`Taux de la dette −${fmt(v.rate, 2)} pt`, "Financière", v.rate ? one({ rate: -v.rate / 100 }) : null, "Pool bancaire", "Garantie publique ou bonification"],
+    [`Apport supplémentaire de ${fmt(v.extra_equity2, 0)} MDH`, "Financière", v.extra_equity2 ? one({ extra_equity: 90 + v.extra_equity2 }) : null, "Maison mère", "Capacité d'apport limitée à 350 MDH"],
+  ];
+  $("crPlan").innerHTML = `<thead><tr><th class="wrap">Mesure</th><th>Nature</th><th>Effet sur la VAN</th><th>Effet sur la trésorerie min.</th><th class="wrap">Interlocuteur</th><th class="wrap">Condition</th></tr></thead><tbody>`
+    + rows.map(([m, n, e, i, cond], j) => {
+      const eff = j === 0 ? [null, kM.minCash - kS.minCash] : j === 1 ? [kM.npv - kS.npv, null] : e;
+      return `<tr${eff ? "" : ' style="opacity:.5"'}><td class="wrap">${m}</td><td>${n}</td><td class="n">${eff && eff[0] != null ? sign(eff[0]) + " MDH" : j === 0 ? "0 (financement)" : "—"}</td><td class="n">${eff && eff[1] != null ? sign(eff[1]) + " MDH" : "—"}</td><td class="wrap">${i}</td><td class="wrap">${cond}</td></tr>`;
+    }).join("") + "</tbody>";
+}
+
+// ---------- Coût de revient d'un kit ----------
+const CO_POSTS = [
+  ["mat", "Matières premières", "var", "Granulés de polypropylène, ABS, peintures (importés à 70 %)"],
+  ["mod", "Main-d'œuvre directe", "var", "Opérateurs et régleurs des presses"],
+  ["ene", "Énergie", "var", "Électricité des presses et du séchage"],
+  ["var5", "Autres coûts variables", "var", "Emballages, transport, consommables (5 % du CA)"],
+  ["pers", "Personnel indirect", "fix", "Encadrement, qualité, maintenance, fonctions support"],
+  ["oh", "Frais généraux", "fix", "Assurances, loyers, informatique, honoraires"],
+  ["mt", "Maintenance", "fix", "2 % de la valeur des équipements"],
+  ["dep", "Amortissements", "fix", "Bâtiments, machines et installations (hors crédit-bail)"],
+  ["rent", "Loyers de crédit-bail", "fix", "Presses et robots en crédit-bail (180 MDH)"],
+  ["int", "Frais financiers", "fix", "Intérêts de la dette bancaire"],
+];
+let coInit = false;
+function coModel(yi) {
+  const t = run(S.B, CASES["1. Central"]).table, v = t.vol[yi];
+  if (!(v > 0)) return null;
+  const m = 1e6 / v;
+  return { year: Y[yi], vol: v, price: t.price[yi],
+    mat: t.matU[yi] * (1 + t.oc[yi]), mod: t.dlU[yi] * (1 + t.oc[yi]), ene: t.eneU[yi], var5: 0.05 * t.price[yi],
+    pers: t.persI[yi] * m, oh: t.oh[yi] * m, mt: t.mt[yi] * m, dep: t.dep[yi] * m, rent: t.rents[yi] * m, int: t.interest[yi] * m };
+}
+function coSim(b, s) {
+  const o = { price: b.price * (1 + s.price / 100), vol: b.vol * (1 + s.vol / 100) };
+  CO_POSTS.forEach(([k, , nat]) => { o[k] = b[k] * (1 + s[k] / 100) * (nat === "fix" ? 1 / (1 + s.vol / 100) : 1); });
+  const sumOf = (f) => CO_POSTS.filter(f).reduce((a, [k]) => a + o[k], 0);
+  o.cv = sumOf(([, , n]) => n === "var");
+  o.cp = sumOf(([k]) => !["rent", "int"].includes(k));
+  o.cc = sumOf(() => true);
+  o.marge = o.price - o.cc;
+  o.fixTot = sumOf(([, , n]) => n === "fix") * o.vol;
+  o.pm = o.price > o.cv ? o.fixTot / (o.price - o.cv) : NaN;
+  return o;
+}
+function coVals() { const s = { price: +$("co_price").value, vol: +$("co_vol").value }; CO_POSTS.forEach(([k]) => { s[k] = +$("co_" + k).value; }); return s; }
+function coReset() { ["price", "vol"].concat(CO_POSTS.map((p) => p[0])).forEach((k) => { $("co_" + k).value = 0; }); }
+function initCout() {
+  if (!coInit) {
+    coInit = true;
+    const yrs = Y.filter((y, i) => run(S.B, CASES["1. Central"]).table.vol[i] > 0 && y >= 2029);
+    $("coYear").innerHTML = yrs.map((y) => `<option value="${y}"${y === 2032 ? " selected" : ""}>${y}${y === 2032 ? " (croisière)" : ""}</option>`).join("");
+    const r = (k, l, mn, mx, st) => `<div class="rng"><div class="row"><label for="co_${k}">${l}</label><output id="co_${k}O"></output></div><input type="range" id="co_${k}" min="${mn}" max="${mx}" step="${st}" value="0"></div>`;
+    $("coCtrls").innerHTML = `<h3>Prix et activité</h3>` + r("price", "Prix de vente", -10, 10, 0.5) + r("vol", "Volume produit", -30, 10, 1)
+      + `<h3>Coûts variables</h3>` + CO_POSTS.filter((p) => p[2] === "var").map(([k, l]) => r(k, l, -30, 30, 1)).join("")
+      + `<h3>Coûts fixes</h3>` + CO_POSTS.filter((p) => p[2] === "fix").map(([k, l]) => r(k, l, -30, 30, 1)).join("");
+    $("coCtrls").querySelectorAll("input").forEach((el) => el.addEventListener("input", drawCout));
+    $("coYear").addEventListener("change", drawCout);
+    $("coReset").addEventListener("click", () => { coReset(); drawCout(); });
+  }
+  drawCout();
+  drawCoutYears();
+}
+function drawCout() {
+  const c = COLS(), y = +$("coYear").value, yi = Y.indexOf(y), b = coModel(yi); if (!b) return;
+  const s = coVals(), o = coSim(b, s), z = coSim(b, Object.fromEntries(Object.keys(s).map((k) => [k, 0])));
+  Object.keys(s).forEach((k) => { $("co_" + k + "O").value = (s[k] > 0 ? "+" : "") + fmt(s[k], k === "price" ? 1 : 0) + " %"; });
+  const dh = (x) => fmt(x, 0) + " DH", mrg = o.marge / o.price;
+  $("coTiles").innerHTML = tile("Prix de vente", dh(o.price), `${fmt(o.vol / 1000, 0)} milliers de kits en ${y}`)
+    + tile("Coût variable", dh(o.cv), pct(o.cv / o.price, 1) + " du prix")
+    + tile("Coût de production", dh(o.cp), "variables + fixes industriels")
+    + tile("Coût complet", dh(o.cc), "+ crédit-bail et frais financiers")
+    + tile("Marge unitaire", dh(o.marge), pct(mrg, 1) + " du prix", o.marge >= 0 ? "delta up" : "delta down")
+    + tile("Point mort", isFinite(o.pm) ? fmt(o.pm / 1000, 0) + " k kits" : "n.d.", isFinite(o.pm) ? pct(o.pm / 500000, 0) + " de la capacité" : "");
+  const n = $("coNote"), d = o.marge - z.marge;
+  n.className = "verdict " + (o.marge < 0 ? "ko" : mrg < 0.05 ? "warn" : "ok");
+  n.innerHTML = (o.marge < 0 ? `<b>Kit vendu à perte.</b> ` : mrg < 0.05 ? `<b>Marge faible.</b> ` : `<b>Kit rentable.</b> `)
+    + `Chaque kit rapporte ${dh(o.marge)} après tous les coûts (${pct(mrg, 1)} du prix). Les matières pèsent ${pct(o.mat / o.price, 1)} du prix : c'est le poste qui décide de la rentabilité, d'où la clause d'indexation demandée aux constructeurs.`
+    + (Math.abs(d) > 0.5 ? ` Par rapport au modèle, la simulation ${d > 0 ? "gagne" : "perd"} ${dh(Math.abs(d))} par kit, soit ${fmt(Math.abs(d) * o.vol / 1e6, 1)} MDH sur l'année.` : "");
+  const ks = CO_POSTS.map((p) => p[0]);
+  plot("coWater", [{ type: "waterfall", orientation: "v", measure: ["absolute"].concat(ks.map(() => "relative"), ["total"]),
+    x: ["Prix"].concat(CO_POSTS.map((p) => p[1]), ["Marge"]), y: [o.price].concat(ks.map((k) => -o[k]), [0]),
+    text: [fmt(o.price, 0)].concat(ks.map((k) => "−" + fmt(o[k], 0)), [fmt(o.marge, 0)]), textposition: "outside",
+    increasing: { marker: { color: c.B } }, decreasing: { marker: { color: c.A } }, totals: { marker: { color: o.marge >= 0 ? c.ok : c.ko } }, connector: { line: { color: c.line } } }],
+    { hovermode: "closest", showlegend: false, yaxis: { title: { text: "DH par kit" }, gridcolor: c.line, color: c.muted }, xaxis: { tickangle: -35, color: c.muted }, margin: { l: 56, r: 16, t: 24, b: 110 } });
+  $("coTable").innerHTML = `<thead><tr><th class="wrap">Poste</th><th>Nature</th><th>Modèle</th><th>Simulé</th><th>% du prix</th><th class="wrap">Contenu</th></tr></thead><tbody>`
+    + `<tr class="hl"><td>Prix de vente</td><td>—</td><td class="n">${fmt(z.price, 0)}</td><td class="n">${fmt(o.price, 0)}</td><td class="n">100 %</td><td class="wrap">Prix d'un kit, baisse contractuelle de 0,5 % par an</td></tr>`
+    + CO_POSTS.map(([k, l, nat, why]) => `<tr><td class="wrap">${l}</td><td>${nat === "var" ? "Variable" : "Fixe"}</td><td class="n">${fmt(z[k], 0)}</td><td class="n">${fmt(o[k], 0)}</td><td class="n">${pct(o[k] / o.price, 1)}</td><td class="wrap">${why}</td></tr>`).join("")
+    + `<tr class="hl"><td><b>Coût complet</b></td><td></td><td class="n"><b>${fmt(z.cc, 0)}</b></td><td class="n"><b>${fmt(o.cc, 0)}</b></td><td class="n"><b>${pct(o.cc / o.price, 1)}</b></td><td></td></tr>`
+    + `<tr><td><b>Marge unitaire</b></td><td></td><td class="n"><b>${fmt(z.marge, 0)}</b></td><td class="n"><b>${fmt(o.marge, 0)}</b></td><td class="n"><b>${pct(o.marge / o.price, 1)}</b></td><td></td></tr></tbody>`;
+}
+function drawCoutYears() {
+  const c = COLS(), t = run(S.B, CASES["1. Central"]).table;
+  const idx = Y.map((y, i) => i).filter((i) => t.vol[i] > 0 && Y[i] >= 2029), z0 = Object.fromEntries(["price", "vol"].concat(CO_POSTS.map((p) => p[0])).map((k) => [k, 0]));
+  const sims = idx.map((i) => coSim(coModel(i), z0)), xs = idx.map((i) => String(Y[i]));
+  const pal = [c.A, c.X, c.warn, c.muted, c.C, c.B, c.gold, c.ink, c.ko, c.line];
+  plot("coYears", CO_POSTS.map(([k, l], j) => ({ type: "bar", x: xs, y: sims.map((s) => s[k]), name: l, marker: { color: pal[j % pal.length], opacity: j > 3 ? 0.75 : 1 } }))
+    .concat([{ type: "scatter", mode: "lines+markers", x: xs, y: sims.map((s) => s.price), name: "Prix de vente", line: { color: c.ok, width: 3 } }]),
+    { barmode: "stack", yaxis: { title: { text: "DH par kit" }, gridcolor: c.line, color: c.muted } });
+}
+
+// ---------- Mini-ERP : commande → réception → facture → validation → paiement ----------
+const ER_STEPS = [["commande", "Commande", "Achats"], ["recue", "Réception", "Magasin"], ["facturee", "Facture", "Comptabilité"], ["validee", "Validation", "Superviseur"], ["payee", "Paiement", "Trésorerie"], ["kpi", "Indicateurs", "Direction"]];
+const ER_ART = [["6121", "Matières premières"], ["6122", "Consommables"], ["6123", "Emballages"], ["6133", "Entretien et réparations"], ["6126", "Prestations"], ["2332", "Matériel et outillage (immobilisation)"]];
+let erInit = false, erDb = null, erRows = [], erFilter = "tout", erEdit = null;
+const canErp = () => !!user && !isAuditor() && user.role !== "lecteur";
+function erStepOf(o) {
+  if (o.statut === "payee") return "payee";
+  if (o.statut === "facturee") { const p = erPiece(o); const s = p ? (STATES[p.id] || "attente") : "attente"; return s === "validee" ? "validee" : "facturee"; }
+  return o.statut;
+}
+function erPiece(o) { return o.facture ? cpRows.find((p) => p.numero === o.facture.numero && p.tiers === o.fournisseur) : null; }
+async function erLoad() {
+  const st = await getStore(); erDb = null;
+  if (st.db) { try { const q = await st.db.collection("erp").limit(500).get(); erRows = q.docs.map((d) => Object.assign({ id: d.id }, d.data())); erDb = st.db; } catch (e) { erDb = null; } }
+  if (!erDb) erRows = lsGet("t2erp", []);
+  $("erStore").textContent = erDb ? "Commandes partagées entre les utilisateurs de cette page." : "Commandes enregistrées dans ce navigateur (hors de claude.ai, elles ne sont pas partagées).";
+}
+async function erPut(o) {
+  o.maj = new Date().toISOString();
+  if (erDb) { try { const { id, ...rest } = o; await erDb.doc("erp/" + id).set(JSON.parse(JSON.stringify(rest))); } catch (e) { erDb = null; } }
+  const i = erRows.findIndex((x) => x.id === o.id); if (i >= 0) erRows[i] = o; else erRows.unshift(o);
+  if (!erDb) lsSet("t2erp", erRows);
+}
+const erNum = () => { const y = new Date().getFullYear(); const n = erRows.filter((o) => (o.numero || "").startsWith(`BC-${y}-`)).length + 1; return `BC-${y}-${String(n).padStart(3, "0")}`; };
+async function initErp() {
+  if (!erInit) {
+    erInit = true;
+    $("erNew").addEventListener("click", () => erOpen("commande"));
+    $("erCancel").addEventListener("click", () => { $("erForm").hidden = true; erEdit = null; });
+    $("erSave").addEventListener("click", erSave);
+    $("erDemo").addEventListener("click", erDemo);
+    seg("erSeg", [["tout", "Toutes"], ["commande", "À réceptionner"], ["recue", "À facturer"], ["facturee", "À signer"], ["validee", "À payer"], ["payee", "Payées"]], "tout", (v) => { erFilter = v; drawErp(); });
+  }
+  $("erNew").hidden = $("erDemo").hidden = !canErp();
+  await connectStore(); await computeStates(); await erLoad(); drawErp();
+}
+function erField(id, label, type, val, extra = "") {
+  if (type === "select") return `<label class="f" for="${id}">${label}<select id="${id}">${extra}</select></label>`;
+  return `<label class="f" for="${id}">${label}<input type="${type}" id="${id}" value="${esc(val == null ? "" : val)}" ${extra}></label>`;
+}
+function erOpen(mode, o) {
+  erEdit = { mode, o }; const f = $("erFields"); $("erMsg").textContent = "";
+  if (mode === "commande") {
+    $("erFormT").textContent = "Nouvelle commande (bon de commande)";
+    f.innerHTML = erField("erNumero", "Numéro", "text", erNum()) + erField("erDate", "Date", "date", todayISO())
+      + erField("erFour", "Fournisseur", "text", "") + erField("erIce", "ICE du fournisseur (15 chiffres)", "text", "")
+      + erField("erArt", "Nature de l'achat", "select", null, ER_ART.map(([c, l]) => `<option value="${c}">${c} · ${l}</option>`).join(""))
+      + erField("erLib", "Désignation", "text", "") + erField("erQte", "Quantité", "number", "", 'min="0" step="any"')
+      + erField("erUnit", "Unité", "text", "kg") + erField("erPu", "Prix unitaire HT (MAD)", "number", "", 'min="0" step="any"')
+      + erField("erTaux", "TVA", "select", null, '<option value="0.2">20 %</option><option value="0.14">14 %</option><option value="0.1">10 %</option><option value="0">Exonéré</option>')
+      + erField("erDelai", "Délai de paiement (jours)", "number", "60", 'min="0" max="120"');
+  } else if (mode === "reception") {
+    $("erFormT").textContent = `Réception de ${o.numero} · ${o.fournisseur}`;
+    f.innerHTML = erField("erRDate", "Date de réception", "date", todayISO()) + erField("erRQte", `Quantité reçue (commandée : ${fmt(o.qte, 2)} ${esc(o.unite)})`, "number", o.qte, 'min="0" step="any"')
+      + erField("erRBl", "Numéro du bon de livraison", "text", "") + erField("erRQual", "Contrôle qualité", "select", null, '<option value="ok">Conforme</option><option value="reserve">Accepté avec réserve</option>');
+  } else {
+    const ht = r2((o.reception ? o.reception.qte : o.qte) * o.pu);
+    $("erFormT").textContent = `Facture de ${o.fournisseur} pour ${o.numero}`;
+    f.innerHTML = erField("erFNum", "Numéro de facture", "text", "") + erField("erFDate", "Date de facture", "date", todayISO())
+      + erField("erFHt", `Montant HT (attendu : ${mad(ht)} MAD)`, "number", ht, 'min="0" step="0.01"') + erField("erFTva", "TVA (MAD)", "number", r2(ht * o.taux), 'min="0" step="0.01"');
+  }
+  $("erForm").hidden = false; $("erForm").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+async function erSave() {
+  if (!erEdit || !canErp()) return;
+  const { mode, o } = erEdit, msg = $("erMsg"), by = user ? user.name : "";
+  if (mode === "commande") {
+    const d = { id: "bc" + Date.now(), numero: $("erNumero").value.trim(), date: $("erDate").value, fournisseur: $("erFour").value.trim(), ice: $("erIce").value.trim(),
+      compte: $("erArt").value, libelle: $("erLib").value.trim(), qte: parseFloat($("erQte").value), unite: $("erUnit").value.trim() || "u", pu: parseFloat($("erPu").value),
+      taux: parseFloat($("erTaux").value), delai: Math.min(120, Math.max(0, parseInt($("erDelai").value, 10) || 60)), statut: "commande", par: by, at: new Date().toISOString() };
+    if (!d.fournisseur || !d.libelle || !(d.qte > 0) || !(d.pu > 0) || !d.date) { msg.textContent = "Renseignez le fournisseur, la désignation, la quantité et le prix."; return; }
+    if (d.ice && !/^\d{15}$/.test(d.ice.replace(/\s/g, ""))) { msg.textContent = "L'ICE doit compter 15 chiffres."; return; }
+    await erPut(d); logAudit("Commande créée", `${d.numero} · ${d.fournisseur}`);
+  } else if (mode === "reception") {
+    const q = parseFloat($("erRQte").value); if (!(q >= 0)) { msg.textContent = "Indiquez la quantité reçue."; return; }
+    if (q > o.qte * 1.05) { msg.textContent = `Quantité reçue supérieure de plus de 5 % à la commande (${fmt(o.qte, 2)} ${o.unite}) : refusez l'excédent ou passez une commande complémentaire.`; return; }
+    o.reception = { date: $("erRDate").value || todayISO(), qte: q, bl: $("erRBl").value.trim(), qualite: $("erRQual").value, par: by }; o.statut = "recue";
+    await erPut(o); logAudit("Réception enregistrée", `${o.numero} · ${fmt(q, 2)} ${o.unite}`);
+  } else {
+    const num = $("erFNum").value.trim(), ht = parseFloat($("erFHt").value), tva = parseFloat($("erFTva").value) || 0, date = $("erFDate").value || todayISO();
+    if (!num || !(ht > 0)) { msg.textContent = "Indiquez le numéro et le montant de la facture."; return; }
+    const attendu = r2(o.reception.qte * o.pu), ecart = attendu ? (ht - attendu) / attendu : 0;
+    if (Math.abs(ecart) > 0.02 && !confirm(`Écart de ${pct(ecart, 1)} entre la facture (${mad(ht)} MAD) et la commande reçue (${mad(attendu)} MAD). Enregistrer quand même ? La facture sera signalée au superviseur.`)) return;
+    const ttc = r2(ht + tva), immo = isImmo(o.compte), lib = `${o.fournisseur} — facture ${num} (${o.numero})`;
+    const lines = [{ compte: o.compte, debit: r2(ht), credit: 0 }];
+    if (tva > 0) lines.push({ compte: immo ? "34551" : "34552", debit: r2(tva), credit: 0 });
+    lines.push({ compte: immo ? "4481" : "4411", debit: 0, credit: ttc });
+    const piece = { type: "achat", date, tiers: o.fournisseur, ice: o.ice || "", numero: num, nature: o.compte, ht: r2(ht), tva: r2(tva), ttc, reglement: "credit",
+      lines: lines.map((l) => Object.assign(l, { libelle: lib })), origine: o.numero, ecart: r2(ecart) };
+    if (!(await addPiece(piece))) { msg.textContent = "La facture n'a pas pu être enregistrée au journal."; return; }
+    o.facture = { numero: num, date, ht: r2(ht), tva: r2(tva), ttc, ecart: r2(ecart), par: by }; o.statut = "facturee";
+    await erPut(o); logAudit("Facture rapprochée et comptabilisée", `${num} · ${o.fournisseur}`); await computeStates();
+  }
+  $("erForm").hidden = true; erEdit = null; drawErp();
+}
+async function erPay(o) {
+  const p = erPiece(o); if (!p || !canFx()) return;
+  if ((STATES[p.id] || "attente") !== "validee") { alert("La facture doit d'abord être signée par le superviseur (Saisie des factures › Validation)."); return; }
+  await markPaid(p.id); o.paiement = { date: todayISO(), par: user ? user.name : "" }; o.statut = "payee";
+  await erPut(o); logAudit("Commande payée", `${o.numero} · ${o.fournisseur}`); await computeStates(); drawErp();
+}
+async function erDemo() {
+  if (!canErp()) return;
+  const y = new Date().getFullYear(), d0 = (n) => addDays(todayISO(), -n);
+  const ex = [
+    ["Fournisseur exemple A (granulés)", "6121", "Granulés de polypropylène chargé talc", 24000, "kg", 14.8, 0.2, d0(40)],
+    ["Fournisseur exemple B (peintures)", "6121", "Peinture et vernis pour pare-chocs", 1800, "l", 96, 0.2, d0(25)],
+    ["Fournisseur exemple C (emballages)", "6123", "Bacs de transport réutilisables", 600, "u", 185, 0.2, d0(12)],
+    ["Fournisseur exemple D (maintenance)", "6133", "Révision d'une presse de 1 500 t", 1, "u", 86000, 0.2, d0(3)],
+  ];
+  for (let i = 0; i < ex.length; i++) {
+    const [f, c, l, q, u, pu, t, d] = ex[i];
+    await erPut({ id: "bc" + (Date.now() + i), numero: `BC-${y}-D${i + 1}`, date: d, fournisseur: f, ice: "", compte: c, libelle: l, qte: q, unite: u, pu, taux: t, delai: 60, statut: "commande", par: "Exemple", at: new Date().toISOString(), demo: true });
+  }
+  logAudit("Exemple de commandes chargé", "mini-ERP"); drawErp();
+}
+function drawErp() {
+  const c = COLS(), rows = erRows.map((o) => Object.assign({ etape: erStepOf(o) }, o));
+  const cnt = Object.fromEntries(ER_STEPS.map(([k]) => [k, rows.filter((r) => r.etape === k).length]));
+  $("erFlow").innerHTML = ER_STEPS.map(([k, l, who], i) => `<li class="${k === "kpi" ? "ok" : cnt[k] ? "now" : ""}"><span class="dot2"></span><b>${i + 1}. ${l}</b><small class="muted">${who}</small><small>${k === "kpi" ? "en direct" : cnt[k] + " commande(s)"}</small></li>`).join("");
+  const ttcOf = (o) => (o.facture ? o.facture.ttc : (o.reception ? o.reception.qte : o.qte) * o.pu * (1 + o.taux));
+  const sumOf = (f) => rows.filter(f).reduce((a, o) => a + ttcOf(o), 0);
+  const engage = sumOf((o) => !o.facture), dette = sumOf((o) => o.facture && o.etape !== "payee"), paye = sumOf((o) => o.etape === "payee");
+  const late = rows.filter((o) => o.facture && o.etape !== "payee" && (Date.now() - new Date(o.facture.date)) / 864e5 > (o.delai || 60));
+  const ecarts = rows.filter((o) => o.facture && Math.abs(o.facture.ecart) > 0.02);
+  const recus = rows.filter((o) => o.reception), partiel = recus.filter((o) => o.reception.qte < o.qte - 1e-9);
+  $("erTiles").innerHTML = tile("Engagé non facturé", mad(engage) + " MAD", `${rows.filter((o) => !o.facture).length} commande(s)`)
+    + tile("Dettes fournisseurs", mad(dette) + " MAD", "factures non payées") + tile("Payé", mad(paye) + " MAD", `${cnt.payee} commande(s)`)
+    + tile("Factures hors délai", String(late.length), "loi 69-21 : 60 jours", late.length ? "delta down" : "delta up")
+    + tile("Taux de service", recus.length ? pct(1 - partiel.length / recus.length, 0) : "n.d.", "réceptions complètes");
+  const list = rows.filter((o) => erFilter === "tout" || o.etape === erFilter).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const lab = Object.fromEntries(ER_STEPS.map(([k, l]) => [k, l]));
+  const pillOf = (e) => `<span class="pill ${e === "payee" ? "ok" : e === "commande" ? "warn" : "gold"}">${{ commande: "À réceptionner", recue: "À facturer", facturee: "À signer", validee: "À payer", payee: "Payée" }[e] || lab[e]}</span>`;
+  $("erTable").innerHTML = list.length ? `<thead><tr><th>Commande</th><th class="wrap">Fournisseur et article</th><th>Quantité</th><th>Montant TTC</th><th>Étape</th><th class="wrap">Suivi</th><th></th></tr></thead><tbody>`
+    + list.map((o) => {
+      const act = !canErp() ? "" : o.etape === "commande" ? `<button class="btn" data-er="rec" data-id="${o.id}">Réceptionner</button>`
+        : o.etape === "recue" ? `<button class="btn" data-er="fac" data-id="${o.id}">Saisir la facture</button>`
+          : o.etape === "facturee" ? `<button class="btn" data-er="val">Faire signer</button>`
+            : o.etape === "validee" && canFx() ? `<button class="btn primary" data-er="pay" data-id="${o.id}">Payer</button>` : "";
+      const suivi = [o.reception ? `Reçu le ${o.reception.date} : ${fmt(o.reception.qte, 2)} ${esc(o.unite)}${o.reception.qte < o.qte - 1e-9 ? " (partiel)" : ""}${o.reception.qualite === "reserve" ? ", avec réserve" : ""}` : "",
+        o.facture ? `Facture ${esc(o.facture.numero)} du ${o.facture.date}${Math.abs(o.facture.ecart) > 0.02 ? ` · <span class="sev ko">écart ${pct(o.facture.ecart, 1)}</span>` : ' · <span class="sev ok">rapprochée</span>'}` : "",
+        o.paiement ? `Payée le ${o.paiement.date}` : o.facture ? `Échéance ${addDays(o.facture.date, o.delai || 60)}` : ""].filter(Boolean).join("<br>");
+      return `<tr><td class="n">${esc(o.numero)}<div class="muted" style="font-size:.8rem">${esc(o.date)}</div></td><td class="wrap"><b>${esc(o.fournisseur)}</b><div class="muted" style="font-size:.84rem">${esc(o.compte)} · ${esc(o.libelle)}</div></td>`
+        + `<td class="n">${fmt(o.qte, 2)} ${esc(o.unite)}</td><td class="n">${mad(ttcOf(o))}</td><td>${pillOf(o.etape)}</td><td class="wrap" style="font-size:.84rem">${suivi || "—"}</td><td>${act}</td></tr>`;
+    }).join("") + "</tbody>"
+    : `<tbody><tr><td><div class="empty"><b>Aucune commande</b><span>Créez une commande ou chargez l'exemple pour parcourir le circuit complet.</span></div></td></tr></tbody>`;
+  $("erTable").querySelectorAll("[data-er]").forEach((b) => b.addEventListener("click", () => {
+    const o = erRows.find((x) => x.id === b.dataset.id), a = b.dataset.er;
+    if (a === "rec") erOpen("reception", o); else if (a === "fac") erOpen("facture", o); else if (a === "pay") erPay(o); else show("compta");
+  }));
+  const checks = [];
+  if (ecarts.length) checks.push(["ko", `${ecarts.length} facture(s) avec un écart de plus de 2 % par rapport à la commande reçue`, "Rapprochement commande · réception · facture"]);
+  if (late.length) checks.push(["ko", `${late.length} facture(s) au-delà du délai convenu`, "Loi 69-21 : 60 jours, 120 au plus par accord ; amende de retard"]);
+  if (partiel.length) checks.push(["warn", `${partiel.length} réception(s) partielle(s) : seule la quantité reçue est facturable`, "Contrôle du magasin"]);
+  const noIce = rows.filter((o) => !o.ice && !o.demo); if (noIce.length) checks.push(["warn", `${noIce.length} commande(s) sans ICE du fournisseur`, "Mention obligatoire sur la facture (CGI art. 145)"]);
+  const sepa = rows.filter((o) => o.reception && o.facture && o.par && o.reception.par === o.facture.par && o.par === o.reception.par);
+  if (sepa.length) checks.push(["warn", `${sepa.length} commande(s) commandée(s), réceptionnée(s) et facturée(s) par la même personne`, "Séparation des tâches (contrôle interne)"]);
+  if (!checks.length) checks.push(["ok", rows.length ? "Aucune anomalie : chaque facture correspond à une commande reçue." : "Les contrôles s'afficheront dès la première commande.", "Rapprochement à trois voies"]);
+  $("erChecks").innerHTML = checks.map(([s, t, r]) => `<div><span><span class="sev ${s}">${s === "ko" ? "Alerte" : s === "warn" ? "À vérifier" : "Conforme"}</span> ${t}</span><span class="muted" style="font-size:.82rem">${r}</span></div>`).join("");
+  const steps = ER_STEPS.filter(([k]) => k !== "kpi");
+  plot("erChart", [{ type: "bar", x: steps.map(([, l]) => l), y: steps.map(([k]) => rows.filter((o) => o.etape === k).reduce((a, o) => a + ttcOf(o), 0)), marker: { color: [c.warn, c.A, c.X, c.B, c.ok] },
+    text: steps.map(([k]) => cnt[k] + " cmd"), textposition: "outside" }], { hovermode: "closest", showlegend: false, yaxis: { title: { text: "MAD TTC" }, gridcolor: c.line, color: c.muted } });
+}
+
 })();
 </script></body></html>
