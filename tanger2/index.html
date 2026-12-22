@@ -1285,6 +1285,7 @@ table.dl td:last-child{font-weight:600}
       <div class="lead"><div><span class="eyebrow">Comptabilité</span><h2>Mini-ERP : de la <em class="g">commande</em> au paiement</h2>
         <p>Un seul circuit relie les départements : l'achat passe la commande, le magasin la réceptionne, la comptabilité saisit la facture (l'écriture part au journal), le superviseur la signe, la trésorerie la paie. Chaque étape met à jour les indicateurs.</p></div>
         <div class="toolbar"><button class="btn primary" type="button" id="erNew">Nouvelle commande</button><button class="btn" type="button" id="erDemo">Charger un exemple</button></div></div>
+      <div class="panel" style="padding:14px 20px"><div class="toolbar" style="align-items:end"><label class="f" for="erAcc">Compte bancaire débité au paiement<select id="erAcc"></select></label><span class="muted" id="erAccInfo" style="font-size:.86rem"></span></div></div>
       <ol class="stepper" id="erFlow" style="grid-template-columns:repeat(6,minmax(0,1fr))"></ol>
       <div class="tiles" id="erTiles"></div>
       <div class="panel" id="erForm" hidden><h3 id="erFormT">Nouvelle commande</h3>
@@ -1470,6 +1471,7 @@ table.dl td:last-child{font-weight:600}
       <div class="grid2">
         <div class="panel"><div class="lead"><h3>Échéancier des factures</h3>
           <label class="f" for="trHor" style="min-width:160px">Horizon<select id="trHor"><option value="30">30 jours</option><option value="60">60 jours</option><option value="91" selected>13 semaines</option></select></label></div>
+          <label class="f" for="trPayAcc" style="max-width:420px">Compte bancaire mouvementé au paiement<select id="trPayAcc"></select></label>
           <div class="tablewrap"><table id="trDue"></table></div></div>
         <div class="panel"><h3>Flux prévus hors factures</h3><div class="rplist" id="trFlows"></div>
           <p class="muted" style="font-size:.84rem;margin:0">Salaires, échéances d'emprunt, TVA, loyers, apports en capital… Un flux mensuel se répète chaque mois à la même date.</p></div>
@@ -2086,7 +2088,8 @@ const T2 = (() => {
     const matU = kidx.map(i => 2188 * Math.pow(0.995, i) * (1 + s.materials));
     const eneU = kidx.map(i => 115 * Math.pow(1.02, i) * (1 + s.energy));
     const dlU = kidx.map(i => 108 * Math.pow(1.015, i));
-    const vol = U.avg.map(u => cap * u * vf);
+    const vol = U.avg.map((u, k) => Math.min(cap * u * vf, cap * U.frac[k]));
+    const capped = U.avg.map((u, k) => cap * u * vf > cap * U.frac[k] + 1e-6);
     const ca = vol.map((v, k) => v * price[k] / 1e6);
     const varc = vol.map((v, k) => (v * matU[k] * (1 + U.oc[k]) + v * eneU[k] + v * dlU[k] * (1 + U.oc[k])) / 1e6 + 0.05 * ca[k]);
     const fcoef = frac.map((f, k) => f + 0.7 * Math.max(U.fracPlan[k] - f, 0));
@@ -2254,7 +2257,7 @@ const T2 = (() => {
       table: { year: YEARS, vol, ca, varc, fixed, ebitda, rents, interest, tax: taxCo, net, bfr, dbfr, capex: capexTot,
         fcff, cfads, service, dscr, debtBal, leaseBal, brBal, cash, netDebt, lev, eqIn, div, primeY,
         capexInit, renew, debtDraw, principal, leaseY, brDraw, brRep, feesY,
-        margin: ebitda.map((e, k) => ca[k] > 0 ? e / ca[k] : 0), price, matU, eneU, dlU, oc: U.oc, persI, oh: ohF, mt: mtF, dep: depCo },
+        margin: ebitda.map((e, k) => ca[k] > 0 ? e / ca[k] : 0), price, matU, eneU, dlU, oc: U.oc, persI, oh: ohF, mt: mtF, dep: depCo, frac: U.frac, util: vol.map((v) => v / cap), capped },
       kpi: { need: sum(capexInit) + bfr[1] + reserve + fees + sum(idc), wacc, ke, betaL, npv, tri, triEq,
         dscrMin, dscrAvg, levMax, minCash, gap, dilution: Math.max(0, (E - EQ_CAP) / E), tv, breakeven,
         ebitda32: ebitda[k32], ca32: ca[k32], prime,
@@ -3540,7 +3543,7 @@ function fraudChecks(p, all) {
     const tot = month.reduce((s, q) => s + (+q.ttc || 0), 0);
     if (month.length >= 3 && tot >= SEUIL2) add("warn", `${month.length} factures de ce fournisseur ce mois-ci, chacune sous le seuil, ${mad(tot)} MAD au total : fractionnement possible.`, "Contrôle interne");
     if (ttc >= 100000 && !others.some((q) => norm(q.tiers) === norm(p.tiers) && (q.date || "") < (p.date || ""))) add("warn", "Premier achat chez ce fournisseur pour un montant important : vérifier son existence (ICE, RC, RIB).", "");
-    if (p.reglement === "credit" && !p.paye && p.date && (Date.now() - new Date(p.date)) / 864e5 > 60 && (STATES[p.id] || "") !== "rejetee") add("warn", "Facture fournisseur à crédit de plus de 60 jours : vérifier qu'elle est payée.", "Loi 69-21 (60 jours, 120 au plus)");
+    if (p.reglement === "credit" && !p.paye && p.date && (Date.now() - new Date(p.date)) / 864e5 > Math.min(120, +p.delai || 60) && (STATES[p.id] || "") !== "rejetee") add("warn", `Facture fournisseur à crédit au-delà du délai convenu (${Math.min(120, +p.delai || 60)} jours) : vérifier qu'elle est payée.`, "Loi 69-21 (60 jours, 120 au plus)");
   }
   if (p.type === "vente" && p.nature === "7122" && tva > 0) add("warn", "Vente à l'export avec TVA : en principe exonérée.", "CGI art. 92-I");
   return F;
@@ -5031,7 +5034,7 @@ const addDays = (iso, n) => { const d = new Date(iso + "T12:00"); d.setDate(d.ge
 const mondayOf = (d) => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const toMad = (a) => { const s = +a.solde || 0; if (a.devise === "MAD" || !a.devise) return s; const r = fxRate("bam", "ref", a.devise); return r ? s * r : null; };
 const isOpen = (p) => p.reglement === "credit" && !p.paye && !["rejetee", "alteree"].includes(STATES[p.id] || "");
-const dueOf = (p) => addDays(p.date || todayISO(), 60);
+const dueOf = (p) => addDays(p.date || todayISO(), Math.min(120, +p.delai || 60));
 async function watchTreso() {
   if (trWatch) return; trWatch = true; const st = await getStore();
   if (st.db) {
@@ -5087,6 +5090,7 @@ function renderTreso() {
     + `<tr><td class="wrap">− Décaissements</td>${weeks.map((w) => `<td class="n">${w.out ? fmt(w.out / 1000, 0) : "–"}</td>`).join("")}</tr>`
     + `<tr class="hl"><td class="wrap"><b>Trésorerie fin (k MAD)</b></td>${weeks.map((w) => `<td class="n"><b><span class="${w.end < seuil ? "ecart ko" : ""}">${fmt(w.end / 1000, 0)}</span></b></td>`).join("")}</tr></tbody>`;
   // échéancier
+  if ($("trPayAcc")) { const pv = $("trPayAcc").value; $("trPayAcc").innerHTML = accOptions(pv); }
   const h = parseInt($("trHor").value) || 91, due = trItems(h).filter((x) => x.p);
   $("trDue").innerHTML = due.length ? `<thead><tr><th>Échéance</th><th class="wrap">Pièce</th><th>Montant (MAD)</th><th></th></tr></thead><tbody>`
     + due.map((x) => `<tr><td class="n">${x.late ? `<span class="pill ko">échue le ${esc(dday(x.due))}</span>` : esc(dday(x.due))}</td><td class="wrap">${esc(x.lib)}<div class="muted" style="font-size:.78rem">${x.kind}</div></td>
@@ -5126,10 +5130,21 @@ async function saveTr() {
     catch (e) { $("trMsg").textContent = "Enregistrement refusé : droits insuffisants sur cette page."; }
   }
 }
-async function markPaid(id) {
-  const p = cpRows.find((x) => x.id === id); if (!p || !canFx()) return;
-  try { await updatePiece(id, { paye: { date: todayISO(), par: (myFiche && myFiche.nom) || user.name } }); logAudit(p.type === "vente" ? "Facture encaissée" : "Facture payée", `${p.numero} · ${p.tiers}`); } catch (e) {}
-  if (!cpDb) renderTreso();
+async function markPaid(id, accId) {
+  const p = cpRows.find((x) => x.id === id); if (!p || !canFx()) return false;
+  if (p.paye) { alert(`Pièce ${p.numero} déjà réglée le ${p.paye.date} : pas de double paiement.`); return false; }
+  if (p.type !== "vente" && (STATES[p.id] || "attente") !== "validee") { alert("Facture fournisseur non signée : elle doit être validée par le superviseur avant d'être payée (Saisie des factures › Validation)."); return false; }
+  accId = accId || ($("trPayAcc") ? $("trPayAcc").value : "");
+  if (!accId || !accounts[accId]) { alert("Choisissez le compte bancaire à mouvementer. S'il n'y en a pas, saisissez d'abord un compte dans Trésorerie."); return false; }
+  const amt = (+p.ttc || 0) * (p.type === "vente" ? 1 : -1), lib = `${p.numero} · ${p.tiers}`, bank = accounts[accId].banque || accId;
+  let moved;
+  try { moved = await moveAccount(accId, amt, lib); }
+  catch (e) { alert(e && e.message === "taux" ? "Pas de cours Bank Al-Maghrib pour la devise de ce compte : choisissez un compte en dirhams." : "Le solde du compte n'a pas pu être mis à jour (droits insuffisants ?)."); return false; }
+  try { await updatePiece(id, { paye: { date: todayISO(), par: (myFiche && myFiche.nom) || user.name, compte: accId } }); }
+  catch (e) { try { await moveAccount(accId, -amt, "Annulation " + lib); } catch (e2) {} alert("Le paiement n'a pas pu être enregistré : le compte a été remis à son solde initial."); return false; }
+  logAudit(p.type === "vente" ? "Facture encaissée" : "Facture payée", `${lib} · ${bank} ${moved >= 0 ? "+" : ""}${mad(moved)}`);
+  if (!cpDb) renderTreso(); else if (current === "treso") renderTreso();
+  return true;
 }
 async function delFlow(id) {
   const st = await getStore();
@@ -6359,6 +6374,7 @@ function drawCrise() {
   CR_LEVERS.forEach(([k, , , , , u]) => { const x = v[k]; $("cr_" + k + "O").value = (k === "capex_overrun" || k === "delay_months" ? "" : x > 0 ? (k === "materials" || k === "rate" ? "−" : "+") : "") + fmt(x, k === "extra_equity2" ? 0 : 1) + u; });
   const kC = run(S.B, CASES["1. Central"]).kpi, kS = run(S.B, CASES["6. Stress combiné"]).kpi, kM = run(S.B, CASES["7. Combiné + mesures"]).kpi;
   const sh3 = crShocks(v), r3 = run(S.B, sh3), k3 = r3.kpi;
+  if (r3.table.capped.some(Boolean)) $("cr_volumeO").value += " · plafonné à 500 000 kits";
   $("crCard3").innerHTML = `<div class="hd"><h3><span class="num2">3</span> Mesures opérationnelles</h3></div><p class="muted" style="margin:0;font-size:.88rem">Étape 2 plus les leviers choisis ci-dessous.</p>`
     + `<div class="kv"><span>VAN du projet</span><span>${fmt(k3.npv, 1)} MDH</span><span>TRI des fonds propres</span><span>${pct(k3.triEq, 1)}</span>`
     + `<span>DSCR minimum</span><span>${xx(k3.dscrMin)}</span><span>Trésorerie minimale</span><span>${fmt(k3.minCash, 1)} MDH</span><span>Dette nette / EBITDA max</span><span>${xx(k3.levMax)}</span></div>${crStatus(k3)}`;
@@ -6424,13 +6440,15 @@ function coModel(yi) {
   const t = run(S.B, CASES["1. Central"]).table, v = t.vol[yi];
   if (!(v > 0)) return null;
   const m = 1e6 / v;
-  return { year: Y[yi], vol: v, price: t.price[yi],
+  return { year: Y[yi], vol: v, frac: t.frac[yi], price: t.price[yi],
     mat: t.matU[yi] * (1 + t.oc[yi]), mod: t.dlU[yi] * (1 + t.oc[yi]), ene: t.eneU[yi], var5: 0.05 * t.price[yi],
     pers: t.persI[yi] * m, oh: t.oh[yi] * m, mt: t.mt[yi] * m, dep: t.dep[yi] * m, rent: t.rents[yi] * m, int: t.interest[yi] * m };
 }
 function coSim(b, s) {
-  const o = { price: b.price * (1 + s.price / 100), vol: b.vol * (1 + s.vol / 100) };
-  CO_POSTS.forEach(([k, , nat]) => { o[k] = b[k] * (1 + s[k] / 100) * (nat === "fix" ? 1 / (1 + s.vol / 100) : 1); });
+  const want = b.vol * (1 + s.vol / 100), capY = 500000 * (b.frac || 1);
+  const o = { price: b.price * (1 + s.price / 100), vol: Math.min(want, capY), capped: want > capY + 1 };
+  const vr = o.vol / b.vol;
+  CO_POSTS.forEach(([k, , nat]) => { o[k] = b[k] * (1 + s[k] / 100) * (nat === "fix" ? 1 / vr : 1); });
   const sumOf = (f) => CO_POSTS.filter(f).reduce((a, [k]) => a + o[k], 0);
   o.cv = sumOf(([, , n]) => n === "var");
   o.cp = sumOf(([k]) => !["rent", "int"].includes(k));
@@ -6463,7 +6481,7 @@ function drawCout() {
   const s = coVals(), o = coSim(b, s), z = coSim(b, Object.fromEntries(Object.keys(s).map((k) => [k, 0])));
   Object.keys(s).forEach((k) => { $("co_" + k + "O").value = (s[k] > 0 ? "+" : "") + fmt(s[k], k === "price" ? 1 : 0) + " %"; });
   const dh = (x) => fmt(x, 0) + " DH", mrg = o.marge / o.price;
-  $("coTiles").innerHTML = tile("Prix de vente", dh(o.price), `${fmt(o.vol / 1000, 0)} milliers de kits en ${y}`)
+  $("coTiles").innerHTML = tile("Prix de vente", dh(o.price), `${fmt(o.vol / 1000, 0)} milliers de kits en ${y}${o.capped ? " (plafonné à la capacité)" : ""}`)
     + tile("Coût variable", dh(o.cv), pct(o.cv / o.price, 1) + " du prix")
     + tile("Coût de production", dh(o.cp), "variables + fixes industriels")
     + tile("Coût complet", dh(o.cc), "+ crédit-bail et frais financiers")
@@ -6473,6 +6491,7 @@ function drawCout() {
   n.className = "verdict " + (o.marge < 0 ? "ko" : mrg < 0.05 ? "warn" : "ok");
   n.innerHTML = (o.marge < 0 ? `<b>Kit vendu à perte.</b> ` : mrg < 0.05 ? `<b>Marge faible.</b> ` : `<b>Kit rentable.</b> `)
     + `Chaque kit rapporte ${dh(o.marge)} après tous les coûts (${pct(mrg, 1)} du prix). Les matières pèsent ${pct(o.mat / o.price, 1)} du prix : c'est le poste qui décide de la rentabilité, d'où la clause d'indexation demandée aux constructeurs.`
+    + (o.capped ? ` <b>Capacité atteinte :</b> l'usine produit au plus 500 000 kits par an ; au-delà, il faudrait une extension (nouvelles presses), donc un nouvel investissement.` : "")
     + (Math.abs(d) > 0.5 ? ` Par rapport au modèle, la simulation ${d > 0 ? "gagne" : "perd"} ${dh(Math.abs(d))} par kit, soit ${fmt(Math.abs(d) * o.vol / 1e6, 1)} MDH sur l'année.` : "");
   const ks = CO_POSTS.map((p) => p[0]);
   plot("coWater", [{ type: "waterfall", orientation: "v", measure: ["absolute"].concat(ks.map(() => "relative"), ["total"]),
@@ -6503,7 +6522,7 @@ let erInit = false, erDb = null, erRows = [], erFilter = "tout", erEdit = null;
 const canErp = () => !!user && !isAuditor() && user.role !== "lecteur";
 function erStepOf(o) {
   if (o.statut === "payee") return "payee";
-  if (o.statut === "facturee") { const p = erPiece(o); const s = p ? (STATES[p.id] || "attente") : "attente"; return s === "validee" ? "validee" : "facturee"; }
+  if (o.statut === "facturee") { const p = erPiece(o); if (p && p.paye) return "payee"; const s = p ? (STATES[p.id] || "attente") : "attente"; return s === "validee" ? "validee" : "facturee"; }
   return o.statut;
 }
 function erPiece(o) { return o.facture ? cpRows.find((p) => p.numero === o.facture.numero && p.tiers === o.fournisseur) : null; }
@@ -6520,6 +6539,16 @@ async function erPut(o) {
   if (!erDb) lsSet("t2erp", erRows);
 }
 const erNum = () => { const y = new Date().getFullYear(); const n = erRows.filter((o) => (o.numero || "").startsWith(`BC-${y}-`)).length + 1; return `BC-${y}-${String(n).padStart(3, "0")}`; };
+// Séparation des tâches : chaque étape doit être faite par un autre compte que les étapes précédentes.
+const erMe = () => Object.keys(USERS).find((k) => USERS[k] === user) || "";
+async function erUid() { try { const st = await getStore(); return st.uid || ""; } catch (e) { return ""; } }
+const ER_ROLE = { commande: "la commande", reception: "la réception", facture: "la comptabilisation", paiement: "le paiement" };
+function erActors(o) { return [["commande", o.parId], ["reception", o.reception && o.reception.parId], ["facture", o.facture && o.facture.parId]].filter((x) => x[1]); }
+function erSepCheck(o, step) {
+  const me = erMe(), prior = { reception: ["commande"], facture: ["commande", "reception"], paiement: ["facture"] }[step] || [];
+  const hit = erActors(o).find(([k, id]) => prior.includes(k) && id === me);
+  return hit ? `Séparation des tâches : vous avez déjà fait ${ER_ROLE[hit[0]]} de ${o.numero} avec ce compte. Cette étape (${ER_ROLE[step]}) revient à une autre personne : connectez-vous avec un autre compte.` : "";
+}
 async function initErp() {
   if (!erInit) {
     erInit = true;
@@ -6530,7 +6559,7 @@ async function initErp() {
     seg("erSeg", [["tout", "Toutes"], ["commande", "À réceptionner"], ["recue", "À facturer"], ["facturee", "À signer"], ["validee", "À payer"], ["payee", "Payées"]], "tout", (v) => { erFilter = v; drawErp(); });
   }
   $("erNew").hidden = $("erDemo").hidden = !canErp();
-  await connectStore(); await computeStates(); await erLoad(); drawErp();
+  await connectStore(); await computeStates(); await watchFx(); await watchTreso(); await erLoad(); drawErp();
 }
 function erField(id, label, type, val, extra = "") {
   if (type === "select") return `<label class="f" for="${id}">${label}<select id="${id}">${extra}</select></label>`;
@@ -6565,16 +6594,18 @@ async function erSave() {
   if (mode === "commande") {
     const d = { id: "bc" + Date.now(), numero: $("erNumero").value.trim(), date: $("erDate").value, fournisseur: $("erFour").value.trim(), ice: $("erIce").value.trim(),
       compte: $("erArt").value, libelle: $("erLib").value.trim(), qte: parseFloat($("erQte").value), unite: $("erUnit").value.trim() || "u", pu: parseFloat($("erPu").value),
-      taux: parseFloat($("erTaux").value), delai: Math.min(120, Math.max(0, parseInt($("erDelai").value, 10) || 60)), statut: "commande", par: by, at: new Date().toISOString() };
+      taux: parseFloat($("erTaux").value), delai: Math.min(120, Math.max(0, parseInt($("erDelai").value, 10) || 60)), statut: "commande", par: by, parId: erMe(), uid: await erUid(), at: new Date().toISOString() };
     if (!d.fournisseur || !d.libelle || !(d.qte > 0) || !(d.pu > 0) || !d.date) { msg.textContent = "Renseignez le fournisseur, la désignation, la quantité et le prix."; return; }
     if (d.ice && !/^\d{15}$/.test(d.ice.replace(/\s/g, ""))) { msg.textContent = "L'ICE doit compter 15 chiffres."; return; }
     await erPut(d); logAudit("Commande créée", `${d.numero} · ${d.fournisseur}`);
   } else if (mode === "reception") {
+    const sep = erSepCheck(o, "reception"); if (sep) { msg.textContent = sep; return; }
     const q = parseFloat($("erRQte").value); if (!(q >= 0)) { msg.textContent = "Indiquez la quantité reçue."; return; }
     if (q > o.qte * 1.05) { msg.textContent = `Quantité reçue supérieure de plus de 5 % à la commande (${fmt(o.qte, 2)} ${o.unite}) : refusez l'excédent ou passez une commande complémentaire.`; return; }
-    o.reception = { date: $("erRDate").value || todayISO(), qte: q, bl: $("erRBl").value.trim(), qualite: $("erRQual").value, par: by }; o.statut = "recue";
+    o.reception = { date: $("erRDate").value || todayISO(), qte: q, bl: $("erRBl").value.trim(), qualite: $("erRQual").value, par: by, parId: erMe(), uid: await erUid() }; o.statut = "recue";
     await erPut(o); logAudit("Réception enregistrée", `${o.numero} · ${fmt(q, 2)} ${o.unite}`);
   } else {
+    const sep = erSepCheck(o, "facture"); if (sep) { msg.textContent = sep; return; }
     const num = $("erFNum").value.trim(), ht = parseFloat($("erFHt").value), tva = parseFloat($("erFTva").value) || 0, date = $("erFDate").value || todayISO();
     if (!num || !(ht > 0)) { msg.textContent = "Indiquez le numéro et le montant de la facture."; return; }
     const attendu = r2(o.reception.qte * o.pu), ecart = attendu ? (ht - attendu) / attendu : 0;
@@ -6584,9 +6615,9 @@ async function erSave() {
     if (tva > 0) lines.push({ compte: immo ? "34551" : "34552", debit: r2(tva), credit: 0 });
     lines.push({ compte: immo ? "4481" : "4411", debit: 0, credit: ttc });
     const piece = { type: "achat", date, tiers: o.fournisseur, ice: o.ice || "", numero: num, nature: o.compte, ht: r2(ht), tva: r2(tva), ttc, reglement: "credit",
-      lines: lines.map((l) => Object.assign(l, { libelle: lib })), origine: o.numero, ecart: r2(ecart) };
+      lines: lines.map((l) => Object.assign(l, { libelle: lib })), origine: o.numero, ecart: r2(ecart), delai: o.delai || 60 };
     if (!(await addPiece(piece))) { msg.textContent = "La facture n'a pas pu être enregistrée au journal."; return; }
-    o.facture = { numero: num, date, ht: r2(ht), tva: r2(tva), ttc, ecart: r2(ecart), par: by }; o.statut = "facturee";
+    o.facture = { numero: num, date, ht: r2(ht), tva: r2(tva), ttc, ecart: r2(ecart), par: by, parId: erMe(), uid: await erUid() }; o.statut = "facturee";
     await erPut(o); logAudit("Facture rapprochée et comptabilisée", `${num} · ${o.fournisseur}`); await computeStates();
   }
   $("erForm").hidden = true; erEdit = null; drawErp();
@@ -6594,7 +6625,10 @@ async function erSave() {
 async function erPay(o) {
   const p = erPiece(o); if (!p || !canFx()) return;
   if ((STATES[p.id] || "attente") !== "validee") { alert("La facture doit d'abord être signée par le superviseur (Saisie des factures › Validation)."); return; }
-  await markPaid(p.id); o.paiement = { date: todayISO(), par: user ? user.name : "" }; o.statut = "payee";
+  const sep = erSepCheck(o, "paiement"); if (sep) { alert(sep); return; }
+  const acc = $("erAcc").value;
+  if (!(await markPaid(p.id, acc))) return;
+  o.paiement = { date: todayISO(), par: user ? user.name : "", parId: erMe(), compte: acc }; o.statut = "payee";
   await erPut(o); logAudit("Commande payée", `${o.numero} · ${o.fournisseur}`); await computeStates(); drawErp();
 }
 async function erDemo() {
@@ -6608,7 +6642,7 @@ async function erDemo() {
   ];
   for (let i = 0; i < ex.length; i++) {
     const [f, c, l, q, u, pu, t, d] = ex[i];
-    await erPut({ id: "bc" + (Date.now() + i), numero: `BC-${y}-D${i + 1}`, date: d, fournisseur: f, ice: "", compte: c, libelle: l, qte: q, unite: u, pu, taux: t, delai: 60, statut: "commande", par: "Exemple", at: new Date().toISOString(), demo: true });
+    await erPut({ id: "bc" + (Date.now() + i), numero: `BC-${y}-D${i + 1}`, date: d, fournisseur: f, ice: "", compte: c, libelle: l, qte: q, unite: u, pu, taux: t, delai: 60, statut: "commande", par: "Exemple (service achats)", parId: "demo-achats", at: new Date().toISOString(), demo: true });
   }
   logAudit("Exemple de commandes chargé", "mini-ERP"); drawErp();
 }
@@ -6622,6 +6656,9 @@ function drawErp() {
   const late = rows.filter((o) => o.facture && o.etape !== "payee" && (Date.now() - new Date(o.facture.date)) / 864e5 > (o.delai || 60));
   const ecarts = rows.filter((o) => o.facture && Math.abs(o.facture.ecart) > 0.02);
   const recus = rows.filter((o) => o.reception), partiel = recus.filter((o) => o.reception.qte < o.qte - 1e-9);
+  const accSel = $("erAcc"), prevAcc = accSel.value; accSel.innerHTML = accOptions(prevAcc);
+  const accA = accounts[accSel.value];
+  $("erAccInfo").textContent = accA ? `Solde actuel : ${mad(+accA.solde || 0)} ${accA.devise || "MAD"}${accA.dernierMvt ? ` · dernier mouvement : ${accA.dernierMvt.lib} (${accA.dernierMvt.montant > 0 ? "+" : ""}${mad(accA.dernierMvt.montant)})` : ""}` : "Saisissez d'abord un compte bancaire dans Trésorerie pour pouvoir payer.";
   $("erTiles").innerHTML = tile("Engagé non facturé", mad(engage) + " MAD", `${rows.filter((o) => !o.facture).length} commande(s)`)
     + tile("Dettes fournisseurs", mad(dette) + " MAD", "factures non payées") + tile("Payé", mad(paye) + " MAD", `${cnt.payee} commande(s)`)
     + tile("Factures hors délai", String(late.length), "loi 69-21 : 60 jours", late.length ? "delta down" : "delta up")
@@ -6651,13 +6688,35 @@ function drawErp() {
   if (late.length) checks.push(["ko", `${late.length} facture(s) au-delà du délai convenu`, "Loi 69-21 : 60 jours, 120 au plus par accord ; amende de retard"]);
   if (partiel.length) checks.push(["warn", `${partiel.length} réception(s) partielle(s) : seule la quantité reçue est facturable`, "Contrôle du magasin"]);
   const noIce = rows.filter((o) => !o.ice && !o.demo); if (noIce.length) checks.push(["warn", `${noIce.length} commande(s) sans ICE du fournisseur`, "Mention obligatoire sur la facture (CGI art. 145)"]);
-  const sepa = rows.filter((o) => o.reception && o.facture && o.par && o.reception.par === o.facture.par && o.par === o.reception.par);
-  if (sepa.length) checks.push(["warn", `${sepa.length} commande(s) commandée(s), réceptionnée(s) et facturée(s) par la même personne`, "Séparation des tâches (contrôle interne)"]);
-  if (!checks.length) checks.push(["ok", rows.length ? "Aucune anomalie : chaque facture correspond à une commande reçue." : "Les contrôles s'afficheront dès la première commande.", "Rapprochement à trois voies"]);
+  const sepa = rows.filter((o) => { const ids = erActors(o).map((x) => x[1]); return new Set(ids).size < ids.length; });
+  if (sepa.length) checks.push(["ko", `${sepa.length} commande(s) où un même compte a fait deux étapes (données anciennes)`, "Séparation des tâches : désormais bloqué à la saisie"]);
+  const sameUid = rows.filter((o) => { const u = [o.uid, o.reception && o.reception.uid, o.facture && o.facture.uid].filter(Boolean); return new Set(u).size < u.length; });
+  if (sameUid.length) checks.push(["warn", `${sameUid.length} commande(s) traitée(s) par une même personne réelle sous plusieurs comptes`, "Séparation des tâches : vérifier qui utilise les comptes de démonstration"]);
+  checks.push(["ok", "Commande, réception, comptabilisation et paiement : un compte différent est exigé à chaque étape", "Séparation des tâches (bloquante)"]);
+  if (checks.length === 1) checks.push(["ok", rows.length ? "Aucune anomalie : chaque facture correspond à une commande reçue." : "Les contrôles s'afficheront dès la première commande.", "Rapprochement à trois voies"]);
   $("erChecks").innerHTML = checks.map(([s, t, r]) => `<div><span><span class="sev ${s}">${s === "ko" ? "Alerte" : s === "warn" ? "À vérifier" : "Conforme"}</span> ${t}</span><span class="muted" style="font-size:.82rem">${r}</span></div>`).join("");
   const steps = ER_STEPS.filter(([k]) => k !== "kpi");
   plot("erChart", [{ type: "bar", x: steps.map(([, l]) => l), y: steps.map(([k]) => rows.filter((o) => o.etape === k).reduce((a, o) => a + ttcOf(o), 0)), marker: { color: [c.warn, c.A, c.X, c.B, c.ok] },
     text: steps.map(([k]) => cnt[k] + " cmd"), textposition: "outside" }], { hovermode: "closest", showlegend: false, yaxis: { title: { text: "MAD TTC" }, gridcolor: c.line, color: c.muted } });
+}
+
+// ---------- Paiement : mouvement du compte bancaire ----------
+function payAccounts() {
+  return Object.entries(accounts).sort((a, b) => ((a[1].devise || "MAD") === "MAD" ? 0 : 1) - ((b[1].devise || "MAD") === "MAD" ? 0 : 1) || (toMad(b[1]) || 0) - (toMad(a[1]) || 0));
+}
+function accOptions(sel) {
+  const L = payAccounts();
+  return L.length ? L.map(([id, a]) => `<option value="${esc(id)}"${id === sel ? " selected" : ""}>${esc(a.banque || id)} · ${esc(a.devise || "MAD")} · ${mad(+a.solde || 0)}</option>`).join("") : '<option value="">Aucun compte saisi</option>';
+}
+async function moveAccount(accId, madAmt, lib) {
+  const a = accounts[accId]; if (!a) throw new Error("compte");
+  let amt = madAmt;
+  if (a.devise && a.devise !== "MAD") { const r = fxRate("bam", "ref", a.devise); if (!r) throw new Error("taux"); amt = madAmt / r; }
+  const doc = Object.assign({}, a, { solde: r2((+a.solde || 0) + amt), date: todayISO(), maj: new Date().toISOString(), dernierMvt: { lib: String(lib).slice(0, 80), montant: r2(amt), date: todayISO() } });
+  const st = await getStore();
+  if (st.db) await st.db.doc("comptes/" + accId).set(doc);
+  accounts[accId] = doc; if (!st.db) lsSet("t2comptes", accounts);
+  return amt;
 }
 
 })();
