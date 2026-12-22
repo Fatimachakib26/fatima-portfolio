@@ -2358,9 +2358,9 @@ async function sha(s) {
   catch (e) { let h = 0; for (const ch of s) h = (Math.imul(31, h) + ch.charCodeAt(0)) | 0; return "f" + h; }
 }
 let attempts = 0, lockedUntil = 0, user = null;
-(async () => { USERS.admin.hash = await sha("tg2|Tanger2026!"); USERS.jury.hash = await sha("tg2|Jury2026");
+/*<demo-auth>*/(async () => { USERS.admin.hash = await sha("tg2|Tanger2026!"); USERS.jury.hash = await sha("tg2|Jury2026");
   USERS.encadrant.hash = await sha("tg2|Encadrant2026"); USERS.comptable.hash = await sha("tg2|Compta2026"); USERS.stagiaire.hash = await sha("tg2|Stagiaire2026"); USERS.analyste.hash = await sha("tg2|Analyste2026");
-  USERS.controleur.hash = await sha("tg2|Gestion2026"); USERS.interne.hash = await sha("tg2|Interne2026"); USERS.auditeur.hash = await sha("tg2|Audit2026"); USERS.rh.hash = await sha("tg2|RH2026"); })();
+  USERS.controleur.hash = await sha("tg2|Gestion2026"); USERS.interne.hash = await sha("tg2|Interne2026"); USERS.auditeur.hash = await sha("tg2|Audit2026"); USERS.rh.hash = await sha("tg2|RH2026"); })();/*</demo-auth>*/
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (Date.now() < lockedUntil) { $("lerr").textContent = `Trop de tentatives. Réessayez dans ${Math.ceil((lockedUntil - Date.now()) / 1000)} s.`; return; }
@@ -3456,6 +3456,7 @@ function drawLv() {
 // ---------- Socle partagé : base claude.ai, identité, piste d'audit, session ----------
 let storeP = null;
 function getStore() {
+  if (!storeP && window.DPA_SERVEUR) storeP = srvStore();
   if (!storeP) storeP = (async () => {
     const cl = window.claude; let db = null, uid = null, sample = null, u = null, dl = null;
     try { db = cl ? await cl.use("db") : null; } catch (e) { db = null; }
@@ -6540,7 +6541,7 @@ async function erPut(o) {
 }
 const erNum = () => { const y = new Date().getFullYear(); const n = erRows.filter((o) => (o.numero || "").startsWith(`BC-${y}-`)).length + 1; return `BC-${y}-${String(n).padStart(3, "0")}`; };
 // Séparation des tâches : chaque étape doit être faite par un autre compte que les étapes précédentes.
-const erMe = () => Object.keys(USERS).find((k) => USERS[k] === user) || "";
+const erMe = () => (user && user.login) || Object.keys(USERS).find((k) => USERS[k] === user) || "";
 async function erUid() { try { const st = await getStore(); return st.uid || ""; } catch (e) { return ""; } }
 const ER_ROLE = { commande: "la commande", reception: "la réception", facture: "la comptabilisation", paiement: "le paiement" };
 function erActors(o) { return [["commande", o.parId], ["reception", o.reception && o.reception.parId], ["facture", o.facture && o.facture.parId]].filter((x) => x[1]); }
@@ -6717,6 +6718,64 @@ async function moveAccount(accId, madAmt, lib) {
   if (st.db) await st.db.doc("comptes/" + accId).set(doc);
   accounts[accId] = doc; if (!st.db) lsSet("t2comptes", accounts);
   return amt;
+}
+
+// ---------- Mode serveur sécurisé (tanger2-serveur) ----------
+// Actif seulement quand la page est envoyée par le serveur (window.DPA_SERVEUR) : connexion vérifiée
+// par le serveur, base de données partagée sur le serveur. Ailleurs, rien ne change.
+let SRV = null, srvReadyRes = null;
+const srvReady = new Promise((r) => { srvReadyRes = r; });
+async function srvApi(url, body) {
+  const r = await fetch(url, { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json", "X-DPA": "1" }, body: JSON.stringify(body || {}) });
+  if (r.status === 401) { location.replace("/connexion"); throw Object.assign(new Error("session"), { code: "unauthenticated" }); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.erreur || "Refus du serveur"), { code: j.code || "permission_denied" });
+  return j;
+}
+function srvDb() {
+  const L = new Set();
+  const snap = (rows) => ({ docs: rows.map(([id, d]) => ({ id, data: () => d, exists: true })), empty: !rows.length, size: rows.length });
+  async function pull(l) {
+    try { const j = await srvApi("/api/db", Object.assign({ op: "list", col: l.col, since: l.ver < 0 ? undefined : l.ver }, l.q)); if (j.same) return; l.ver = j.ver; l.cb(snap(j.rows)); }
+    catch (e) { if (l.err && e.code !== "unauthenticated") l.err(e); }
+  }
+  const bump = (col) => L.forEach((l) => { if (l.col === col) pull(l); });
+  setInterval(() => { if (document.visibilityState !== "hidden") L.forEach(pull); }, 4000);
+  const docRef = (p) => { const [col, id] = String(p).split("/"); return {
+    id, path: p,
+    get: async () => { const j = await srvApi("/api/db", { op: "get", path: p }); return { id, exists: j.doc != null, data: () => j.doc }; },
+    set: async (d) => { await srvApi("/api/db", { op: "set", path: p, doc: JSON.parse(JSON.stringify(d)) }); bump(col); },
+    update: async (d) => { await srvApi("/api/db", { op: "update", path: p, doc: JSON.parse(JSON.stringify(d)) }); bump(col); },
+    delete: async () => { await srvApi("/api/db", { op: "delete", path: p }); bump(col); },
+  }; };
+  const query = (col, q) => ({
+    orderBy: (order, dir = "asc") => query(col, Object.assign({}, q, { order, dir })),
+    limit: (limit) => query(col, Object.assign({}, q, { limit })),
+    get: async () => snap((await srvApi("/api/db", Object.assign({ op: "list", col }, q))).rows),
+    onSnapshot: (cb, err) => { const l = { col, q, cb, err, ver: -1 }; L.add(l); pull(l); return () => L.delete(l); },
+    add: async (d) => { const j = await srvApi("/api/db", { op: "add", col, doc: JSON.parse(JSON.stringify(d)) }); bump(col); return docRef(col + "/" + j.id); },
+    doc: (id) => docRef(col + "/" + id),
+  });
+  return { collection: (c) => query(c, {}), doc: docRef };
+}
+async function srvStore() {
+  await srvReady;
+  const prof = {};
+  const u = { id: async () => SRV.login, me: async () => ({ id: SRV.login, name: SRV.name }),
+    profiles: async (ids) => { const miss = ids.filter((i) => !(i in prof)); if (miss.length) { try { Object.assign(prof, await srvApi("/api/profils", { ids: miss })); } catch (e) {} } return Object.fromEntries(ids.map((i) => [i, prof[i] || null])); } };
+  return { db: srvDb(), uid: SRV.login, sample: null, u, dl: null };
+}
+if (window.DPA_SERVEUR) {
+  $("login").hidden = true;
+  (async () => {
+    try {
+      const r = await fetch("/api/moi", { credentials: "same-origin", cache: "no-store" });
+      if (!r.ok) { location.replace("/connexion"); return; }
+      SRV = await r.json(); srvReadyRes();
+      user = { name: SRV.name, role: SRV.role, login: SRV.login }; enterApp(); playIntro();
+    } catch (e) { location.replace("/connexion"); }
+  })();
+  $("logout").addEventListener("click", () => { srvApi("/api/deconnexion").catch(() => {}).finally(() => location.replace("/connexion")); });
 }
 
 })();

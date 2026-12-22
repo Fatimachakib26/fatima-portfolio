@@ -1,0 +1,5 @@
+# Jamais dans le dépôt : comptes (empreintes des mots de passe), données et page privée
+utilisateurs.json
+utilisateurs.json.tmp
+donnees/
+plateforme/

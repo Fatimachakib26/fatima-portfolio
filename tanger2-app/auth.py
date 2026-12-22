@@ -1,13 +1,19 @@
 """Authentification simple pour la démonstration (PBKDF2-SHA256 + sel, verrouillage après 5 échecs).
 
-Comptes : définis dans .streamlit/secrets.toml (section [users]) si présent,
-sinon comptes de démonstration ci-dessous. Ne pas utiliser ces comptes en production.
+Comptes, par ordre de priorité :
+1. .streamlit/secrets.toml (section [users]) ;
+2. le fichier de comptes du serveur sécurisé de la plateforme (tanger2-serveur/utilisateurs.json,
+   ou le chemin donné par la variable DPA_COMPTES) : mêmes identifiants pour les deux applications ;
+3. sinon, comptes de démonstration ci-dessous (à ne jamais utiliser en production).
 """
 from __future__ import annotations
 
 import hashlib
 import hmac
+import json
+import os
 import time
+from pathlib import Path
 
 import streamlit as st
 
@@ -29,13 +35,29 @@ _DEMO_USERS = {
 }
 
 
+_COMPTES_SERVEUR = Path(os.environ.get("DPA_COMPTES")
+                        or Path(__file__).resolve().parent.parent / "tanger2-serveur" / "utilisateurs.json")
+
+
+def _users_serveur() -> dict | None:
+    try:
+        data = json.loads(_COMPTES_SERVEUR.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return {u: v for u, v in data.items() if isinstance(v, dict) and v.get("actif", True)}
+
+
 def _users() -> dict:
     try:
         if "users" in st.secrets:
             return {u: dict(v) for u, v in st.secrets["users"].items()}
     except Exception:
         pass
-    return _DEMO_USERS
+    return _users_serveur() or _DEMO_USERS
+
+
+def demo_mode() -> bool:
+    return _users() is _DEMO_USERS
 
 
 def check(username: str, password: str) -> dict | None:
@@ -88,9 +110,10 @@ def login_form() -> bool:
                     st.error("Compte verrouillé pendant 60 secondes.")
                 else:
                     st.error(f"Identifiant ou mot de passe incorrect ({left} essai(s) restant(s)).")
-        with st.expander("Comptes de démonstration"):
-            st.markdown("- **admin** / `Tanger2026!` — accès complet (optimiseur, export)\n"
-                        "- **jury** / `Jury2026` — lecture et simulations")
+        if demo_mode():
+            with st.expander("Comptes de démonstration"):
+                st.markdown("- **admin** / `Tanger2026!` — accès complet (optimiseur, export)\n"
+                            "- **jury** / `Jury2026` — lecture et simulations")
     return False
 
 
