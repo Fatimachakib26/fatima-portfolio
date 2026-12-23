@@ -29,7 +29,7 @@ def welcome() -> None:
     left, right = st.columns([1.05, 1], gap="large", vertical_alignment="center")
     with left:
         html("""<div class="m-kick">Aide à la décision d'investissement</div><h1 class="s-h1">Un plan d'investissement clair, en 2 minutes.</h1>
-<p class="s-lead">Répondez à 8 questions simples. Vous verrez combien vous pourriez gagner, combien vous pourriez perdre,
+<p class="s-lead">Répondez à 6 questions rapides. Vous verrez combien vous pourriez gagner, combien vous pourriez perdre,
 et quoi faire ensuite.</p>""")
         c1, c2 = st.columns([3, 2])
         if c1.button("Commencer →", type="primary", width="stretch", key="cta_start"):

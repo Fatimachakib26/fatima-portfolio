@@ -155,18 +155,20 @@ Mise en cache une heure (`st.cache_data`), cette fonction :
 
 **Fichier :** `core/investor/profile.py`
 
-**Rôle :** transformer 7 réponses (A, B ou C) en un profil de risque (Prudent, Équilibré ou Dynamique) et en limites concrètes.
+**Rôle :** transformer 5 réponses (A, B, C ou D) en un profil de risque (Sécuritaire, Équilibré, Croissance ou Spéculateur) et en limites concrètes.
 
 ### 4.1 Lecture des réponses — `compute_profile(answers)`
 
 La lettre la plus fréquente donne le profil. En cas d'égalité, le plus prudent est retenu (`profile_letter`) :
 
 ```python
-BY_LETTER = {"A": "conservateur", "B": "equilibre", "C": "agressif"}   # Prudent, Équilibré, Dynamique
+BY_LETTER = {"A": "conservateur", "B": "equilibre", "C": "agressif", "D": "agressif"}
+# Sécuritaire, Équilibré, Croissance ; D non plafonné s'affiche « Spéculateur » (`investor_name`)
 ```
 
 « Modéré » n'est pas un résultat du questionnaire : c'est un plan intermédiaire, utilisé quand un plan Équilibré
-dépasse la baisse acceptée. Celle-ci vient de la question 6 (`ACCEPTED_LOSS` : 10, 20 ou 35 %).
+dépasse la baisse acceptée. Celle-ci vient de la question 5 (`ACCEPTED_LOSS` : 5, 20, 40 ou 100 %). La réponse à la
+question 4 donne la durée simulée (`YEARS` : 2, 4, 10 ou 20 ans).
 
 ### 4.2 Règles de prudence
 
@@ -174,10 +176,10 @@ Des règles peuvent **plafonner** le profil, jamais le relever :
 
 | Réponse A à la question | Plafond |
 |---|---|
-| Durée (moins de 2 ans) | Prudent |
-| Besoin de l'argent (grosse part à tout moment) | Prudent |
-| Épargne de précaution (pas encore) | Équilibré |
-| Baisse de 20 % (je vends) | Équilibré |
+| Besoin de l'argent dans 1 à 2 ans | Sécuritaire |
+| Tout vendre après une forte baisse | Équilibré |
+
+La plateforme ne propose ni crypto ni effet de levier : un Spéculateur reçoit un plan du niveau Croissance.
 
 Chaque règle appliquée est expliquée en clair (`ProfileResult.plafonds`).
 

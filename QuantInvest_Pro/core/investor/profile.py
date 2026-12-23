@@ -1,54 +1,55 @@
 """
-Questionnaire d'évaluation du profil d'investisseur (7 questions, réponses A, B ou C) et calcul du profil.
+Test du profil d'investisseur (5 questions, réponses A, B, C ou D) et calcul du profil.
 
 Grille de lecture : la lettre la plus fréquente donne le profil.
-  majorité de A → Prudent ; majorité de B → Équilibré ; majorité de C → Dynamique.
+  A → Sécuritaire ; B → Équilibré ; C → Croissance ; D → Spéculateur.
   En cas d'égalité, le profil le plus prudent est retenu.
 Des règles de prudence peuvent ensuite PLAFONNER le profil (jamais le relever) :
-  - argent nécessaire dans moins de 2 ans, ou retrait important possible à tout moment → Prudent au maximum ;
-  - pas d'épargne de précaution, ou vente en cas de forte baisse → Équilibré au maximum.
-Le niveau « Modéré » n'est pas un résultat du questionnaire : c'est un plan intermédiaire, proposé quand un plan
-Équilibré dépasse la baisse acceptée ou quand l'investisseur demande moins de risque.
+  - argent nécessaire dans 1 à 2 ans → Sécuritaire au maximum ;
+  - tout vendre après une forte baisse → Équilibré au maximum.
+La plateforme ne propose ni crypto ni effet de levier : un Spéculateur reçoit un plan Croissance, le plus dynamique ici.
+« Modéré » n'est pas un résultat du test : c'est un plan intermédiaire entre Sécuritaire et Équilibré.
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
 from dataclasses import dataclass
 
-LETTERS = "ABC"
-# (clé, question, [réponse A, réponse B, réponse C])
+LETTERS = "ABCD"
+# (clé, question, [réponse A, réponse B, réponse C, réponse D]) ; montants écrits en MAD, voir `in_currency`
 QUESTIONS = [
-    ("horizon", "Dans combien de temps aurez-vous besoin de la majorité de cet argent ?",
-     ["Moins de 2 ans, ou imprévu", "Entre 2 et 5 ans : projet à moyen terme",
-      "Plus de 5 ans : patrimoine, retraite"]),
-    ("objectif", "Quel est votre objectif principal ?",
-     ["Préserver mon capital avant tout", "Équilibrer sécurité et rendement régulier",
-      "Maximiser la croissance du capital sur la durée"]),
-    ("reaction", "Votre placement baisse de 20 % en quelques mois. Que faites-vous ?",
-     ["Je vends pour limiter les pertes", "J'attends en surveillant, sans trop toucher",
-      "J'en profite pour renforcer, si mes convictions tiennent"]),
-    ("capacite", "Avez-vous une épargne de précaution ?",
-     ["Pas encore", "Oui, et mes revenus sont stables",
-      "Oui, avec une forte capacité d'épargne et peu de besoins à court terme"]),
-    ("connaissance", "Connaissez-vous les placements ?",
-     ["Je débute : je préfère du simple et encadré", "Notions de base : fonds (OPCVM), obligations, actions",
-      "À l'aise avec la volatilité, la diversification et le suivi régulier"]),
-    ("compromis", "Quel compromis entre rendement et risque préférez-vous ?",
-     ["Rendement faible, risque minime", "Rendement modéré, variations mesurées",
-      "Rendement potentiel élevé, fortes variations"]),
-    ("liquidite", "Pourriez-vous avoir besoin de retirer cet argent en cours de route ?",
-     ["Oui, une grosse part à tout moment", "Des retraits partiels, mais pas urgents",
-      "Non, il peut rester placé à long terme"]),
+    ("crash", "Vous placez 10 000 MAD. Une semaine plus tard, il reste 7 000 MAD. Que faites-vous ?",
+     ["Je vends tout maintenant et je dors tranquille", "Je vends la moitié pour limiter la casse",
+      "Je ne touche à rien, ça va remonter", "J'ajoute 3 000 MAD : c'est en solde"]),
+    ("achat", "Vous avez 5 000 MAD sur votre compte aujourd'hui. Où les mettez-vous en premier ?",
+     ["Compte d'épargne ou dépôt à terme, sans risque", "Fonds diversifié (ETF monde ou OPCVM), tranquille",
+      "2 ou 3 actions d'entreprises que je connais", "Crypto, action très volatile ou effet de levier"]),
+    ("suivi", "À quelle fréquence regardez-vous votre appli de banque ou d'investissement ?",
+     ["Jamais, ou une fois par an", "Une fois par mois", "Une fois par semaine",
+      "Tous les jours, plusieurs fois par jour"]),
+    ("horizon", "Quand aurez-vous besoin de cet argent ?",
+     ["Dans 1 à 2 ans : voiture, apport immobilier…", "Dans 3 à 5 ans", "Dans 10 ans minimum",
+      "Jamais : c'est pour la retraite ou mes enfants"]),
+    ("perte", "Sur 10 000 MAD placés, quelle perte pouvez-vous encaisser sans changer vos plans ?",
+     ["500 MAD au maximum", "2 000 MAD au maximum", "4 000 MAD au maximum",
+      "Les 10 000 MAD, si le gain possible est énorme"]),
 ]
 ORDER = ["conservateur", "modere", "equilibre", "agressif"]
-BY_LETTER = {"A": "conservateur", "B": "equilibre", "C": "agressif"}
-# Baisse maximale acceptée, déclarée à la question « compromis » (affichée dans chaque réponse)
-ACCEPTED_LOSS = [0.10, 0.20, 0.35]
+BY_LETTER = {"A": "conservateur", "B": "equilibre", "C": "agressif", "D": "agressif"}
+SPECULATOR = "Spéculateur"
+ACCEPTED_LOSS = [0.05, 0.20, 0.40, 1.0]     # réponses à « perte » : 500, 2 000, 4 000 ou 10 000 sur 10 000
+YEARS = [2, 4, 10, 20]                      # durée utilisée dans les simulations pour chaque réponse à « horizon »
+
+
+def in_currency(text: str, ccy: str) -> str:
+    """Montants du test dans la devise de l'investisseur, sans coupure de ligne dans un montant."""
+    return re.sub(r"(?<=\d) (?=\d{3})", "\u00a0", text).replace(" MAD", f"\u00a0{ccy}")
 
 
 def accepted_loss(answers: dict | None) -> float | None:
     """Baisse acceptée (fraction positive), ou None si la question n'a pas de réponse."""
-    i = (answers or {}).get("compromis")
+    i = (answers or {}).get("perte")
     return None if i is None else ACCEPTED_LOSS[i]
 
 
@@ -68,7 +69,7 @@ class ProfileDef:
 
 PROFILES = {
     "conservateur": ProfileDef(
-        "conservateur", "Prudent / Conservateur",
+        "conservateur", "Sécuritaire",
         "Priorité absolue à la sécurité du capital et à la liquidité. Répartition orientée vers les supports sans "
         "risque ou à faible volatilité (dépôts à terme, fonds monétaires, obligations à court terme).",
         "Protéger le capital et rester disponible.",
@@ -92,20 +93,20 @@ PROFILES = {
                     "monetaire": (0.0, 0.20)},
         5, "moyen", "majorité de B"),
     "agressif": ProfileDef(
-        "agressif", "Dynamique / Agressif",
+        "agressif", "Croissance",
         "Forte tolérance à la volatilité et horizon long. Portefeuille majoritairement investi en actions, ETF, "
         "immobilier coté ou actifs plus risqués pour viser une performance élevée.",
         "Maximiser la croissance du capital sur 10 ans ou plus.",
         0.20, 0.35, {"actions": (0.70, 1.00), "obligations": (0.0, 0.25), "or": (0.0, 0.10), "immobilier": (0.0, 0.10),
                     "monetaire": (0.0, 0.10)},
-        8, "élevé mais irrégulier", "majorité de C"),
+        8, "élevé mais irrégulier", "majorité de C ou de D"),
 }
 
 
 @dataclass
 class ProfileResult:
     lettre: str                  # lettre la plus fréquente (la plus prudente en cas d'égalité)
-    compte: dict                 # {"A": n, "B": n, "C": n}
+    compte: dict                 # nombre de réponses par lettre
     profil_brut: str             # d'après la seule grille de lecture
     profil: str                  # après règles de prudence
     contributions: list          # (question, réponse, lettre)
@@ -122,8 +123,13 @@ def profile_letter(count: dict) -> str:
     return max(LETTERS, key=lambda x: (count.get(x, 0), -LETTERS.index(x)))
 
 
+def investor_name(letter: str, profile: str) -> str:
+    """Nom du profil de l'investisseur : « Spéculateur » pour une majorité de D non plafonnée."""
+    return SPECULATOR if letter == "D" and profile == "agressif" else PROFILES[profile].nom
+
+
 def compute_profile(answers: dict[str, int]) -> ProfileResult:
-    """`answers` : clé de question → indice de la réponse choisie (0 = A, 1 = B, 2 = C)."""
+    """`answers` : clé de question → indice de la réponse choisie (0 = A … 3 = D)."""
     missing = [q for q, *_ in QUESTIONS if q not in answers]
     if missing:
         raise ValueError(f"Questions sans réponse : {', '.join(missing)}.")
@@ -138,47 +144,55 @@ def compute_profile(answers: dict[str, int]) -> ProfileResult:
     letter = profile_letter(count)
     brut = BY_LETTER[letter]
     rank, caps = ORDER.index(brut), []
-    rules = [("horizon", "conservateur", "Vous aurez besoin de cet argent dans moins de 2 ans : profil limité à Prudent "
+    rules = [("horizon", "conservateur", "Vous aurez besoin de cet argent dans 1 à 2 ans : profil limité à Sécuritaire "
                                          "(pas le temps de récupérer après une baisse)."),
-             ("liquidite", "conservateur", "Vous pourriez retirer une grosse part à tout moment : profil limité à Prudent "
-                                           "(il faudrait peut-être vendre pendant une baisse)."),
-             ("capacite", "equilibre", "Vous n'avez pas encore d'épargne de précaution : profil limité à Équilibré."),
-             ("reaction", "equilibre", "Vous vendriez après une forte baisse : profil limité à Équilibré (vendre pendant "
-                                       "une baisse transforme une perte temporaire en perte définitive).")]
+             ("crash", "equilibre", "Vous vendriez tout après une forte baisse : profil limité à Équilibré (vendre à ce "
+                                    "moment rend la perte définitive).")]
     for key, limit, text in rules:
         if answers[key] == 0 and rank > ORDER.index(limit):
             rank = ORDER.index(limit)
             caps.append(text)
+    if investor_name(letter, ORDER[rank]) == SPECULATOR:
+        caps.append("Cette plateforme ne propose ni crypto ni effet de levier : le niveau Croissance est le plus "
+                    "dynamique ici.")
     return ProfileResult(letter, count, brut, ORDER[rank], contributions, caps)
 
 
-def horizon_answer(years: int) -> int:
-    """Durée saisie (années) → réponse à la question « horizon »."""
-    return 0 if years < 2 else 1 if years <= 5 else 2
-
+# Une phrase par profil, et ce qu'il vaut mieux éviter
+TAGLINES = {
+    "Sécuritaire": "Vous voulez préserver votre capital, sans stress.",
+    "Modéré": "Vous acceptez de petites variations pour battre l'inflation.",
+    "Équilibré": "Un peu de risque pour de la croissance, sans paniquer.",
+    "Croissance": "Vous acceptez les montagnes russes pour viser plus de croissance.",
+    SPECULATOR: "Vous jouez pour gagner gros, et vous pouvez perdre gros.",
+}
+AVOID = {
+    "Sécuritaire": "les actions seules, la crypto et l'effet de levier. Ils peuvent perdre en une semaine plus que ce que vous acceptez.",
+    "Modéré": "la crypto, l'effet de levier et une grosse part d'actions.",
+    "Équilibré": "tout placer sur une ou deux entreprises, et vendre dans la panique après une baisse.",
+    "Croissance": "l'effet de levier, et tout placer sur une seule entreprise ou un seul secteur.",
+    SPECULATOR: "emprunter pour investir, et miser l'argent dont vous avez besoin. Avec la crypto ou l'effet de levier, on peut tout perdre.",
+}
 
 # « Je ne sais pas » : explication simple + réponse PRUDENTE suggérée (l'utilisateur doit la valider)
 DONT_KNOW = {
-    "objectif": ("Si vous voulez surtout ne pas perdre d'argent, l'objectif est de préserver votre capital.", 0),
-    "reaction": ("La plupart des débutants vendent pendant une forte baisse, souvent au pire moment. En cas de "
-                 "doute, choisissez la première réponse.", 0),
-    "capacite": ("L'épargne de précaution couvre 3 à 6 mois de dépenses et reste disponible sur un compte. Si vous "
-                 "n'êtes pas certain de l'avoir, répondez « Pas encore ».", 0),
-    "connaissance": ("Si vous n'avez jamais acheté d'actions, d'obligations ou de fonds (OPCVM, ETF), choisissez la "
-                     "première réponse.", 0),
-    "compromis": ("Imaginez que vos 10 000 MAD affichent 8 000 MAD après un an. Si cela vous empêcherait de dormir ou "
-                  "vous ferait tout vendre, choisissez la première réponse.", 0),
-    "liquidite": ("Pensez aux dépenses déjà prévues : logement, études, mariage, santé. En cas de doute, considérez que "
-                  "vous pourriez en avoir besoin.", 0),
+    "crash": ("Beaucoup de débutants vendent pendant une forte baisse, souvent au pire moment. En cas de doute, "
+              "choisissez la première réponse.", 0),
+    "achat": ("Si vous n'avez jamais acheté d'actions ou de fonds, choisissez la première réponse.", 0),
+    "suivi": ("Regardez l'historique de votre téléphone, ou choisissez la première réponse.", 0),
+    "horizon": ("Pensez aux dépenses déjà prévues : logement, études, mariage, santé. En cas de doute, choisissez la "
+                "première réponse.", 0),
+    "perte": ("Imaginez que vos 10 000 MAD n'affichent plus que 8 000 MAD. Si cela vous empêche de dormir, choisissez la "
+              "première réponse.", 0),
 }
 
 
-ANSWERS_VERSION = 2               # 2 : questionnaire de 7 questions A/B/C
-KEPT = ("market", "currency", "residence", "initial", "monthly", "horizon")
+ANSWERS_VERSION = 3               # 3 : test de 5 questions A/B/C/D
+KEPT = ("market", "currency", "residence", "initial", "monthly")
 
 
 def upgrade_answers(saved: dict) -> dict:
-    """Brouillon de l'ancien questionnaire : les questions ont changé, seuls les montants et la durée sont repris."""
+    """Brouillon d'un ancien questionnaire : les questions ont changé, seuls les montants sont repris."""
     if saved.get("version_reponses") == ANSWERS_VERSION:
         return saved
     return {"step": 0, "reached": 0, **{k: saved[k] for k in (*KEPT, "sauve_le") if k in saved}}
@@ -194,7 +208,7 @@ LIMITS = ("Ce profil est une **estimation** tirée de vos réponses, pas un diag
 
 def influence(result: ProfileResult) -> list[tuple[str, str, str]]:
     """(question, réponse, effet) : les réponses qui tirent le profil vers la prudence ou le risque."""
-    effect = {"A": "pousse vers la prudence", "C": "pousse vers le risque"}
+    effect = {"A": "pousse vers la prudence", "C": "pousse vers le risque", "D": "pousse fortement vers le risque"}
     return [(q, a, effect[x]) for q, a, x in result.contributions if x in effect]
 
 

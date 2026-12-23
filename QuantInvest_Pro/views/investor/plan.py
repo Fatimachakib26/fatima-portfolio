@@ -1,4 +1,4 @@
-"""Mon plan : 8 questions, puis une seule page de résultat."""
+"""Mon plan : le montant et 5 questions, puis une seule page de résultat."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -16,7 +16,7 @@ from core.investor.decision import build_sheet
 from core.investor.feedback import save_feedback
 from core.investor.markets import MARKETS
 from core.investor.planner import Planner
-from core.investor.profile import LETTERS, ORDER
+from core.investor.profile import LETTERS, ORDER, TAGLINES, in_currency
 
 ss = st.session_state
 inv = ss.setdefault("inv", {"step": 0, "reached": 0})
@@ -55,6 +55,7 @@ def restart() -> None:
 def question(i: int) -> None:
     key, title, helper, options = S.SCREENS[i]
     c = inv["currency"]
+    title = in_currency(title, c)
     with st.container(key="topline", horizontal=True, vertical_alignment="center"):
         if i:
             st.button("←", key="back", on_click=go, args=(i - 1,), help="Question précédente")
@@ -82,18 +83,9 @@ def question(i: int) -> None:
                     inv.pop(w, None)
                     ss.pop(f"w_s_{w}", None)
                 st.rerun()
-    elif key == "duree":
-        years = st.slider("Années", 1, 30, int(inv.get("horizon", 8)), key="w_s_years", label_visibility="collapsed")
-        html(f'<p class="s-big">{years} an{"s" if years > 1 else ""}</p>')
-        if st.button("Continuer", type="primary", width="stretch"):
-            inv["horizon"] = int(years)
-            go(i + 1)
-            st.rerun()
     else:
         current = answers.get(key)
-        if key == "compromis":
-            options = S.loss_options(float(inv.get("initial", 0) or 0), c)
-        pick = choices([f"{x} · {o}" for x, o in zip(LETTERS, options)], key, current)
+        pick = choices([f"{x} · {in_currency(o, c)}" for x, o in zip(LETTERS, options)], key, current)
         if pick is not None:
             answers[key] = pick
             go(i + 1)
@@ -129,7 +121,7 @@ def no_market(p: S.SimplePlan) -> None:
                     "Comparez les taux auprès de votre banque.")
     a, b = st.columns(2)
     a.button("Changer mes réponses", type="primary", width="stretch", on_click=go, args=(0,))
-    b.button("Revoir la baisse acceptée", width="stretch", on_click=go, args=([k for k, *_ in S.SCREENS].index("compromis"),))
+    b.button("Revoir la baisse acceptée", width="stretch", on_click=go, args=([k for k, *_ in S.SCREENS].index("perte"),))
 
 
 def result() -> None:
@@ -157,7 +149,8 @@ def result() -> None:
     if demo:
         html('<div class="s-tag">Données fictives</div>')
     loss, unit = first * p.worst, f'an{"s" if years > 1 else ""}'
-    hero(f"Résultat · {p.inv['profil_detail']}", f"Votre profil\u00a0: {S.SHORT_PROFILE[p.investor]}",
+    hero(f"Résultat · {p.inv['profil_detail']}", f"Votre profil\u00a0: {p.inv['nom_profil']}",
+         f"{TAGLINES[p.inv['nom_profil']]}<br>"
          f'Placez <b>{money(first, c)}</b>' + (f', puis <b>{money(monthly, c)} par mois</b>' if monthly else "")
          + f', pendant <b>{years} {unit}</b>.'
          + (f' Gardez <b>{money(inv["initial"] - first, c)}</b> sur votre compte.' if p.share < 1 else ""),
@@ -165,9 +158,7 @@ def result() -> None:
           ("Vous aurez versé", money(paid, c), f"en {years} {unit}"),
           ("Si ça se passe mal", money(low, c), "1 cas sur 10 fait pire"),
           ("Pire baisse passée", "−" + pct(p.worst, 0), f'depuis {p.res["r"].index[0]:%Y}')])
-    first_step = ("À faire d'abord : gardez 3 à 6 mois de dépenses de côté. Commencez ce plan seulement ensuite."
-                  if inv["answers"]["capacite"] == 0 else "")
-    for note in [first_step, *inv.get("limites", []), p.adapted]:
+    for note in [*inv.get("limites", []), p.adapted]:
         if note:
             html(f'<div class="s-note">{note}</div>')
 
@@ -227,8 +218,8 @@ def result() -> None:
                                                  "auprès de votre banque ou de votre courtier."]))
     with st.expander("Comprendre ces chiffres"):
         st.markdown(
-            f"- **Votre profil** : {' · '.join(f'{n} réponse' + ('s' if n > 1 else '') + f' {x}' for x, n in p.inv['compte'].items())}. "
-            "Une majorité de A donne Prudent, de B Équilibré, de C Dynamique ; à égalité, le plus prudent est retenu.\n"
+            f"- **Votre profil** : {' · '.join(f'{n} réponse' + ('s' if n > 1 else '') + f' {x}' for x, n in p.inv['compte'].items() if n)}. "
+            "Une majorité de A donne Sécuritaire, de B Équilibré, de C Croissance, de D Spéculateur ; à égalité, le plus prudent est retenu.\n"
             f"- **Frais comptés** : environ {money(r['Frais payés (médian)'], c)} sur {years} ans, déjà déduits.\n"
             f"- **Rendement supposé** : {pct(p.res['s'].rendement_attendu)} par an avant frais annuels. "
             "C'est une hypothèse, pas une promesse.\n"
@@ -255,7 +246,7 @@ def result() -> None:
 
 screen = inv.get("ecran", N if S.complete(inv) else 0)
 if screen >= N and not S.complete(inv):                     # réponse manquante : retour à la première
-    done = {"montants": (inv.get("initial") or 0) > 0, "duree": bool(inv.get("horizon"))}
+    done = {"montants": (inv.get("initial") or 0) > 0}
     screen = next(i for i, (k, *_) in enumerate(S.SCREENS) if not done.get(k, k in answers))
 with st.container(key="narrow_plan" if screen < N else "wide_plan"):
     if screen < N:

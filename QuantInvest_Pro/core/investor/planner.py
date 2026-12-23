@@ -61,9 +61,8 @@ class Planner:
                                initial=float(self.inv.get("initial", 0) or 0), monthly=float(self.inv.get("monthly", 0) or 0))
 
     def emergency(self) -> str | None:
-        """Épargne de précaution : réponse du mode détaillé, sinon celle du questionnaire (« oui », « non » ou None)."""
-        said = self.inv.get("answers", {}).get("capacite")
-        return self.inv.get("emergency") or (None if said is None else "oui" if said else "non")
+        """Épargne de précaution déclarée dans l'analyse détaillée (« oui », « non » ou None)."""
+        return self.inv.get("emergency")
 
     def results(self, pr, d: dict) -> dict | None:
         """Calculs partagés par les étapes Résultats, Risques et Décision. Frais d'achat et de change

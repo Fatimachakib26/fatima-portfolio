@@ -39,9 +39,10 @@ st.markdown("- **Rendement espéré modéré** : moitié rendement des 5 derniè
 
 st.subheader("4. Méthodes")
 st.markdown(
-    "- **Profil** : 7 questions, réponses A, B ou C. Majorité de A : Prudent ; de B : Équilibré ; de C : Dynamique ; à "
-    "égalité, le plus prudent. Des règles de prudence ne peuvent que rendre le profil plus prudent. « Modéré » est un "
-    "plan intermédiaire, proposé si un plan Équilibré dépasse la baisse acceptée (10, 20 ou 35 % selon la réponse).\n"
+    "- **Profil** : 5 questions, réponses A, B, C ou D. Majorité de A : Sécuritaire ; de B : Équilibré ; de C : "
+    "Croissance ; de D : Spéculateur ; à égalité, le plus prudent. Des règles de prudence ne peuvent que rendre le "
+    "profil plus prudent. Un Spéculateur reçoit un plan Croissance : ni crypto ni effet de levier ici. « Modéré » est un "
+    "plan intermédiaire, proposé si un plan Équilibré dépasse la baisse acceptée (5, 20, 40 ou 100 % selon la réponse).\n"
     "- **Stratégies** : testées sur une dizaine de périodes passées de 2 ans, décalées de 6 mois ; chaque fois, la "
     "répartition est calculée **uniquement avec les 4 années précédentes**. Comparées à deux repères simples : "
     "part égale dans chaque placement, et placement sans risque.\n"

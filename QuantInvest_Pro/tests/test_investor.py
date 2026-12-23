@@ -10,7 +10,7 @@ from core.investor.data import clean_fx, fx_rate, money_market, to_currency
 from core.investor.decision import build_sheet
 from core.investor.markets import INTERNATIONAL, MAROC, MODEL, SIMULATION, availability, entry_cost, fx_needed, fx_tickers
 from core.investor.profile import (DONT_KNOW, PROFILES, QUESTIONS, coherence_alerts, compute_profile,
-                                   horizon_answer, influence, profile_letter)
+                                   in_currency, influence, investor_name, profile_letter)
 from core.investor.projection import bootstrap_project, fx_effect, one_year_scenarios, project, risk_report
 from core.investor.selection import allocate, drift, score_stocks
 from core.investor.strategies import NAMES, choose, class_targets, net_of_costs, optimize, propose, simple_weights, walk_forward
@@ -44,36 +44,45 @@ def answers(i: int) -> dict:
 # Profil
 # --------------------------------------------------------------------------- #
 def test_reading_grid_majority():
-    assert len(QUESTIONS) == 7 and all(len(o) == 3 for *_, o in QUESTIONS)
-    for i, key in enumerate(("conservateur", "equilibre", "agressif")):
+    assert len(QUESTIONS) == 5 and all(len(o) == 4 for *_, o in QUESTIONS)
+    names = ("Sécuritaire", "Équilibré", "Croissance", "Spéculateur")
+    for i, key in enumerate(("conservateur", "equilibre", "agressif", "agressif")):
         r = compute_profile(answers(i))
-        assert r.profil == r.profil_brut == key and r.detail == f"7 réponses {'ABC'[i]} sur 7"
+        assert r.profil == r.profil_brut == key and r.detail == f"5 réponses {'ABCD'[i]} sur 5"
+        assert investor_name(r.lettre, r.profil) == names[i]
     assert not compute_profile(answers(2)).plafonds
+    assert "ni crypto" in compute_profile(answers(3)).plafonds[0]
 
 
-@pytest.mark.parametrize("a,b,c,letter", [(4, 2, 1, "A"), (2, 4, 1, "B"), (1, 2, 4, "C"),
-                                          (3, 3, 1, "A"), (1, 3, 3, "B"), (3, 1, 3, "A")])
-def test_ties_go_to_the_more_prudent_profile(a, b, c, letter):
-    assert profile_letter({"A": a, "B": b, "C": c}) == letter
+@pytest.mark.parametrize("a,b,c,d,letter", [(3, 1, 1, 0, "A"), (1, 3, 1, 0, "B"), (0, 1, 3, 1, "C"), (1, 1, 0, 3, "D"),
+                                            (2, 2, 1, 0, "A"), (1, 2, 2, 0, "B"), (0, 1, 2, 2, "C"), (2, 0, 1, 2, "A")])
+def test_ties_go_to_the_more_prudent_profile(a, b, c, d, letter):
+    assert profile_letter({"A": a, "B": b, "C": c, "D": d}) == letter
 
 
 def best_answers() -> dict:
     return answers(2)
 
 
-@pytest.mark.parametrize("key,limit", [("horizon", "conservateur"), ("liquidite", "conservateur"),
-                                       ("capacite", "equilibre"), ("reaction", "equilibre")])
-def test_profile_prudence_rules_only_lower(key, limit):
-    a = best_answers()
+@pytest.mark.parametrize("letter", [2, 3])
+@pytest.mark.parametrize("key,limit", [("horizon", "conservateur"), ("crash", "equilibre")])
+def test_profile_prudence_rules_only_lower(key, limit, letter):
+    a = answers(letter)
     a[key] = 0
     r = compute_profile(a)
     assert r.profil_brut == "agressif" and r.profil == limit and len(r.plafonds) == 1
+    assert investor_name(r.lettre, r.profil) == PROFILES[limit].nom      # jamais « Spéculateur » après un plafond
+
+
+def test_amounts_follow_the_currency():
+    q = QUESTIONS[0][1]
+    assert "10\u00a0000\u00a0EUR" in in_currency(q, "EUR") and "MAD" not in in_currency(q, "EUR")
 
 
 def test_profile_missing_answer():
     a = answers(1)
-    del a["connaissance"]
-    with pytest.raises(ValueError, match="connaissance"):
+    del a["suivi"]
+    with pytest.raises(ValueError, match="suivi"):
         compute_profile(a)
 
 
@@ -324,12 +333,12 @@ def test_availability_and_entry_cost():
 
 def test_coherence_alerts_and_influence():
     a = answers(2)
-    a["compromis"] = 0      # n'accepte que 10 % de perte
+    a["perte"] = 0      # n'accepte que 5 % de perte
     alerts = coherence_alerts(a, "agressif", 50_000, 2, reserve=0, expenses=1000, ccy="MAD")
     text = " ".join(alerts)
-    assert len(alerts) >= 3 and "10%" in text.replace(" ", "")
+    assert len(alerts) >= 3 and "5%" in text.replace(" ", "")
     assert coherence_alerts(answers(2), "conservateur", 1000, 20, reserve=10_000, expenses=1000) == []
-    assert coherence_alerts(answers(0), "conservateur", 1000, 20) == []     # 10 % acceptés, 8 % possibles
+    assert len(coherence_alerts(answers(0), "conservateur", 1000, 20)) == 1     # 5 % acceptés, 8 % possibles
     inf = influence(compute_profile(answers(2)))
     assert inf and all(len(x) == 3 for x in inf)
 
@@ -337,8 +346,7 @@ def test_coherence_alerts_and_influence():
 # --------------------------------------------------------------------------- #
 # Prise en main : parcours court, « Je ne sais pas », repères, démo, sauvegarde, avis
 # --------------------------------------------------------------------------- #
-def test_horizon_answer_and_short_horizon_rule():
-    assert [horizon_answer(y) for y in (1, 2, 5, 6, 10, 30)] == [0, 1, 1, 2, 2, 2]
+def test_short_horizon_rule():
     a = best_answers()
     a["horizon"] = 0
     r = compute_profile(a)

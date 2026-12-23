@@ -18,7 +18,7 @@ Sous Windows, remplacez `source .venv/bin/activate` par `.venv\Scripts\activate`
 
 ## 2. Faire son plan (2 minutes, sans compte)
 1. Cliquez sur **Commencer**.
-2. Répondez aux 8 questions : un clic sur une réponse passe à la suivante. La flèche permet de revenir.
+2. Répondez aux 6 questions (le montant, puis le test de 5 questions) : un clic sur une réponse passe à la suivante. La flèche permet de revenir.
 3. Lisez le résultat : trois issues possibles, la répartition, le risque à accepter.
 4. **Oui, enregistrer mon plan** (l'application propose alors un compte) ou **Non, moins de risque**.
 

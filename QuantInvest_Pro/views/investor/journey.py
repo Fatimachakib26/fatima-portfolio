@@ -29,10 +29,9 @@ from core.investor.insights import (SECTOR_LIMIT, SINGLE_LIMIT, drop_scenarios, 
 from components.opportunity_ui import next_actions
 from core.investor.opportunity import decision_points, loss_gap, market_note, profile_summary
 from core.investor.planner import SITUATION, Planner
-from core.investor.profile import (DONT_KNOW, LETTERS, LIMITS, ORDER, PROFILES, QUESTIONS, accepted_loss, coherence_alerts,
-                                   compute_profile, horizon_answer, influence)
+from core.investor.profile import (DONT_KNOW, LETTERS, LIMITS, ORDER, PROFILES, QUESTIONS, YEARS, accepted_loss, coherence_alerts,
+                                   compute_profile, in_currency, influence, investor_name)
 from core.investor.projection import one_year_scenarios, project, risk_report
-from core.investor.simple_plan import loss_options
 from core.investor.selection import ABSOLUTE, CRITERIA_WEIGHTS, EXPLAIN, criteria_table, reasons, score_stocks
 from core.investor.strategies import ALL_NAMES, METHODS, NAMES, REFERENCES
 
@@ -42,18 +41,12 @@ LABELS = ["Marché et objectif", "Vos réponses", "Votre profil", "Placements",
 # 3 étapes visibles, chacune regroupant un ou plusieurs écrans
 STAGES = [("Mon profil", [0, 1, 2]), ("Mes placements", [3, 4, 5, 6]), ("Ma synthèse", [7])]
 Q = {k: (q, opts) for k, q, opts in QUESTIONS}
-# Une seule question par écran : les montants, puis les 7 questions du profil (la durée répond à « horizon »)
-SCREENS = ["initial", "duree", *[k for k in Q if k != "horizon"]]
+# Une seule question par écran : les montants, puis les 5 questions du test
+SCREENS = ["initial", *Q]
 CLASS_COLORS = {"actions": COLORS["violet2"], "obligations": COLORS["blue"], "or": COLORS["amber"],
                 "immobilier": COLORS["pink"], "monetaire": COLORS["cyan"]}
 DEFAULT_MONTHLY = {"conservateur": 500, "modere": 800, "equilibre": 1000, "agressif": 1500}  # en MAD (÷ 10 en USD/EUR)
 N_STOCKS = {"conservateur": 1, "modere": 2, "equilibre": 3, "agressif": 5}
-
-
-def answer_text(key: str, i: int, opts: list[str]) -> str:
-    """Réponse avec sa lettre ; la question « compromis » affiche la baisse acceptée en argent."""
-    texts = loss_options(float(inv.get("initial", 0) or 0), ccy()) if key == "compromis" else opts
-    return f"{LETTERS[i]} · {texts[i]}"
 
 
 def cls_name(c: str) -> str:
@@ -389,7 +382,7 @@ def _init(widget_key: str, value) -> None:
 def _use_prudent(key: str, value) -> None:
     if key == "initial" and isinstance(value, tuple):
         st.session_state["w_initial"], st.session_state["w_monthly"] = value
-    elif key in ("initial", "monthly", "duree"):
+    elif key in ("initial", "monthly"):
         st.session_state[f"w_{key}"] = value
     else:
         inv.setdefault("answers", {})[key] = value
@@ -427,23 +420,17 @@ def step_questions() -> None:
         explain = ("Choisissez un montant que vous pourrez maintenir même en cas d'imprévu. Investir chaque mois "
                    "lisse le prix d'achat.")
         prudent = 300.0 * k / 10
-    elif key == "duree":
-        st.markdown("### Pendant combien d'années pouvez-vous laisser cet argent placé ?")
-        _init("w_duree", int(inv.get("horizon", 8)))
-        inv["horizon"] = int(st.slider("Durée en années", 1, 30, key="w_duree"))
-        answers["horizon"] = horizon_answer(inv["horizon"])
-        explain = ("Pensez à la date où vous aurez besoin de cet argent (achat, études, retraite). En bourse, "
-                   "il faut souvent plusieurs années pour récupérer après une forte baisse.")
-        prudent = 5
     else:
-        question, opts = Q[key]
+        question, opts = in_currency(Q[key][0], c), Q[key][1]
         st.markdown(f"### {question}")
         _init(f"q_{key}", answers.get(key))
         kw = {} if f"q_{key}" in st.session_state else {"index": None}
-        idx = st.radio(question, range(len(opts)), key=f"q_{key}", format_func=lambda j, o=opts: answer_text(key, j, o),
+        idx = st.radio(question, range(len(opts)), key=f"q_{key}", format_func=lambda j, o=opts: f"{LETTERS[j]} · {in_currency(o[j], c)}",
                        label_visibility="collapsed", **kw)
         if idx is not None:
             answers[key] = idx
+            if key == "horizon":
+                inv["horizon"] = YEARS[idx]
         answered = key in answers
         explain, prudent = DONT_KNOW.get(key, ("", None))
     if st.button("Je ne sais pas", key=f"dk_{key}"):
@@ -454,8 +441,7 @@ def step_questions() -> None:
             st.markdown(f"{explain}")
             if prudent is not None:
                 label = (f"{money(prudent[0], c)} au départ et {money(prudent[1], c)} par mois" if key == "initial"
-                         else money(prudent, c) if key == "monthly" else f"{prudent} ans" if key == "duree"
-                         else f"« {Q[key][1][prudent]} »")
+                         else money(prudent, c) if key == "monthly" else f"« {in_currency(Q[key][1][prudent], c)} »")
                 st.markdown(f"Réponse **prudente** possible : **{label}**. C'est à vous de décider.")
                 st.button("Utiliser cette réponse prudente", key=f"use_{key}", on_click=_use_prudent,
                           args=(key, prudent))
@@ -487,7 +473,7 @@ def step_profile() -> None:
     missing = [k for k, *_ in QUESTIONS if k not in answers]
     if missing:
         st.info("Il manque des réponses : je vous ramène à la première question sans réponse.")
-        inv["q"] = SCREENS.index(missing[0] if missing[0] != "horizon" else "duree")
+        inv["q"] = SCREENS.index(missing[0])
         go_to(1)
         st.rerun()
     res = compute_profile(answers)
@@ -496,12 +482,14 @@ def step_profile() -> None:
     inv["profile_calc"], inv["profil_detail"] = retained, res.detail
     if not inv.get("profile"):
         inv["profile"] = retained
+    inv["horizon"] = YEARS[answers["horizon"]]
+    inv["nom_profil"] = investor_name(res.lettre, retained)
     p0 = PROFILES[retained]
     c1, c2 = st.columns([1, 2])
     with c1:
         html(f'<div class="qi-icard reco"><div class="qi-icard-t">Votre profil</div>'
-             f'<div class="qi-big">{p0.nom}</div>'
-             f'<div>Tolérance (questionnaire) : <b>{PROFILES[res.profil].nom}</b> · {res.detail}</div>'
+             f'<div class="qi-big">{inv["nom_profil"]}</div>'
+             f'<div>Tolérance (questionnaire) : <b>{investor_name(res.lettre, res.profil)}</b> · {res.detail}</div>'
              f'<div>Capacité financière : <b>{PROFILES[cap.plafond].nom + " au maximum" if cap.plafond else ("pas de limite" if not cap.manquantes else "incomplète")}</b></div></div>')
         st.caption(" · ".join(f"{x} : {res.compte[x]}" for x in LETTERS))
     with c2:
@@ -532,16 +520,16 @@ def step_profile() -> None:
     infl = influence(res)
     with st.expander("Corriger une réponse"):
         labels = {s_: ("Montants (départ et mensuel)" if s_ == "initial" else "Versement mensuel" if s_ == "monthly"
-                       else "Durée" if s_ == "duree" else Q[s_][0]) for s_ in SCREENS}
+                       else in_currency(Q[s_][0], ccy())) for s_ in SCREENS}
         pick = st.selectbox("Question à modifier", SCREENS, format_func=lambda s_: labels[s_])
         if st.button("Modifier cette réponse"):
             inv["q"] = SCREENS.index(pick)
             go_to(1)
             st.rerun()
     why(("**Les réponses qui comptent le plus**\n" + "\n".join(
-        f"- « {a} » : {e}" for q, a, e in infl) + "\n\n" if infl else "")
+        f"- « {in_currency(a, ccy())} » : {e}" for q, a, e in infl) + "\n\n" if infl else "")
         + "| Question | Réponse | Lettre |\n|---|---|---|\n" + "\n".join(
-        f"| {q} | {a} | {x} |" for q, a, x in res.contributions)
+        f"| {in_currency(q, ccy())} | {in_currency(a, ccy())} | {x} |" for q, a, x in res.contributions)
         + f"\n\n**Lecture : {res.detail}. En cas d'égalité, le profil le plus prudent est retenu.**\n\n"
         + "| Réponses | Profil |\n|---|---|\n" + "\n".join(f"| {PROFILES[k_].regle} | {PROFILES[k_].nom} |" for k_ in ORDER)
         + "\n\nLes règles de prudence ne peuvent que rendre le profil plus prudent.\n\n" + LIMITS,
@@ -1025,7 +1013,7 @@ def step_risks() -> None:
     if alerts:
         assistant(alerts=alerts)
         if st.button("Revoir mes réponses au profil"):
-            inv["q"] = SCREENS.index("compromis")
+            inv["q"] = SCREENS.index("perte")
             go_to(1)
             st.rerun()
     q = f"Si votre placement perdait **{money(-rk['perte_drawdown'], c)}** pendant plusieurs mois, resteriez-vous investi ?"

@@ -11,18 +11,21 @@ from core.investor import simple_plan as S
 from core.investor.demo import demo_prices
 from core.investor.formats import money
 from core.investor.planner import Planner
-from core.investor.profile import ACCEPTED_LOSS, ORDER, QUESTIONS
+from core.investor.profile import ACCEPTED_LOSS, ORDER, QUESTIONS, YEARS
 
 D = demo_prices("MA", "MAD")
 
 
-def answers(horizon=10, objectif=1, reaction=1, capacite=1, connaissance=1, compromis=1, liquidite=1):
-    return {"market": "MA", "currency": "MAD", "residence": "MA", "initial": 50_000.0, "monthly": 1_000.0, "horizon": horizon,
-            "answers": dict(objectif=objectif, reaction=reaction, capacite=capacite, connaissance=connaissance,
-                            compromis=compromis, liquidite=liquidite)}
+def answers(crash=1, achat=1, suivi=1, horizon=2, perte=1):
+    return {"market": "MA", "currency": "MAD", "residence": "MA", "initial": 50_000.0, "monthly": 1_000.0,
+            "answers": dict(crash=crash, achat=achat, suivi=suivi, horizon=horizon, perte=perte)}
 
 
-ALL_C = dict(objectif=2, reaction=2, capacite=2, connaissance=2, compromis=2, liquidite=2, horizon=20)
+def same(i, **kw):
+    return {**dict(crash=i, achat=i, suivi=i, horizon=i, perte=i), **kw}
+
+
+ALL_A, ALL_C, ALL_D = same(0), same(2), same(3)
 
 
 def build(**kw):
@@ -32,37 +35,38 @@ def build(**kw):
 
 
 def test_screens_cover_every_question():
-    keys = [k for k, *_ in S.SCREENS]
-    assert keys == ["montants"] + ["duree" if k == "horizon" else k for k, *_ in QUESTIONS]
-    assert len(S.loss_options(10_000, "MAD")) == len(ACCEPTED_LOSS) == 3
-    assert "10 %" in S.loss_options(10_000, "MAD")[0] and money(1_000, "MAD") in S.loss_options(10_000, "MAD")[0]
+    assert [k for k, *_ in S.SCREENS] == ["montants"] + [k for k, *_ in QUESTIONS]
+    assert all(len(opts) == 4 for *_, opts in S.SCREENS[1:])
+    assert ACCEPTED_LOSS == [0.05, 0.20, 0.40, 1.0] and len(YEARS) == 4
 
 
-@pytest.mark.parametrize("compromis", [0, 1, 2])
-@pytest.mark.parametrize("goal", [0, 2])
-def test_plan_never_exceeds_accepted_loss(compromis, goal):
-    _, p = build(compromis=compromis, objectif=goal, reaction=2, connaissance=2, capacite=2)
-    assert p.ok
+@pytest.mark.parametrize("perte", [0, 1, 2, 3])
+@pytest.mark.parametrize("others", [1, 3])
+def test_plan_never_exceeds_accepted_loss(perte, others):
+    inv, p = build(**same(others, perte=perte))
+    assert p.ok and inv["horizon"] == YEARS[others]
     assert p.worst * p.share <= p.accepted + 1e-9
 
 
 # ------------------------------------------------------------------ le profil affiché varie avec les réponses
 PEOPLE = {
-    "conservateur": dict(objectif=0, reaction=0, connaissance=0, compromis=0, horizon=4),
-    "equilibre": dict(horizon=8),
-    "agressif": ALL_C,
-    # Dynamique, mais n'accepte que 20 % de baisse : le profil reste Dynamique, seul le plan est plus prudent
-    "agressif, plan prudent": {**ALL_C, "compromis": 1},
+    "Sécuritaire": ALL_A,
+    "Équilibré": same(1),
+    "Croissance": ALL_C,
+    "Spéculateur": ALL_D,
+    # Croissance, mais n'accepte que 20 % de baisse : le profil reste Croissance, seul le plan est plus prudent
+    "Croissance, plan prudent": {**ALL_C, "perte": 1},
+    "Spéculateur, plan prudent": {**ALL_D, "perte": 0},
 }
 
 
 @pytest.mark.parametrize("expected", PEOPLE)
 def test_investor_profile_is_kept_when_the_plan_is_made_safer(expected):
-    _, p = build(**PEOPLE[expected])
+    inv, p = build(**PEOPLE[expected])
     mine = expected.split(",")[0]
-    assert p.investor == mine
-    if p.profile != mine:
-        assert S.SHORT_PROFILE[mine] in p.adapted and S.SHORT_PROFILE[p.profile] in p.adapted
+    assert p.ok and inv["nom_profil"] == mine
+    if p.profile != p.investor:
+        assert mine in p.adapted and S.SHORT_PROFILE[p.profile] in p.adapted
 
 
 @pytest.mark.parametrize("expected", PEOPLE)
@@ -71,7 +75,30 @@ def test_result_page_title_is_the_investor_profile(app, expected):
     app.run()
     app.switch_page("views/investor/plan.py").run()
     assert not app.exception
-    assert any(f"Votre profil\u00a0: {S.SHORT_PROFILE[expected.split(',')[0]]}" in m.value for m in app.markdown)
+    assert any(f"Votre profil\u00a0: {expected.split(',')[0]}" in m.value for m in app.markdown)
+
+
+@pytest.mark.parametrize("page", ["plan", "journey"])
+def test_questionnaire_can_be_completed_by_clicking(app, page):
+    """Parcours réel : chaque écran affiche 4 réponses et la dernière mène au résultat."""
+    app.run()
+    app.switch_page(f"views/investor/{page}.py").run()
+    if page == "journey":
+        app.session_state["inv"] = {**app.session_state["inv"], "step": 1, "reached": 1, "q": 0}
+        app.run()
+        for _ in range(6):
+            if app.radio and str(app.radio[0].key).startswith("q_"):
+                assert len(app.radio[0].options) == 4
+                app.radio[0].set_value(2).run()
+            app.button(key="q_next").click().run()
+            assert not app.exception
+    else:
+        next(b for b in app.button if b.label == "Continuer").click().run()
+        for k, *_ in QUESTIONS:
+            app.button(key=f"s_{k}_3").click().run()
+            assert not app.exception
+    text = " ".join(m.value for m in app.markdown)
+    assert ("Croissance" if page == "journey" else "Votre profil\u00a0: Spéculateur") in text
 
 
 def test_old_draft_keeps_amounts_but_asks_the_new_questions(tmp_path):
@@ -80,32 +107,29 @@ def test_old_draft_keeps_amounts_but_asks_the_new_questions(tmp_path):
     acc = Accounts(tmp_path)
     acc.create("salma", "abcdef12", "abcdef12", "Salma")
     old = {"initial": 20_000, "horizon": 8, "ecran": 8, "profile": "modere", "emergency": "oui",
-           "answers": {"perte": 3, "objectif": 3, "reaction": 3, "part": 3, "connaissance": 3}}
+           "answers": {"horizon": 2, "objectif": 2, "reaction": 2, "capacite": 2, "connaissance": 2}}
     store.save_draft(acc.db, "salma", old)
     d = acc.draft("salma")
-    assert d["initial"] == 20_000 and d["horizon"] == 8 and "answers" not in d and "ecran" not in d
+    assert d["initial"] == 20_000 and "horizon" not in d and "answers" not in d and "ecran" not in d
     acc.save_draft("salma", answers())
     assert acc.draft("salma")["answers"] == answers()["answers"]
 
 
-def test_emergency_fund_answer_reaches_the_checks():
-    _, p = build(capacite=0)
-    assert p.ok and p.profile == p.investor == "equilibre"        # demandée d'abord, sans dégrader ni refuser le plan
-    assert any("3 à 6 mois" in c for c in p.checks)
-    _, p = build(capacite=1)
-    assert not any("3 à 6 mois" in c for c in p.checks)
+def test_emergency_fund_is_always_reminded_and_never_blocks():
+    _, p = build()
+    assert p.ok and p.profile == p.investor == "equilibre"
+    assert any("3 à 6 mois" in c for c in p.checks) and any("À éviter avec votre profil" in c for c in p.checks)
 
 
-def test_partial_investment_reduces_amounts_and_is_explained(monkeypatch):
-    monkeypatch.setattr("core.investor.profile.ACCEPTED_LOSS", [0.03, 0.20, 0.35])      # baisse acceptée très faible
-    _, p = build(objectif=0, reaction=0, connaissance=0, compromis=0)
-    assert p.share < 1 and p.inv["initial"] == pytest.approx(50_000 * p.share, abs=100)
+def test_partial_investment_reduces_amounts_and_is_explained():
+    _, p = build(**ALL_A)
+    assert 0 < p.share < 1 and p.inv["initial"] == pytest.approx(50_000 * p.share, abs=100)
     assert "placez seulement" in p.adapted
 
 
 def test_no_loss_accepted_means_no_market_plan(monkeypatch):
-    monkeypatch.setattr("core.investor.profile.ACCEPTED_LOSS", [0.0, 0.20, 0.35])
-    _, p = build(objectif=0, reaction=0, connaissance=0, compromis=0, horizon=2)
+    monkeypatch.setattr("core.investor.profile.ACCEPTED_LOSS", [0.0, 0.20, 0.40, 1.0])
+    _, p = build(**ALL_A)
     assert not p.ok
 
 
@@ -121,14 +145,14 @@ def test_same_numbers_as_detailed_engine():
     inv, p = build(**ALL_C)
     engine = Planner(inv, True)
     res = engine.results(strategies(engine, D["prix"]), D)
-    assert res["pj"].resume.loc[20, "Médian"] == pytest.approx(p.res["pj"].resume.loc[20, "Médian"])
-    assert engine.build_plan(res)["resume"]["median"] == pytest.approx(p.res["pj"].resume.loc[20, "Médian"])
+    assert res["pj"].resume.loc[10, "Médian"] == pytest.approx(p.res["pj"].resume.loc[10, "Médian"])
+    assert engine.build_plan(res)["resume"]["median"] == pytest.approx(p.res["pj"].resume.loc[10, "Médian"])
 
 
 def test_incomplete_answers():
     inv = answers()
     assert S.complete(inv)
-    del inv["answers"]["liquidite"]
+    del inv["answers"]["suivi"]
     assert not S.complete(inv)
 
 
