@@ -1,7 +1,7 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Plateforme du Département financier de Détroit Plasturgie Automobile (DPA) : projet Tanger II, comptabilité CGNC, fiscalité, contrôle et coordination de l équipe.">
 <style>html,body{height:100%}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>DPA Finance 360° · Département financier DPA</title>
-<meta name="claude:search" content="Plateforme de pilotage financier d'un projet d'usine industrielle : cockpit de la direction financière, business plan, montages de financement, stress tests, plan de crise, mini-ERP, trésorerie et mode soutenance. On se connecte avec un rôle, on consulte les indicateurs, on simule des scénarios et on traite factures et paiements. Interface sobre aux couleurs acier et orange, avec graphiques et tableaux. Aussi : tableau de bord financier, simulateur de projet, ERP pédagogique.">
+<meta name="claude:search" content="Plateforme de pilotage financier d'un projet d'usine industrielle : tableau de bord de la direction financière, business plan, montages de financement, stress tests, plan de crise, mini-ERP, trésorerie et mode soutenance. On se connecte avec un rôle, on consulte les indicateurs, on simule des scénarios et on traite factures et paiements. Interface sobre aux couleurs acier et orange, avec graphiques et tableaux. Aussi : tableau de bord financier, simulateur de projet, ERP pédagogique.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
 <style>
@@ -694,7 +694,7 @@ table.dl td:last-child{font-weight:600}
     <!-- ===================== COCKPIT DE LA DIRECTION FINANCIÈRE ===================== -->
     <section class="page" data-page="cockpit" hidden>
       <div class="ck-head">
-        <div class="lead" style="margin:0"><div><span class="eyebrow" id="ckDate">DPA Finance 360°</span><h2>Cockpit de la <em class="g">direction financière</em></h2>
+        <div class="lead" style="margin:0"><div><span class="eyebrow" id="ckDate">DPA Finance 360°</span><h2>Tableau de bord de la <em class="g">direction financière</em></h2>
           <p>Les indicateurs clés du projet, les alertes à traiter en priorité, les décisions qui attendent quelqu'un et les prévisions. Tout est recalculé par le moteur du modèle et par les données saisies sur la plateforme (journal, mini-ERP, trésorerie, taux de change).</p></div></div>
         <div class="toolbar">
           <label class="f" for="ckScen" style="min-width:210px">Montage<select id="ckScen"></select></label>
@@ -705,19 +705,45 @@ table.dl td:last-child{font-weight:600}
         </div>
       </div>
       <div class="panel ed-panel" id="edPanel">
-        <div class="lead" style="margin:0"><div><span class="eyebrow">Tableau de bord de l'entreprise</span><h3 style="font-size:1.25rem">Où en est DPA : <em class="g">état initial et état actuel</em></h3>
+        <div class="lead" style="margin:0"><div><span class="eyebrow">Tableau de bord du directeur financier</span><h3 style="font-size:1.3rem">État initial de l'entreprise <em class="g">et situation actuelle</em></h3>
           <p id="edWhen" class="muted" style="margin:0"></p></div>
-          <button class="btn" type="button" data-go="vivante">Faire avancer l'entreprise</button></div>
-        <div class="ed-prog" id="edProg"></div>
+          <div class="toolbar" style="justify-content:flex-end">
+            <div class="seg" id="edView" role="group" aria-label="Date de l'état affiché"></div>
+            <button class="btn primary" type="button" id="edValid" hidden>Valider l'état initial</button>
+            <button class="btn" type="button" data-go="vivante">Faire avancer l'entreprise</button>
+          </div></div>
+        <div id="edAudit"></div>
         <div class="tiles" id="edTiles"></div>
+        <div class="ed-prog" id="edProg"></div>
+        <div class="ed-box">
+          <div class="lead" style="margin:0"><h3>1. Stocks : inventaire <span id="edStockWhen">de départ</span></h3>
+            <div class="toolbar">
+              <label class="f" for="edDep" style="min-width:170px">Dépôt<select id="edDep"></select></label>
+              <label class="f" for="edFam" style="min-width:170px">Famille<select id="edFam"></select></label>
+              <label class="f" for="edSort" style="min-width:170px">Trier par<select id="edSort"><option value="val">Valeur</option><option value="qty">Quantité</option><option value="cov">Couverture</option><option value="name">Article</option></select></label>
+            </div></div>
+          <div id="edAlerts" class="ck-list"></div>
+          <div class="tablewrap"><table id="edStock"></table></div>
+          <h3 style="font-size:.95rem">Répartition de la valeur du stock par famille et par dépôt</h3>
+          <div class="chart" id="edStockChart" style="height:260px"></div>
+        </div>
         <div class="grid2">
+          <div class="ed-box"><h3>2. Bilan d'ouverture : trésorerie, créances, dettes</h3><div class="tablewrap"><table id="edBilan"></table></div></div>
           <div class="ed-box"><h3>Initial et aujourd'hui, poste par poste</h3><div class="tablewrap"><table id="edTable"></table></div></div>
-          <div class="ed-box"><h3>Trésorerie depuis l'ouverture</h3><div class="chart" id="edCash" style="height:290px"></div></div>
         </div>
         <div class="grid2">
+          <div class="ed-box"><h3>Clients : factures émises non encaissées</h3><div class="tablewrap"><table id="edCli"></table></div></div>
           <div class="ed-box"><h3>Fournisseurs : factures à payer</h3><div class="tablewrap"><table id="edFour"></table></div></div>
-          <div class="ed-box"><h3>Clients : factures à encaisser</h3><div class="tablewrap"><table id="edCli"></table></div></div>
         </div>
+        <div class="ed-box">
+          <div class="lead" style="margin:0"><h3>3. Opérations en cours</h3>
+            <div class="toolbar"><label class="f" for="edOSort" style="min-width:190px">Trier les commandes par<select id="edOSort"><option value="date">Date</option><option value="amt">Montant</option><option value="who">Tiers</option></select></label></div></div>
+          <div class="grid2">
+            <div><h3 style="font-size:.95rem;margin-bottom:8px">Commandes clients ouvertes (reste à livrer)</h3><div class="tablewrap"><table id="edOrd"></table></div></div>
+            <div><h3 style="font-size:.95rem;margin-bottom:8px">Commandes fournisseurs en attente de réception</h3><div class="tablewrap"><table id="edCmdF"></table></div></div>
+          </div>
+        </div>
+        <div class="ed-box"><h3>Trésorerie depuis l'ouverture</h3><div class="chart" id="edCash" style="height:280px"></div></div>
         <p class="src" id="edNote" style="margin:0"></p>
       </div>
       <div class="tiles" id="ckTiles"></div>
@@ -3315,7 +3341,7 @@ $("loginForm").addEventListener("submit", async (e) => {
 });
 $("logout").addEventListener("click", () => { if (!$("rpOverlay").hidden) closeReport(); navOpen(false); signOutPresence(); loginAt = null; homeP = null; myFiche = null; $("whoAv").innerHTML = ""; user = null; $("app").hidden = true; $("login").hidden = false; $("lp").value = ""; $("lerr").textContent = ""; paintLogin(); });
 
-const PAGES = [["cockpit", "Cockpit financier", false, "Mon espace"], ["home", "Mon accueil", false, "Mon espace"], ["analyste", "Espace analyste", true, "Mon espace"], ["vivante", "L’usine vivante", false, "Entreprise virtuelle"], ["daily", "Au quotidien", false, "Équipe"], ["chat", "Messagerie", false, "Équipe"], ["rapports", "Rapports", false, "Équipe"], ["formations", "Formations", false, "Équipe"], ["rh", "Ressources humaines", false, "Équipe"], ["dash", "Synthèse", false, "Dossier"], ["projet", "Le projet", false, "Dossier"], ["montage", "Montage retenu", false, "Dossier"], ["plan", "Plan de financement", false, "Dossier"], ["legal", "Cadre juridique", false, "Dossier"], ["oeuvre", "Mise en œuvre", false, "Dossier"],
+const PAGES = [["cockpit", "Tableau de bord financier", false, "Mon espace"], ["home", "Mon accueil", false, "Mon espace"], ["analyste", "Espace analyste", true, "Mon espace"], ["vivante", "L’usine vivante", false, "Entreprise virtuelle"], ["daily", "Au quotidien", false, "Équipe"], ["chat", "Messagerie", false, "Équipe"], ["rapports", "Rapports", false, "Équipe"], ["formations", "Formations", false, "Équipe"], ["rh", "Ressources humaines", false, "Équipe"], ["dash", "Synthèse", false, "Dossier"], ["projet", "Le projet", false, "Dossier"], ["montage", "Montage retenu", false, "Dossier"], ["plan", "Plan de financement", false, "Dossier"], ["legal", "Cadre juridique", false, "Dossier"], ["oeuvre", "Mise en œuvre", false, "Dossier"],
   ["syllabus", "Syllabus A → Z", false, "Guide de l'investisseur"], ["juridique", "SA ou SARL, taux et aides", false, "Guide de l'investisseur"], ["terrain", "Terrain et implantation", false, "Guide de l'investisseur"], ["carte", "Carte 4D du site", false, "Guide de l'investisseur"], ["usine", "Usine 4D (intérieur)", false, "Guide de l'investisseur"], ["bp5", "Business plan 5 ans", false, "Guide de l'investisseur"], ["financer", "Banques et financement", false, "Guide de l'investisseur"],
   ["sim", "Simulateur", false, "Analyse"], ["form", "Votre montage", false, "Analyse"], ["stress", "Sensibilités & stress", false, "Analyse"], ["levier", "Effet de levier", false, "Analyse"], ["crise", "Plan de crise", false, "Analyse"],
   ["mc", "Monte-Carlo", false, "Modèle avancé"], ["opt", "Optimiseur", true, "Modèle avancé"], ["rappro", "Rapprochement Excel", false, "Modèle avancé"], ["soutenance", "Mode soutenance", false, "Démonstration"], ["live", "En direct", false, "Démonstration"],
@@ -7770,7 +7796,7 @@ async function initCockpit() {
   if (!ckInit) {
     ckInit = true; fillScen("ckScen", "B"); fillSelect("ckCase", caseNames, "1. Central");
     ["ckScen", "ckCase"].forEach((id) => $(id).addEventListener("change", drawCockpit));
-    $("ckPrint").addEventListener("click", () => { logAudit("Cockpit imprimé"); v2Print(document.querySelector('section.page[data-page="cockpit"]').innerHTML, "Cockpit de la direction financière", $("ckPrintMsg")); });
+    $("ckPrint").addEventListener("click", () => { logAudit("Tableau de bord imprimé"); v2Print(document.querySelector('section.page[data-page="cockpit"]').innerHTML, "Tableau de bord de la direction financière", $("ckPrintMsg")); });
     $("ckSout").addEventListener("click", () => { show("soutenance"); window.scrollTo({ top: 0 }); });
     $("app").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) { show(b.dataset.go); window.scrollTo({ top: 0 }); } });
   }
@@ -7916,11 +7942,11 @@ function soSteps() {
     { t: "Le pilotage au quotidien", min: 1.5, page: "erp",
       msg: "La plateforme ne s'arrête pas au business plan : elle simule le département financier qui pilotera l'usine, de la commande au paiement, avec séparation des tâches et contrôle interne.",
       tiles: (() => { const L = ckLive(); return tile("Pièces au journal", fmt(cpRows.length, 0), `${L.toSign.length} à signer`) + tile("Commandes (mini-ERP)", fmt(erRows.length, 0), `${L.steps.payee || 0} payée(s)`) + tile("Comptes bancaires", fmt(L.acc.length, 0), L.acc.length ? madDH(L.solde) : "aucun") + tile("Rubriques", fmt(PAGES.length, 0), "pages de la plateforme"); })(),
-      say: ["Circuit achats : commande, réception, facture, validation, paiement. La personne qui commande ne peut pas réceptionner, celle qui comptabilise ne peut pas payer.", "Le paiement débite réellement le compte bancaire et ne peut pas être fait deux fois.", "Le serveur sécurisé vérifie les mots de passe côté serveur et applique les droits par rôle : le jury peut consulter sans rien modifier.", "Le cockpit rassemble les alertes et les décisions à prendre."],
+      say: ["Circuit achats : commande, réception, facture, validation, paiement. La personne qui commande ne peut pas réceptionner, celle qui comptabilise ne peut pas payer.", "Le paiement débite réellement le compte bancaire et ne peut pas être fait deux fois.", "Le serveur sécurisé vérifie les mots de passe côté serveur et applique les droits par rôle : le jury peut consulter sans rien modifier.", "Le tableau de bord rassemble les alertes et les décisions à prendre."],
       q: "Qu'est-ce qui empêche une fraude au paiement ?", a: "Trois verrous : la séparation des tâches est bloquante, une facture fournisseur doit être signée électroniquement avant paiement (toute modification après signature est détectée par empreinte), et chaque action est inscrite au journal d'audit, qui ne peut pas être modifié." },
     { t: "Recommandation et décision", min: 1, page: "cockpit",
       msg: `Je recommande le montage B (${fmt(k.need, 1)} MDH, VAN ${fmt(k.npv, 1)} MDH, TRI des fonds propres ${pct(k.triEq)}, DSCR minimum ${xx(k.dscrMin)}), à condition d'avoir sécurisé le plan de crise avant le premier tirage.`,
-      list: ["Contrat de construction clé en main avec pénalités de retard.", "Clause d'indexation du prix de vente sur le coût des matières dans les contrats clients.", "Ligne de crédit de secours (stand-by) négociée dès la signature.", "Engagement de la maison mère pour un apport complémentaire en cas de stress.", "Suivi trimestriel des covenants depuis le cockpit."],
+      list: ["Contrat de construction clé en main avec pénalités de retard.", "Clause d'indexation du prix de vente sur le coût des matières dans les contrats clients.", "Ligne de crédit de secours (stand-by) négociée dès la signature.", "Engagement de la maison mère pour un apport complémentaire en cas de stress.", "Suivi trimestriel des covenants depuis le tableau de bord."],
       say: ["Le projet est rentable dans le cas central et finançable sans dilution.", "Il reste vulnérable à un choc combiné : le plan de crise est la condition de la décision, pas une annexe.", "Merci, je suis prête pour vos questions."],
       q: "Quelle est la limite principale de votre modèle ?", a: "Les volumes dépendent de contrats clients qui ne sont pas encore signés, et les paramètres fiscaux (IS, cotisation minimale, exonérations) doivent être confirmés par un conseiller. Le rapprochement avec le modèle Excel permet de vérifier la cohérence des deux outils." },
   ];
@@ -8214,8 +8240,11 @@ function vvNew() {
   let R = 0, P = 0;
   VV_CLIENTS.forEach(([c, , share, dd]) => { for (let d = 7; d <= dd; d += 7) { const amt = B.perDay * VV_JOURS / 365 * 7 * share * B.price * (1 + VV_TVA); st.recv.push({ id: "OUV-" + c + d, c, amt, due: addDays(st.day, d - 3) }); R += amt; } });
   for (let d = 7; d <= 60; d += 7) { const amt = B.perDay * VV_JOURS / 365 * 7 * B.matKit * (1 + VV_TVA); st.pay.push({ id: "OUV-F" + d, f: "Polymères Méditerranée", amt, due: addDays(st.day, d - 3) }); P += amt; }
+  VV_CLIENTS.forEach(([c, , share]) => { const q = Math.round(B.perDay * share * 2); st.seq.bc++; st.orders.push({ id: "BC-OUV-" + c, c, q, left: q, d: addDays(st.day, -2) }); });
+  st.seq.op++; st.transit.push({ id: "CA-OUV", kg: Math.round(B.perDay * VV_KG * 5), pk: B.prixKg, arr: vvAddWork(st.day, 3) });
   vvPost(st, "Ouverture", "Bilan d'ouverture de la simulation", [["5141", B.cash0, 0], ["3121", mpVal, 0], ["3421", R, 0], ["4411", 0, P], ["1190", 0, B.cash0 + mpVal + R - P]], true);
   vvMsg(st, "agent", "ok", `Simulation ouverte au ${vvDate(st.day)} : trésorerie ${vvM(B.cash0)}, ${fmt(mpKg / 1000, 0)} t de matières (10 jours de production).`);
+  st.init = edSnap(st);
   return st;
 }
 const vvDate = (iso) => new Date(iso + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
@@ -8364,7 +8393,7 @@ async function initVivante() {
     vvInit = true;
     $("vvDay").addEventListener("click", () => vvAdvance(1)); $("vvWeek").addEventListener("click", () => vvAdvance(5)); $("vvMonth").addEventListener("click", () => vvAdvance(21));
     $("vvPlay").addEventListener("click", () => { if (vvAuto) return vvStopAuto(); $("vvPlay").textContent = "Pause"; vvAuto = setInterval(() => { if (current !== "vivante") return vvStopAuto(); vvAdvance(1); }, 1200); });
-    $("vvReset").addEventListener("click", async () => { if (!vvCan()) return; vvStopAuto(); vv = vvNew(); await vvSave(); logAudit("Simulation réinitialisée"); drawVivante(); });
+    $("vvReset").addEventListener("click", async () => { if (!vvCan()) return; if (vv && vv.initValid) { if (user.role !== "admin") { $("vvMsg").textContent = "État initial validé et verrouillé : seule l'administration peut réinitialiser la simulation."; return; } if (!confirm("L'état initial a été validé et verrouillé. Réinitialiser efface l'historique et cette validation. Continuer ?")) return; } vvStopAuto(); vv = vvNew(); await vvSave(); logAudit("Simulation réinitialisée"); drawVivante(); });
     $("vvReload").addEventListener("click", async () => { await vvLoad(); drawVivante(); });
     $("vvEvents").innerHTML = VV_EVENTS.map(([k, l, d]) => `<button class="btn" type="button" data-vv-ev="${k}" title="${esc(d)}">${esc(l)}</button>`).join("");
     $("vvEvents").addEventListener("click", (e) => { const b = e.target.closest("[data-vv-ev]"); if (b) vvEvent(b.dataset.vvEv); });
@@ -8425,60 +8454,134 @@ function vvBrief() {
   return last.map((m) => [m.lvl === "ok" ? "ok" : m.lvl, "Entreprise virtuelle · " + m.txt.split(". Proposition")[0], m.txt.includes("Proposition") ? m.txt.slice(m.txt.indexOf("Proposition")) : vvDate(m.d), "vivante"]);
 }
 
-// ---------- Tableau de bord d'accueil : état initial et état actuel de l'entreprise virtuelle ----------
-let edInit0 = null;
+// ---------- Tableau de bord du directeur financier : état initial (bilan d'ouverture) et situation actuelle ----------
+// Détail des matières (hypothèses de simulation) : [code, article, famille, dépôt, part de la consommation, part du stock d'ouverture, prix relatif]
+const ED_SKU = [
+  ["MP-PPT20", "PP chargé talc 20 % (pare-chocs)", "Polyoléfines", "Silos du hall", 0.42, 0.46, 1.00],
+  ["MP-PPC", "PP copolymère (bacs, habillages)", "Polyoléfines", "Silos du hall", 0.18, 0.20, 0.95],
+  ["MP-ABS", "ABS (calandres, garnitures)", "Styréniques", "Magasin matières", 0.16, 0.17, 1.35],
+  ["MP-PCABS", "PC/ABS (planches de bord)", "Styréniques", "Magasin matières", 0.12, 0.10, 1.80],
+  ["MP-TPO", "TPO/TPE (joints, soufflets)", "Élastomères", "Magasin matières", 0.07, 0.05, 1.50],
+  ["MP-MBN", "Mélange-maître noir (colorant)", "Additifs", "Magasin matières", 0.05, 0.02, 2.40]];
+const ED_SEUIL = 5; // jours de production : seuil de sécurité par article
+let edMode = "init", edInitUI = false, edInit0 = null;
+function edSnap(st) { return JSON.parse(JSON.stringify({ day: st.day, bank: st.bank, mpKg: st.mpKg, mpVal: st.mpVal, pf: st.pf, recv: st.recv, pay: st.pay, orders: st.orders, transit: st.transit, bal: st.bal })); }
 function edGroup(list, key, names) {
   const g = {}; list.forEach((x) => { const k = x[key]; const o = g[k] || (g[k] = { n: 0, amt: 0, due: null }); o.n++; o.amt += x.amt; if (!o.due || x.due < o.due) o.due = x.due; });
   return Object.entries(g).map(([k, o]) => ({ k, name: names ? names(k) : k, ...o })).sort((a, b) => b.amt - a.amt);
 }
+function edStockRows(s, B, init) {
+  const dayKg = B.perDay * VV_KG, base = s.mpKg, share = (r) => (init ? r[5] : r[4]);
+  const raw = ED_SKU.map((r) => ({ code: r[0], art: r[1], fam: r[2], dep: r[3], kg: base * share(r), w: base * share(r) * r[6], cons: r[4] }));
+  const tw = raw.reduce((a, x) => a + x.w, 0) || 1;
+  return raw.map((x) => { const cov = x.kg / (dayKg * x.cons), val = s.mpVal * x.w / tw; return { ...x, val, cov, st: x.kg <= 1 ? "rupture" : cov < ED_SEUIL ? "seuil" : "ok" }; });
+}
+const edCliName = (k) => (VV_CLIENTS.find((x) => x[0] === k) || [0, k])[1];
+const edD = (iso) => iso ? new Date(iso + "T12:00").toLocaleDateString("fr-FR") : "";
+async function edValidate() {
+  if (!vvCan()) return; if (!vv) vv = vvNew(); if (vv.initValid) return;
+  if (!vv.init) vv.init = edSnap(vvNew());
+  vv.initValid = { at: new Date().toISOString(), par: user.name, role: user.role };
+  await vvSave(); logAudit("État initial validé", `Bilan d'ouverture du ${vvDate(vv.init.day)} verrouillé`); drawEtat();
+}
 function drawEtat() {
   if (!$("edPanel")) return;
-  const st = vv || null, i0 = edInit0 || (edInit0 = vvNew()), cur = st || i0, B = cur.B, c = COLS();
-  const sum = (l) => l.reduce((a, x) => a + x.amt, 0), cpc = vvCpc(cur); if (Math.abs(cpc.res) < 500) cpc.res = 0;
-  const f30 = vvForecast(cur, 30), f30i = vvForecast(i0, 30);
-  const back = (s) => s.orders.reduce((a, o) => a + o.left, 0);
-  const budCA = B.perDay * VV_JOURS * B.price, budKits = B.perDay * VV_JOURS, n = cur.n || 0;
-  $("edWhen").textContent = st ? `Situation au ${vvDate(st.day)} · jour ${st.n} de l'exercice 2032 · ${st.closes.length} mois clôturé(s)` + (st.par ? ` · dernière avancée par ${st.par}` : "")
-    : `L'entreprise virtuelle n'a pas encore démarré : voici son état initial au ${vvDate(i0.day)}. Faites-la avancer dans « L'usine vivante » pour voir l'évolution.`;
-  const bar = (lab, v, tot, txt, rest) => { const p = Math.max(0, Math.min(1, tot ? v / tot : 0)); return `<div class="ed-bar"><div class="row"><span>${lab}</span><b class="num">${txt}</b></div><div class="track"><i style="width:${(p * 100).toFixed(1)}%"></i></div><span class="muted" style="font-size:.8rem">Reste à réaliser : ${rest}</span></div>`; };
-  $("edProg").innerHTML = bar("Avancement de l'exercice 2032", n, VV_JOURS, `${fmt(n, 0)} / ${fmt(VV_JOURS, 0)} jours ouvrés · ${pct(n / VV_JOURS, 1)}`, `${fmt(Math.max(0, VV_JOURS - n), 0)} jours ouvrés`)
-    + bar("Chiffre d'affaires réalisé / budget annuel", cur.cum.ca, budCA, `${vvM(cur.cum.ca)} / ${vvM(budCA)} · ${pct(cur.cum.ca / budCA, 1)}`, vvM(Math.max(0, budCA - cur.cum.ca)))
-    + bar("Kits livrés / budget annuel", cur.cum.kits, budKits, `${fmt(cur.cum.kits, 0)} / ${fmt(budKits, 0)} kits · ${pct(cur.cum.kits / budKits, 1)}`, `${fmt(Math.max(0, budKits - cur.cum.kits), 0)} kits`);
-  const dl = (a, b, money, good) => { const d = b - a; if (Math.abs(d) < (money ? 500 : 0.5)) return "inchangé"; const up = d > 0, cls = good == null ? "" : (up === good ? "up" : "down");
-    return `<span class="delta ${cls}">${up ? "▲ +" : "▼ −"}${money ? vvM(Math.abs(d)) : fmt(Math.abs(d), 0)}</span>`; };
-  const rows = [
-    ["Trésorerie (banque 5141)", i0.bank, cur.bank, vvM, true, true],
-    ["Position de trésorerie à 30 jours", f30i.pos, f30.pos, vvM, true, true],
-    ["Chiffre d'affaires cumulé", 0, cur.cum.ca, vvM, true, true],
-    ["Résultat comptable de la période", 0, cpc.res, vvM, true, true],
-    ["Stock de matières (valeur)", i0.mpVal, cur.mpVal, vvM, true, null],
-    ["Stock de matières (tonnes)", i0.mpKg / 1000, cur.mpKg / 1000, (x) => fmt(x, 0) + " t", false, null],
-    ["Stock de produits finis (kits)", i0.pf, cur.pf, (x) => fmt(x, 0) + " kits", false, null],
-    ["Créances clients", sum(i0.recv), sum(cur.recv), vvM, true, null],
-    ["Dettes fournisseurs", sum(i0.pay), sum(cur.pay), vvM, true, false],
-    ["Carnet de commandes", back(i0), back(cur), (x) => fmt(x, 0) + " kits", false, null],
-    ["Kits livrés depuis l'ouverture", 0, cur.cum.kits, (x) => fmt(x, 0) + " kits", false, true]];
-  $("edTable").innerHTML = `<thead><tr><th class="wrap">Poste</th><th>Initial</th><th>Aujourd'hui</th><th>Variation</th></tr></thead><tbody>`
-    + rows.map(([l, a, b, f, money, good]) => `<tr><td class="wrap">${l}</td><td class="n">${f(a)}</td><td class="n"><b>${f(b)}</b></td><td class="n">${dl(a, b, money, good)}</td></tr>`).join("") + "</tbody>";
-  const daysMp = cur.mpKg / (B.perDay * VV_KG);
-  $("edTiles").innerHTML = tile("Solde bancaire", vvM(cur.bank), "initial : " + vvM(i0.bank), cur.bank < 0 ? "ko" : "")
-    + tile("Chiffre d'affaires cumulé", vvM(cur.cum.ca), `${fmt(cur.cum.kits, 0)} kits livrés`)
-    + tile("Résultat comptable", vvM(cpc.res), "produits − charges comptabilisées", cpc.res < 0 ? "ko" : "")
-    + tile("Stock de matières", `${fmt(cur.mpKg / 1000, 0)} t`, `${fmt(daysMp, 1)} jours de production · initial ${fmt(i0.mpKg / 1000, 0)} t`, daysMp < 2 ? "ko" : "")
-    + tile("Fournisseurs à payer", vvM(sum(cur.pay)), `${cur.pay.length} facture(s) · initial ${vvM(sum(i0.pay))}`)
-    + tile("Clients à encaisser", vvM(sum(cur.recv)), `${cur.recv.length} facture(s) · initial ${vvM(sum(i0.recv))}`);
-  const ICO = ["treso", "bp5", "cdg", "cout", "compta", "rh"];
+  const st = vv || null, i0 = (st && st.init) || (edInit0 || (edInit0 = vvNew())).init || edSnap(edInit0), live = st || edInit0, B = live.B, c = COLS();
+  if (!edInitUI) {
+    edInitUI = true;
+    seg("edView", [["init", "État initial"], ["now", "Aujourd'hui"]], edMode, (v) => { edMode = v; drawEtat(); });
+    const deps = [...new Set(ED_SKU.map((r) => r[3]))], fams = [...new Set(ED_SKU.map((r) => r[2]))];
+    $("edDep").innerHTML = '<option value="">Tous les dépôts</option>' + deps.map((d) => `<option>${esc(d)}</option>`).join("");
+    $("edFam").innerHTML = '<option value="">Toutes les familles</option>' + fams.map((d) => `<option>${esc(d)}</option>`).join("");
+    ["edDep", "edFam", "edSort", "edOSort"].forEach((id) => $(id).addEventListener("change", drawEtat));
+    $("edValid").addEventListener("click", edValidate);
+  }
+  const now = edMode === "now" && st, S0 = now ? st : i0, init = !now;
+  const sum = (l) => l.reduce((a, x) => a + x.amt, 0), dayLbl = vvDate(S0.day);
+  $("edWhen").textContent = (init ? `État initial au ${vvDate(i0.day)}` : `Situation au ${vvDate(st.day)} · jour ${st.n} de l'exercice 2032 · ${st.closes.length} mois clôturé(s)`)
+    + (st ? "" : " · l'entreprise virtuelle n'a pas encore démarré : faites-la avancer dans « L'usine vivante » pour voir l'évolution.");
+  $("edView").querySelectorAll("button").forEach((b, k) => { b.setAttribute("aria-pressed", (k === 0) === init); b.disabled = k === 1 && !st; });
+  $("edStockWhen").textContent = init ? "de départ" : "au " + dayLbl;
+  // traçabilité : validation de l'état initial
+  const V = st && st.initValid;
+  $("edValid").hidden = !!V || !vvCan();
+  $("edAudit").innerHTML = V ? `<span class="pill ok">État initial validé le ${new Date(V.at).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })} par ${esc(V.par)} · verrouillé : il ne peut plus être réinitialisé par erreur</span>`
+    : `<span class="pill warn">État initial non encore validé${vvCan() ? " : vérifiez les chiffres puis cliquez sur « Valider l'état initial » pour l'horodater et le verrouiller" : " : la validation est réservée à l'administration, à l'analyste et au contrôleur"}</span>`;
+  // stocks
+  let rows = edStockRows(S0, B, init); const dep = $("edDep").value, fam = $("edFam").value, so = $("edSort").value;
+  const allRows = rows; rows = rows.filter((r) => (!dep || r.dep === dep) && (!fam || r.fam === fam));
+  rows.sort((a, b) => so === "qty" ? b.kg - a.kg : so === "cov" ? a.cov - b.cov : so === "name" ? a.art.localeCompare(b.art, "fr") : b.val - a.val);
+  const stLbl = { ok: '<span class="pill ok">Suffisant</span>', seuil: '<span class="pill warn">Sous le seuil</span>', rupture: '<span class="pill ko">Rupture</span>' };
+  const tq = rows.reduce((a, r) => a + r.kg, 0), tv = rows.reduce((a, r) => a + r.val, 0);
+  $("edStock").innerHTML = `<thead><tr><th class="wrap">Article</th><th>Famille</th><th>Dépôt</th><th>Quantité</th><th>Valeur</th><th>Couverture</th><th>Statut</th></tr></thead><tbody>`
+    + rows.map((r) => `<tr><td class="wrap"><b>${esc(r.art)}</b><br><span class="muted" style="font-size:.78rem">${r.code}</span></td><td>${esc(r.fam)}</td><td>${esc(r.dep)}</td><td class="n">${fmt(r.kg / 1000, 1)} t</td><td class="n">${vvM(r.val)}</td><td class="n">${fmt(r.cov, 1)} j</td><td>${stLbl[r.st]}</td></tr>`).join("")
+    + `<tr class="hl"><td colspan="3"><b>Total ${dep || fam ? "filtré" : "matières premières"}</b></td><td class="n"><b>${fmt(tq / 1000, 1)} t</b></td><td class="n"><b>${vvM(tv)}</b></td><td></td><td></td></tr>`
+    + `<tr><td colspan="7" class="wrap muted" style="font-size:.84rem">Produits finis au magasin d'expédition : ${fmt(S0.pf || 0, 0)} kits. Seuil de sécurité : ${ED_SEUIL} jours de production par article.</td></tr></tbody>`;
+  const al = allRows.filter((r) => r.st !== "ok");
+  $("edAlerts").innerHTML = al.length ? al.map((r) => `<div class="ck-item"><span class="sev ${r.st === "rupture" ? "ko" : "warn"}">${r.st === "rupture" ? "Rupture" : "Sous le seuil"}</span><div><b>${esc(r.art)} : ${fmt(r.kg / 1000, 1)} t, soit ${fmt(r.cov, 1)} jours de production</b><span class="muted">${esc(r.dep)} · seuil ${ED_SEUIL} jours · ${init ? "dès le démarrage : à réapprovisionner en priorité" : "à réapprovisionner"}</span></div><span></span></div>`).join("")
+    : '<div class="ck-item"><span class="sev ok">Stocks</span><div><b>Aucun article en rupture ni sous le seuil de sécurité.</b></div><span></span></div>';
+  const fams = [...new Set(allRows.map((r) => r.fam))], deps = [...new Set(allRows.map((r) => r.dep))], pal = [c.C, c.A, c.X, c.B];
+  plot("edStockChart", deps.map((d, k) => ({ type: "bar", orientation: "h", name: d, y: fams, x: fams.map((f) => allRows.filter((r) => r.fam === f && r.dep === d).reduce((a, r) => a + r.val, 0) / 1e6), marker: { color: pal[k % pal.length] } })),
+    { barmode: "stack", margin: { l: 110, r: 16, t: 10, b: 40 }, xaxis: { title: { text: "MDH" }, gridcolor: c.line, color: c.muted }, yaxis: { color: c.muted, automargin: true }, hovermode: "closest" });
+  // bilan d'ouverture
+  const recv = sum(S0.recv), pay = sum(S0.pay), bal = (k) => (S0.bal && S0.bal[k]) || 0;
+  $("edBilan").innerHTML = `<thead><tr><th class="wrap">Poste (${init ? "au jour J" : "au " + dayLbl})</th><th>Montant</th></tr></thead><tbody>`
+    + `<tr><td class="wrap">Banque (5141)</td><td class="n"><b>${vvM(S0.bank)}</b></td></tr><tr><td class="wrap">Caisse (5161) <span class="muted">· aucune caisse dans la simulation</span></td><td class="n">${vvM(0)}</td></tr>`
+    + `<tr class="hl"><td class="wrap"><b>Trésorerie disponible</b></td><td class="n"><b>${vvM(S0.bank)}</b></td></tr>`
+    + `<tr><td class="wrap">Stock de matières (3121)</td><td class="n">${vvM(S0.mpVal)}</td></tr><tr><td class="wrap">Créances clients (3421) · ${S0.recv.length} facture(s) émise(s) non encaissée(s)</td><td class="n">${vvM(recv)}</td></tr>`
+    + (init ? "" : `<tr><td class="wrap">TVA récupérable (34552)</td><td class="n">${vvM(bal("34552"))}</td></tr>`)
+    + `<tr><td class="wrap">Dettes fournisseurs (4411) · ${S0.pay.length} facture(s) à payer</td><td class="n">− ${vvM(pay)}</td></tr>`
+    + `<tr class="hl"><td class="wrap"><b>Actif circulant net (trésorerie + stock + créances − fournisseurs)</b></td><td class="n"><b>${vvM(S0.bank + S0.mpVal + recv - pay)}</b></td></tr></tbody>`;
+  // opérations en cours
+  const os = $("edOSort").value, ord = S0.orders.map((o) => ({ ...o, amt: o.left * B.price })), tr = S0.transit.map((t) => ({ ...t, amt: t.kg * t.pk }));
+  const srt = (a, b, who) => os === "amt" ? b.amt - a.amt : os === "who" ? who(a).localeCompare(who(b), "fr") : (a.d || a.arr || "").localeCompare(b.d || b.arr || "");
+  ord.sort((a, b) => srt(a, b, (x) => edCliName(x.c))); tr.sort((a, b) => os === "amt" ? b.amt - a.amt : a.arr.localeCompare(b.arr));
+  $("edOrd").innerHTML = `<thead><tr><th>N°</th><th class="wrap">Client</th><th>Date</th><th>Reste à livrer</th><th>Valeur HT</th></tr></thead><tbody>`
+    + (ord.length ? ord.slice(0, 40).map((o) => `<tr><td>${esc(o.id)}</td><td class="wrap">${esc(edCliName(o.c))}</td><td class="n">${edD(o.d)}</td><td class="n">${fmt(o.left, 0)} kits</td><td class="n">${vvM(o.amt)}</td></tr>`).join("")
+      + `<tr class="hl"><td colspan="3"><b>Total</b></td><td class="n"><b>${fmt(ord.reduce((a, o) => a + o.left, 0), 0)} kits</b></td><td class="n"><b>${vvM(ord.reduce((a, o) => a + o.amt, 0))}</b></td></tr>` : '<tr><td colspan="5" class="muted">Aucune commande client en attente de livraison.</td></tr>') + "</tbody>";
+  $("edCmdF").innerHTML = `<thead><tr><th>N°</th><th class="wrap">Fournisseur</th><th>Quantité</th><th>Valeur HT</th><th>Réception prévue</th></tr></thead><tbody>`
+    + (tr.length ? tr.map((t) => `<tr><td>${esc(t.id)}</td><td class="wrap">Polymères Méditerranée</td><td class="n">${fmt(t.kg / 1000, 1)} t</td><td class="n">${vvM(t.amt)}</td><td class="n">${edD(t.arr)}</td></tr>`).join("")
+      + `<tr class="hl"><td colspan="2"><b>Total</b></td><td class="n"><b>${fmt(tr.reduce((a, t) => a + t.kg, 0) / 1000, 1)} t</b></td><td class="n"><b>${vvM(tr.reduce((a, t) => a + t.amt, 0))}</b></td><td></td></tr>` : '<tr><td colspan="5" class="muted">Aucune commande fournisseur en attente de réception.</td></tr>') + "</tbody>";
+  // tiers
+  const tb = (list, empty) => list.length ? list.map((o) => `<tr><td class="wrap">${esc(o.name)}</td><td class="n">${o.n}</td><td class="n"><b>${vvM(o.amt)}</b></td><td class="n">${edD(o.due)}</td></tr>`).join("") : `<tr><td class="wrap muted" colspan="4">${empty}</td></tr>`;
+  $("edCli").innerHTML = `<thead><tr><th class="wrap">Client</th><th>Factures</th><th>Montant TTC</th><th>Prochaine échéance</th></tr></thead><tbody>${tb(edGroup(S0.recv, "c", edCliName), "Aucune facture client en attente.")}</tbody>`;
+  $("edFour").innerHTML = `<thead><tr><th class="wrap">Fournisseur</th><th>Factures</th><th>Montant TTC</th><th>Prochaine échéance</th></tr></thead><tbody>${tb(edGroup(S0.pay, "f"), "Aucune facture fournisseur en attente.")}</tbody>`;
+  // cartes de synthèse
+  const cur = live, cpc = vvCpc(cur); if (Math.abs(cpc.res) < 500) cpc.res = 0;
+  const budCA = B.perDay * VV_JOURS * B.price, budKits = B.perDay * VV_JOURS, n = st ? st.n : 0, caCum = st && now ? st.cum.ca : 0;
+  const ordK = ord.reduce((a, o) => a + o.left, 0), trK = tr.reduce((a, t) => a + t.kg, 0);
+  $("edTiles").innerHTML = tile("Valeur totale du stock", vvM(S0.mpVal), `${fmt(S0.mpKg / 1000, 0)} t de matières · ${ED_SKU.length} articles`)
+    + tile("Trésorerie disponible", vvM(S0.bank), "banque + caisse" + (init ? "" : ` · initial ${vvM(i0.bank)}`), S0.bank < 0 ? "ko" : "")
+    + tile("Créances clients", vvM(recv), `${S0.recv.length} facture(s) non encaissée(s)`)
+    + tile("Dettes fournisseurs", vvM(pay), `${S0.pay.length} facture(s) à payer`)
+    + tile("Commandes clients ouvertes", `${fmt(ordK, 0)} kits`, `${ord.length} commande(s) · ${vvM(ord.reduce((a, o) => a + o.amt, 0))} HT`)
+    + tile("Commandes fournisseurs en attente", `${fmt(trK / 1000, 0)} t`, `${tr.length} commande(s) · ${vvM(tr.reduce((a, t) => a + t.amt, 0))} HT`)
+    + tile("Alertes de stock", `${al.length}`, al.length ? al.map((r) => r.code).join(", ") : "aucun article sous le seuil", al.some((r) => r.st === "rupture") ? "ko" : "")
+    + tile("Chiffre d'affaires cumulé", vvM(caCum), `budget annuel ${vvM(budCA)}`);
+  const ICO = ["cout", "treso", "compta", "erp", "daily", "rapports", "ci", "bp5"];
   if (typeof SKIN_ICONS !== "undefined") $("edTiles").querySelectorAll(".tile").forEach((t, i) => { const ic = SKIN_ICONS[ICO[i]]; if (!ic) return; const sp = document.createElement("span"); sp.className = "skin-ico ed-ico"; sp.setAttribute("aria-hidden", "true");
     sp.innerHTML = `<svg viewBox="0 0 24 24" style="--mo:${ic[0]}" focusable="false">${ic[1].replace(/class="p"/g, 'class="p" pathLength="1"')}</svg>`; t.appendChild(sp); });
-  const four = edGroup(cur.pay, "f"), cli = edGroup(cur.recv, "c", (k) => (VV_CLIENTS.find((x) => x[0] === k) || [0, k])[1]);
-  const tb = (list, empty) => list.length ? list.map((o) => `<tr><td class="wrap">${esc(o.name)}</td><td class="n">${o.n}</td><td class="n"><b>${vvM(o.amt)}</b></td><td class="n">${o.due ? new Date(o.due + "T12:00").toLocaleDateString("fr-FR") : ""}</td></tr>`).join("") : `<tr><td class="wrap muted" colspan="4">${empty}</td></tr>`;
-  $("edFour").innerHTML = `<thead><tr><th class="wrap">Fournisseur</th><th>Factures</th><th>Montant TTC</th><th>Prochaine échéance</th></tr></thead><tbody>${tb(four, "Aucune facture fournisseur en attente.")}</tbody>`;
-  $("edCli").innerHTML = `<thead><tr><th class="wrap">Client</th><th>Factures</th><th>Montant TTC</th><th>Prochaine échéance</th></tr></thead><tbody>${tb(cli, "Aucune facture client en attente.")}</tbody>`;
+  // avancement
+  const bar = (lab, v, tot, txt, rest) => { const p = Math.max(0, Math.min(1, tot ? v / tot : 0)); return `<div class="ed-bar"><div class="row"><span>${lab}</span><b class="num">${txt}</b></div><div class="track"><i style="width:${(p * 100).toFixed(1)}%"></i></div><span class="muted" style="font-size:.8rem">Reste à réaliser : ${rest}</span></div>`; };
+  const ca = st ? st.cum.ca : 0, kits = st ? st.cum.kits : 0;
+  $("edProg").innerHTML = bar("Avancement de l'exercice 2032", n, VV_JOURS, `${fmt(n, 0)} / ${fmt(VV_JOURS, 0)} jours ouvrés · ${pct(n / VV_JOURS, 1)}`, `${fmt(Math.max(0, VV_JOURS - n), 0)} jours ouvrés`)
+    + bar("Chiffre d'affaires réalisé / budget annuel", ca, budCA, `${vvM(ca)} / ${vvM(budCA)} · ${pct(ca / budCA, 1)}`, vvM(Math.max(0, budCA - ca)))
+    + bar("Kits livrés / budget annuel", kits, budKits, `${fmt(kits, 0)} / ${fmt(budKits, 0)} kits · ${pct(kits / budKits, 1)}`, `${fmt(Math.max(0, budKits - kits), 0)} kits`);
+  // initial et aujourd'hui
+  const back = (s) => s.orders.reduce((a, o) => a + o.left, 0), f30 = vvForecast(cur, 30);
+  const dl = (a, b, money, good) => { const d = b - a; if (Math.abs(d) < (money ? 500 : 0.5)) return "inchangé"; const up = d > 0, cls = good == null ? "" : (up === good ? "up" : "down");
+    return `<span class="delta ${cls}">${up ? "▲ +" : "▼ −"}${money ? vvM(Math.abs(d)) : fmt(Math.abs(d), 0)}</span>`; };
+  const rws = [["Trésorerie (banque 5141)", i0.bank, cur.bank, vvM, true, true], ["Chiffre d'affaires cumulé", 0, st ? st.cum.ca : 0, vvM, true, true], ["Résultat comptable de la période", 0, st ? cpc.res : 0, vvM, true, true],
+    ["Stock de matières (valeur)", i0.mpVal, cur.mpVal, vvM, true, null], ["Stock de matières (tonnes)", i0.mpKg / 1000, cur.mpKg / 1000, (x) => fmt(x, 0) + " t", false, null],
+    ["Stock de produits finis (kits)", i0.pf, cur.pf, (x) => fmt(x, 0) + " kits", false, null], ["Créances clients", sum(i0.recv), sum(cur.recv), vvM, true, null],
+    ["Dettes fournisseurs", sum(i0.pay), sum(cur.pay), vvM, true, false], ["Carnet de commandes clients", back(i0), back(cur), (x) => fmt(x, 0) + " kits", false, null], ["Position de trésorerie à 30 jours", null, f30.pos, vvM, true, true]];
+  $("edTable").innerHTML = `<thead><tr><th class="wrap">Poste</th><th>Initial</th><th>Aujourd'hui</th><th>Variation</th></tr></thead><tbody>`
+    + rws.map(([l, a, b, f, money, good]) => `<tr><td class="wrap">${l}</td><td class="n">${a == null ? "—" : f(a)}</td><td class="n"><b>${f(b)}</b></td><td class="n">${a == null ? "" : dl(a, b, money, good)}</td></tr>`).join("") + "</tbody>";
   const H = (st && st.hist) || [];
   plot("edCash", H.length ? [{ type: "scatter", x: H.map((h) => h.d), y: H.map((h) => h.bank / 1e6), name: "Trésorerie", line: { color: c.C, width: 3 } }] : [{ type: "scatter", mode: "markers", x: [i0.day], y: [i0.bank / 1e6], name: "Ouverture", marker: { color: c.C, size: 12 } }],
     { shapes: [hline(i0.bank / 1e6, c.muted, "dot")], yaxis: { title: { text: "MDH" }, gridcolor: c.line, color: c.muted }, showlegend: false,
       annotations: [{ xref: "paper", x: 0, y: i0.bank / 1e6, yanchor: "bottom", xanchor: "left", text: "niveau initial " + vvM(i0.bank), showarrow: false, font: { color: c.muted, size: 11 } }] });
-  $("edNote").textContent = "Source : l'entreprise virtuelle de la plateforme (« L'usine vivante »), ouverte le 5 janvier 2032 en année de croisière avec les coûts par kit du modèle. L'état initial reprend le bilan d'ouverture de la simulation : trésorerie de fin 2031 du scénario B, 10 jours de matières, créances et dettes d'un mois d'activité normal.";
+  $("edNote").textContent = "Source : l'entreprise virtuelle de la plateforme (« L'usine vivante »), ouverte le 5 janvier 2032 en année de croisière avec les coûts par kit du modèle. Bilan d'ouverture : trésorerie de fin 2031 du scénario B, 10 jours de matières, créances et dettes d'un mois d'activité normal, deux jours de commandes clients en carnet et une livraison de granulés en route. Le détail des six matières (parts, prix relatifs, dépôts) est une hypothèse de simulation ; leur total est celui du stock comptable (compte 3121).";
 }
 
 })();
