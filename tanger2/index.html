@@ -752,6 +752,51 @@ table.dl td:last-child{font-weight:600}
         <div class="tablewrap"><table id="rpxTable"></table></div></div>
     </section>
 
+    <style>
+      .vv-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+      .vv-node{flex:1 1 130px;display:grid;gap:3px;align-content:start;padding:12px;border-radius:10px;background:var(--chip);border:2px solid transparent;transition:border-color .3s,background .3s}
+      .vv-node b{font-size:.92rem}
+      .vv-node .muted{font-size:.8rem}
+      .vv-node.hit{border-color:var(--orange);background:var(--glow)}
+      .vv-fig{font:600 .95rem var(--f-mono);margin-top:4px}
+      .vv-arrow{align-self:center;color:var(--muted);font-weight:700}
+      .vv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      @media (max-width:700px){.vv-arrow{display:none}}
+      @media (prefers-reduced-motion:reduce){.vv-node{transition:none}}
+    </style>
+
+    <!-- ===================== ENTREPRISE VIRTUELLE ===================== -->
+    <section class="page" data-page="vivante" hidden>
+      <div class="lead"><div><span class="eyebrow">Entreprise virtuelle</span><h2>L'usine <em class="g">vivante</em> : toutes les fonctions reliées</h2>
+        <p>Chaque journée simulée enchaîne la commande du client, la production, la consommation de matières, les écritures comptables, la trésorerie, le contrôle de gestion et le message de l'agent à la direction. Un événement (panne, hausse des matières, retard client…) se propage à tous les services concernés. Les coûts par kit viennent du moteur du modèle (montage B, 2032) ; les quantités physiques (6 kg de matière par kit, délais de livraison) sont des hypothèses de simulation.</p></div></div>
+      <div class="panel">
+        <div class="vv-bar">
+          <b id="vvToday"></b><span style="flex:1"></span>
+          <button class="btn primary" type="button" id="vvDay">Avancer d'un jour</button><button class="btn" type="button" id="vvWeek">Une semaine</button><button class="btn" type="button" id="vvMonth">Un mois</button>
+          <button class="btn" type="button" id="vvPlay">Lecture automatique</button><button class="btn" type="button" id="vvReload">Actualiser</button><button class="btn" type="button" id="vvReset">Recommencer</button>
+        </div>
+        <p class="muted" style="margin:8px 0 0;font-size:.84rem"><span id="vvStore"></span> <span id="vvRole"></span> <span id="vvMsg"></span></p>
+        <div style="margin-top:12px"><span class="eyebrow">Déclencher un événement</span><div class="vv-bar" id="vvEvents" style="margin-top:6px"></div></div>
+      </div>
+      <div class="vv-chain" id="vvChain"></div>
+      <p class="muted" id="vvImpact" style="margin:0;font-size:.88rem"></p>
+      <div class="tiles" id="vvTiles"></div>
+      <div class="grid2">
+        <div class="panel"><h3>Ce que les services signalent à la direction</h3><div class="ck-list" id="vvFeed"></div></div>
+        <div style="display:grid;gap:18px;min-width:0">
+          <div class="panel"><h3>Trésorerie au jour le jour (MDH)</h3><div class="chart" id="vvCash"></div></div>
+          <div class="panel"><h3>Production et stock de matières</h3><div class="chart" id="vvStock"></div></div>
+        </div>
+      </div>
+      <div class="panel"><div class="lead"><div><h3>Journal comptable généré automatiquement</h3><p class="muted" style="margin:4px 0 0;font-size:.86rem">Les 40 dernières pièces, au plan comptable marocain (CGNC). Ventes, achats, encaissements, règlements, et à chaque fin de mois : paie, énergie, frais fixes, amortissements, inventaire et TVA.</p></div><div id="vvCheck"></div></div>
+        <div class="tablewrap" style="max-height:460px;overflow:auto"><table id="vvLedger"></table></div></div>
+      <div class="grid2">
+        <div class="panel"><h3>Compte de produits et charges de la période</h3><div class="tablewrap"><table id="vvCpc"></table></div></div>
+        <div class="panel"><h3>Bilan simplifié</h3><div class="tablewrap"><table id="vvBilan"></table></div><p class="muted" style="margin:8px 0 0;font-size:.84rem" id="vvBilanNote"></p></div>
+      </div>
+      <div class="panel"><h3>Clôtures mensuelles</h3><div class="tablewrap"><table id="vvCloses"></table></div></div>
+    </section>
+
     <!-- ===================== ACCUEIL PERSONNEL ===================== -->
     <section class="page" data-page="home" hidden>
       <div class="homegrid">
@@ -2473,7 +2518,7 @@ $("loginForm").addEventListener("submit", async (e) => {
 });
 $("logout").addEventListener("click", () => { if (!$("rpOverlay").hidden) closeReport(); navOpen(false); signOutPresence(); loginAt = null; homeP = null; myFiche = null; $("whoAv").innerHTML = ""; user = null; $("app").hidden = true; $("login").hidden = false; $("lp").value = ""; $("lerr").textContent = ""; paintLogin(); });
 
-const PAGES = [["cockpit", "Cockpit financier", false, "Mon espace"], ["home", "Mon accueil", false, "Mon espace"], ["analyste", "Espace analyste", true, "Mon espace"], ["daily", "Au quotidien", false, "Équipe"], ["chat", "Messagerie", false, "Équipe"], ["rapports", "Rapports", false, "Équipe"], ["formations", "Formations", false, "Équipe"], ["rh", "Ressources humaines", false, "Équipe"], ["dash", "Synthèse", false, "Dossier"], ["projet", "Le projet", false, "Dossier"], ["montage", "Montage retenu", false, "Dossier"], ["plan", "Plan de financement", false, "Dossier"], ["legal", "Cadre juridique", false, "Dossier"], ["oeuvre", "Mise en œuvre", false, "Dossier"],
+const PAGES = [["cockpit", "Cockpit financier", false, "Mon espace"], ["home", "Mon accueil", false, "Mon espace"], ["analyste", "Espace analyste", true, "Mon espace"], ["vivante", "L’usine vivante", false, "Entreprise virtuelle"], ["daily", "Au quotidien", false, "Équipe"], ["chat", "Messagerie", false, "Équipe"], ["rapports", "Rapports", false, "Équipe"], ["formations", "Formations", false, "Équipe"], ["rh", "Ressources humaines", false, "Équipe"], ["dash", "Synthèse", false, "Dossier"], ["projet", "Le projet", false, "Dossier"], ["montage", "Montage retenu", false, "Dossier"], ["plan", "Plan de financement", false, "Dossier"], ["legal", "Cadre juridique", false, "Dossier"], ["oeuvre", "Mise en œuvre", false, "Dossier"],
   ["syllabus", "Syllabus A → Z", false, "Guide de l'investisseur"], ["juridique", "SA ou SARL, taux et aides", false, "Guide de l'investisseur"], ["terrain", "Terrain et implantation", false, "Guide de l'investisseur"], ["carte", "Carte 4D du site", false, "Guide de l'investisseur"], ["usine", "Usine 4D (intérieur)", false, "Guide de l'investisseur"], ["bp5", "Business plan 5 ans", false, "Guide de l'investisseur"], ["financer", "Banques et financement", false, "Guide de l'investisseur"],
   ["sim", "Simulateur", false, "Analyse"], ["form", "Votre montage", false, "Analyse"], ["stress", "Sensibilités & stress", false, "Analyse"], ["levier", "Effet de levier", false, "Analyse"], ["crise", "Plan de crise", false, "Analyse"],
   ["mc", "Monte-Carlo", false, "Modèle avancé"], ["opt", "Optimiseur", true, "Modèle avancé"], ["rappro", "Rapprochement Excel", false, "Modèle avancé"], ["soutenance", "Mode soutenance", false, "Démonstration"], ["live", "En direct", false, "Démonstration"],
@@ -2500,7 +2545,7 @@ function show(id) {
   document.querySelectorAll("section.page").forEach((s) => { s.hidden = s.dataset.page !== id; });
   document.querySelectorAll("#tabs button").forEach((b) => { b.setAttribute("aria-selected", b.dataset.page === id); });
   try { localStorage.setItem("t2tab", id); } catch (e) {}
-  ({ cockpit: initCockpit, soutenance: initSoutenance, rappro: initRappro, dash: renderDash, projet: renderProjet, montage: renderMontage, oeuvre: renderOeuvre, methode: renderMethode, legal: renderLegal, daily: renderDaily, compta: initCompta, home: initHome, analyste: initAnalyste, treso: initTreso, formations: initFormations, fx: initFx, plan: initPlan, cdg: initCdg, ci: initCi, audit: initAudit, rh: initRh, chat: initChat, rapports: initRapports, agent: initAgent, stage: initStage, levier: renderLevier, crise: initCrise, cout: initCout, erp: initErp, sim: renderSim, form: renderForm, stress: renderStress, mc: initMc, opt: initOpt, live: initLive, data: renderData, syllabus: initSyllabus, juridique: initJuridique, terrain: initTerrain, carte: initCarte, usine: initUsine, bp5: initBp5, financer: initFinancer })[id]();
+  ({ vivante: initVivante, cockpit: initCockpit, soutenance: initSoutenance, rappro: initRappro, dash: renderDash, projet: renderProjet, montage: renderMontage, oeuvre: renderOeuvre, methode: renderMethode, legal: renderLegal, daily: renderDaily, compta: initCompta, home: initHome, analyste: initAnalyste, treso: initTreso, formations: initFormations, fx: initFx, plan: initPlan, cdg: initCdg, ci: initCi, audit: initAudit, rh: initRh, chat: initChat, rapports: initRapports, agent: initAgent, stage: initStage, levier: renderLevier, crise: initCrise, cout: initCout, erp: initErp, sim: renderSim, form: renderForm, stress: renderStress, mc: initMc, opt: initOpt, live: initLive, data: renderData, syllabus: initSyllabus, juridique: initJuridique, terrain: initTerrain, carte: initCarte, usine: initUsine, bp5: initBp5, financer: initFinancer })[id]();
   rendered[id] = true;
   afterShow(id);
 }
@@ -6931,7 +6976,7 @@ async function initCockpit() {
   }
   $("ckDate").textContent = "DPA Finance 360° · " + new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   drawCockpit();
-  try { await connectStore(); await computeStates(); await watchFx(); await watchTreso(); await erLoad(); } catch (e) {}
+  try { await connectStore(); await computeStates(); await watchFx(); await watchTreso(); await erLoad(); await vvLoad(); } catch (e) {}
   if (current === "cockpit") drawCockpit();
 }
 function drawCockpit() {
@@ -6966,6 +7011,7 @@ function drawCockpit() {
   if (!L.acc.length) A.push(["warn", "Aucun compte bancaire saisi", "La trésorerie réelle n'est pas suivie : saisissez les soldes dans Trésorerie.", "treso"]);
   if (L.fresh[0] !== "ok") A.push([L.fresh[0], `Cours de référence Bank Al-Maghrib : ${L.fresh[1].toLowerCase()}`, L.bam && L.bam.date ? `Dernier cours enregistré le ${L.bam.date}.` : "Aucun cours enregistré.", "fx"]);
   if (agLast && agLast.glob < 70) A.push(["warn", `Audit de fiabilité : score ${agLast.glob}/100`, "Des contrôles automatiques signalent des anomalies.", "agent"]);
+  vvBrief().forEach((a) => A.push(a));
   if (!A.some((a) => a[0] === "ko")) A.push(["ok", "Aucune alerte urgente", "Les indicateurs suivis sont dans les limites.", ""]);
   A.sort((a, b) => CK_SEV[a[0]] - CK_SEV[b[0]]);
   $("ckAlerts").innerHTML = A.map((a) => ckItem(...a)).join("");
@@ -7187,46 +7233,87 @@ async function rpxSheets(file) {
   return wb.SheetNames.map((n) => ({ name: n, rows: X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }) }));
 }
 const rpxAddr = (r, c) => { let s = "", n = c + 1; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s + (r + 1); };
-function rpxFind(sheets, test) {
-  const order = sheets.slice().sort((a, b) => (/synth|indic|kpi|r[ée]sultat|dashboard|tableau/i.test(b.name) ? 1 : 0) - (/synth|indic|kpi|r[ée]sultat|dashboard|tableau/i.test(a.name) ? 1 : 0));
-  for (const sh of order) for (let r = 0; r < sh.rows.length; r++) { const row = sh.rows[r] || [];
-    for (let c = 0; c < row.length; c++) { const v = row[c]; if (typeof v !== "string" || !test(v.trim())) continue;
-      for (let j = c + 1; j < Math.min(row.length, c + 8); j++) { const n = rpxNum(row[j]); if (n != null) return { v: n, where: `${sh.name}!${rpxAddr(r, j)}`, label: v.trim() }; }
-      const below = sh.rows[r + 1] && rpxNum(sh.rows[r + 1][c]); if (below != null) return { v: below, where: `${sh.name}!${rpxAddr(r + 1, c)}`, label: v.trim() };
-    } }
-  return null;
+// Libellés qui désignent un autre montage ou une autre situation : jamais retenus pour un indicateur du cas central B.
+const RPX_OTHER = /stress|crise|mesures|choc|prudent|favorable|pessimiste|optimiste|sans\s+prime|sc[ée]nario\s*[AC]\b|montage\s*[AC]\b|\(\s*[AC]\s*\)|\b[AC]\s*[—-]\s/i;
+function rpxPlausible(v, u) { return u === "%" ? Math.abs(v) <= 100 : u === "x" ? v > 0 && v <= 25 : true; }
+function rpxNorm(v, u) { return u === "%" && Math.abs(v) > 1.5 ? v / 100 : v; }
+function rpxCell(sheets, ref) {
+  const k = String(ref || "").trim().lastIndexOf("!"); if (k < 1) return null;
+  const sn = ref.slice(0, k).replace(/^'|'$/g, "").trim(), m = ref.slice(k + 1).trim().toUpperCase().match(/^\$?([A-Z]{1,3})\$?(\d{1,6})$/); if (!m) return null;
+  const sh = sheets.find((x) => x.name.toLowerCase() === sn.toLowerCase()); if (!sh) return null;
+  const c = [...m[1]].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1, r = +m[2] - 1, v = rpxNum((sh.rows[r] || [])[c]);
+  return v == null ? null : { v, where: `${sh.name}!${rpxAddr(r, c)}`, label: "cellule choisie" };
 }
-function rpxCompare(sheets) {
-  return rpxInd().map(([code, lab, pv, u, rx]) => {
-    let f = rpxFind(sheets, (s) => s === code), how = "code";
-    if (!f && rx) { for (const re of rx) { f = rpxFind(sheets, (s) => s.length < 80 && re.test(s)); if (f) break; } how = "libellé"; }
+// Toutes les cellules candidates : libellé reconnu, puis premier nombre à droite (3 colonnes au plus) ou juste en dessous.
+function rpxFindAll(sheets, test, u, used, byCode) {
+  const out = [];
+  for (const sh of sheets) for (let r = 0; r < sh.rows.length; r++) { const row = sh.rows[r] || [];
+    for (let c = 0; c < row.length; c++) { const v = row[c]; if (typeof v !== "string" || !test(v.trim())) continue;
+      let hit = null;
+      for (let j = c + 1; j < Math.min(row.length, c + 4) && !hit; j++) { const n = rpxNum(row[j]); if (n != null) hit = { v: n, where: `${sh.name}!${rpxAddr(r, j)}` }; else if (!byCode && row[j] != null && String(row[j]).trim()) break; }
+      if (!hit) { const b = sh.rows[r + 1] && rpxNum(sh.rows[r + 1][c]); if (b != null) hit = { v: b, where: `${sh.name}!${rpxAddr(r + 1, c)}` }; }
+      if (hit && !used.has(hit.where) && rpxPlausible(hit.v, u) && !out.some((o) => o.where === hit.where)) out.push(Object.assign(hit, { label: v.trim() }));
+    } }
+  return out;
+}
+function rpxTol(diff, pv, u) { return u === "%" ? Math.abs(diff) <= 0.0005 : u === "x" ? Math.abs(diff) <= 0.01 : Math.abs(diff) <= Math.max(0.5, Math.abs(pv) * 0.005); }
+function rpxCompare(sheets, over = {}) {
+  const ind = rpxInd(), used = new Set(), byCode = {};
+  ind.forEach(([code, , , u]) => { const f = rpxFindAll(sheets, (s) => s === code, u, used, true)[0]; if (f) { byCode[code] = f; used.add(f.where); } });
+  Object.values(over).forEach((w) => used.add(w));
+  return ind.map(([code, lab, pv, u, rx]) => {
+    let f = null, how = "code", cands = [];
+    if (over[code]) { f = rpxCell(sheets, over[code]); how = "manuel"; }
+    if (!f && byCode[code]) f = byCode[code];
+    if (!f && rx) {
+      how = "libellé";
+      for (const re of rx) { cands = rpxFindAll(sheets, (s) => s.length < 80 && re.test(s) && !RPX_OTHER.test(s), u, used); if (cands.length) break; }
+      const vals = [...new Set(cands.map((x) => rpxNorm(x.v, u).toFixed(6)))];
+      if (vals.length > 1) return { code, lab, pv, u, st: "ambigu", cands: cands.slice(0, 6) };
+      f = cands[0] || null;
+    }
     if (!f) return { code, lab, pv, u, st: "absent" };
-    let ev = f.v; if (u === "%" && Math.abs(ev) > 1.5) ev = ev / 100;
-    const diff = ev - pv, ok = u === "%" ? Math.abs(diff) <= 0.0005 : u === "x" ? Math.abs(diff) <= 0.01 : Math.abs(diff) <= Math.max(0.5, Math.abs(pv) * 0.005);
-    return { code, lab, pv, u, ev, diff, where: f.where, label: f.label, how, st: ok ? "ok" : "ecart" };
+    const ev = rpxNorm(f.v, u), diff = ev - pv, ok = rpxTol(diff, pv, u);
+    // Par libellé, un écart peut venir d'une mauvaise cellule : il est « à vérifier », pas affirmé.
+    return { code, lab, pv, u, ev, diff, where: f.where, label: f.label, how, cands, st: ok ? "ok" : how === "libellé" ? "verifier" : "ecart" };
   });
 }
 const rpxVal = (v, u) => (v == null ? "—" : u === "%" ? pct(v) : u === "x" ? xx(v) : fmt(v, 1) + " MDH");
 const rpxDiff = (v, u) => (v == null ? "—" : Math.abs(v) < (u === "MDH" ? 0.05 : u === "%" ? 0.00005 : 0.005) ? "0" : u === "%" ? (v >= 0 ? "+" : "") + fmt(v * 100, 2) + " pt" : u === "x" ? (v >= 0 ? "+" : "") + fmt(v, 2) + "x" : (v >= 0 ? "+" : "") + fmt(v, 1) + " MDH");
+const RPX_ORDER = { ecart: 0, ambigu: 1, verifier: 2, absent: 4, ok: 3 };
 function drawRappro() {
   const R = rpxLast;
   if (!R) { $("rpxTiles").innerHTML = ""; $("rpxTable").innerHTML = `<thead><tr><th>Code</th><th class="wrap">Indicateur</th><th>Plateforme</th></tr></thead><tbody>${rpxInd().map(([c, l, v, u]) => `<tr><td><code>${c}</code></td><td class="wrap">${esc(l)}</td><td class="n">${rpxVal(v, u)}</td></tr>`).join("")}</tbody>`; return; }
-  const n = (s) => R.rows.filter((x) => x.st === s).length;
-  $("rpxTiles").innerHTML = tile("Indicateurs conformes", `${n("ok")} / ${R.rows.length}`, "dans la tolérance", n("ok") === R.rows.length ? "" : "")
-    + tile("Écarts", fmt(n("ecart"), 0), "à expliquer", n("ecart") ? "ko" : "") + tile("Non trouvés", fmt(n("absent"), 0), "ajoutez le code dans le classeur", n("absent") ? "warn" : "")
-    + tile("Fichier", esc(R.file), R.at);
-  $("rpxNote").textContent = n("ecart") ? "Un écart vient soit d'une hypothèse différente (taux, prix, calendrier), soit d'une formule. Commencez par l'indicateur le plus en amont (besoin de financement, CA, EBITDA) : les autres en découlent." : "Tolérances : 0,5 MDH ou 0,5 % pour les montants, 0,05 point pour les taux, 0,01x pour les ratios.";
-  const pill = { ok: '<span class="pill ok">Conforme</span>', ecart: '<span class="pill ko">Écart</span>', absent: '<span class="pill warn">Non trouvé</span>' };
+  const n = (...s) => R.rows.filter((x) => s.includes(x.st)).length;
+  $("rpxTiles").innerHTML = tile("Indicateurs conformes", `${n("ok")} / ${R.rows.length}`, "dans la tolérance")
+    + tile("Écarts confirmés", fmt(n("ecart"), 0), "cellule repérée par code ou choisie", n("ecart") ? "ko" : "")
+    + tile("À vérifier", fmt(n("verifier", "ambigu"), 0), "trouvés par libellé : confirmez la cellule", n("verifier", "ambigu") ? "warn" : "")
+    + tile("Non trouvés", fmt(n("absent"), 0), "ajoutez le code ou indiquez la cellule", n("absent") ? "warn" : "") + tile("Fichier", esc(R.file), R.at);
+  $("rpxNote").textContent = "Seule une cellule repérée par son code (ou choisie par vous) donne un écart confirmé. Une cellule trouvée par libellé peut être la mauvaise (même libellé dans plusieurs onglets, autre scénario) : elle reste « à vérifier » tant que vous ne l'avez pas confirmée. Tolérances : 0,5 MDH ou 0,5 %, 0,05 point, 0,01x.";
+  const pill = { ok: '<span class="pill ok">Conforme</span>', ecart: '<span class="pill ko">Écart</span>', verifier: '<span class="pill warn">Écart à vérifier</span>', ambigu: '<span class="pill warn">Plusieurs cellules possibles</span>', absent: '<span class="pill warn">Non trouvé</span>' };
+  const how = (x) => x.how === "code" ? "par code" : x.how === "manuel" ? "cellule choisie" : "par libellé : « " + esc(String(x.label).slice(0, 50)) + " »";
+  const pick = (x) => {
+    const opts = (x.cands || []).filter((cd) => cd.where !== x.where).map((cd) => `<option value="${esc(cd.where)}">${esc(cd.where)} = ${esc(rpxVal(rpxNorm(cd.v, x.u), x.u))} (« ${esc(cd.label.slice(0, 30))} »)</option>`).join("");
+    return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${opts ? `<select data-rpx-sel="${x.code}" style="max-width:260px"><option value="">Autre cellule trouvée…</option>${opts}</select>` : ""}`
+      + `<input data-rpx-in="${x.code}" placeholder="Onglet!B7" style="width:120px" aria-label="Cellule pour ${esc(x.code)}"><button class="btn" type="button" data-rpx-use="${x.code}">Utiliser</button>`
+      + (x.how === "libellé" && x.st !== "ambigu" ? `<button class="btn" type="button" data-rpx-ok="${x.code}">Confirmer cette cellule</button>` : "") + (R.over[x.code] ? `<button class="btn" type="button" data-rpx-clear="${x.code}">Annuler mon choix</button>` : "") + "</div>";
+  };
   $("rpxTable").innerHTML = `<thead><tr><th>Code</th><th class="wrap">Indicateur</th><th>Plateforme</th><th>Excel</th><th>Écart</th><th class="wrap">Cellule retenue</th><th>Statut</th></tr></thead><tbody>`
-    + R.rows.sort((a, b) => ({ ecart: 0, absent: 2, ok: 1 }[a.st] - { ecart: 0, absent: 2, ok: 1 }[b.st])).map((x) => `<tr><td><code>${x.code}</code></td><td class="wrap">${esc(x.lab)}</td><td class="n">${rpxVal(x.pv, x.u)}</td><td class="n">${rpxVal(x.ev, x.u)}</td><td class="n"${x.st === "ecart" ? ' style="color:var(--ko)"' : ""}>${rpxDiff(x.diff, x.u)}</td>`
-      + `<td class="wrap">${x.where ? `${esc(x.where)}<br><span class="muted" style="font-size:.8rem">${x.how === "code" ? "par code" : "par libellé : « " + esc(x.label.slice(0, 50)) + " »"}</span>` : "—"}</td><td>${pill[x.st]}</td></tr>`).join("") + "</tbody>";
+    + R.rows.slice().sort((a, b) => RPX_ORDER[a.st] - RPX_ORDER[b.st]).map((x) => `<tr><td><code>${x.code}</code></td><td class="wrap">${esc(x.lab)}</td><td class="n">${rpxVal(x.pv, x.u)}</td><td class="n">${rpxVal(x.ev, x.u)}</td><td class="n"${x.st === "ecart" ? ' style="color:var(--ko)"' : ""}>${rpxDiff(x.diff, x.u)}</td>`
+      + `<td class="wrap">${x.where ? `${esc(x.where)}<br><span class="muted" style="font-size:.8rem">${how(x)}</span>` : x.st === "ambigu" ? `<span class="muted" style="font-size:.8rem">${x.cands.length} cellules aux valeurs différentes</span>` : "—"}${x.how === "code" && !R.over[x.code] ? "" : pick(x)}</td><td>${pill[x.st]}</td></tr>`).join("") + "</tbody>";
+}
+function rpxRecompute() {
+  const R = rpxLast; if (!R) return;
+  R.rows = rpxCompare(R.sheets, R.over);
+  try { localStorage.setItem("t2rpx:" + R.file, JSON.stringify(R.over)); } catch (e) {}
+  drawRappro();
 }
 async function rpxImport(file) {
   if (!file) return;
   $("rpxNote").textContent = "Lecture du fichier…";
   try {
-    const sheets = await rpxSheets(file), rows = rpxCompare(sheets);
-    rpxLast = { file: file.name, at: new Date().toLocaleString("fr-FR"), rows };
+    const sheets = await rpxSheets(file), over = lsGet("t2rpx:" + file.name, {}), rows = rpxCompare(sheets, over);
+    rpxLast = { file: file.name, at: new Date().toLocaleString("fr-FR"), rows, sheets, over };
     const ok = rows.filter((x) => x.st === "ok").length, ec = rows.filter((x) => x.st === "ecart").length;
     logAudit("Rapprochement modèle Excel", `${file.name} : ${ok} conforme(s), ${ec} écart(s) sur ${rows.length}`);
     drawRappro();
@@ -7264,8 +7351,277 @@ function initRappro() {
     ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("over"); }));
     ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("over"); }));
     dz.addEventListener("drop", (e) => rpxImport(e.dataTransfer.files[0]));
+    $("rpxTable").addEventListener("click", (e) => {
+      const R = rpxLast, b = e.target.closest("[data-rpx-use],[data-rpx-ok],[data-rpx-clear]"); if (!R || !b) return;
+      if (b.dataset.rpxClear) { delete R.over[b.dataset.rpxClear]; return rpxRecompute(); }
+      if (b.dataset.rpxOk) { const row = R.rows.find((x) => x.code === b.dataset.rpxOk); if (row && row.where) { R.over[row.code] = row.where; logAudit("Rapprochement : cellule confirmée", `${row.code} = ${row.where}`); rpxRecompute(); } return; }
+      const code = b.dataset.rpxUse, inp = $("rpxTable").querySelector(`[data-rpx-in="${code}"]`), sel = $("rpxTable").querySelector(`[data-rpx-sel="${code}"]`);
+      const ref = (inp && inp.value.trim()) || (sel && sel.value);
+      if (!ref || !rpxCell(R.sheets, ref)) { if (inp) { inp.setCustomValidity("Cellule introuvable ou sans nombre (ex. Synthèse!B7)"); inp.reportValidity(); } return; }
+      R.over[code] = ref; logAudit("Rapprochement : cellule choisie", `${code} = ${ref}`); rpxRecompute();
+    });
+    $("rpxTable").addEventListener("change", (e) => { const sel = e.target.closest("[data-rpx-sel]"); if (sel && sel.value && rpxLast) { rpxLast.over[sel.dataset.rpxSel] = sel.value; rpxRecompute(); } });
+    $("rpxTable").addEventListener("input", (e) => { if (e.target.dataset && e.target.dataset.rpxIn) e.target.setCustomValidity(""); });
   }
   drawRappro();
+}
+
+// ================= V3 · Entreprise virtuelle interconnectée =================
+// Une journée simulée enchaîne : commande client → production → stock de matières → écritures comptables
+// → trésorerie → contrôle de gestion → message de l'agent à la direction. Les coûts unitaires viennent du
+// moteur du modèle (montage B, cas central, année 2032) ; les quantités physiques sont des hypothèses de simulation.
+const VV_KG = 6;              // kg de matière par kit (hypothèse de simulation)
+const VV_JOURS = 262;         // jours ouvrés (lundi-vendredi) en 2032
+const VV_TVA = 0.2;
+const VV_CLIENTS = [["alpha", "Constructeur Alpha", 0.5, 60], ["beta", "Constructeur Bêta", 0.3, 60], ["gamma", "Équipementier Gamma", 0.2, 90]];
+const VV_ACC = {
+  "3121": "Stocks de matières premières", "3421": "Clients", "34552": "État, TVA récupérable", "4411": "Fournisseurs", "4432": "Rémunérations dues au personnel",
+  "4455": "État, TVA facturée", "5141": "Banque", "6121": "Achats de matières premières", "6124": "Variation des stocks de matières", "6125": "Achats non stockés (énergie)",
+  "6132": "Redevances de crédit-bail", "6133": "Entretien et réparations", "6142": "Transports et emballages", "614": "Autres charges externes", "6171": "Rémunérations du personnel",
+  "6193": "Dotations aux amortissements", "6311": "Intérêts des emprunts", "6701": "Impôt sur les résultats", "4453": "État, impôt sur les résultats", "1481": "Emprunts auprès des établissements de crédit", "7111": "Ventes de produits finis", "2833": "Amortissements du matériel", "1190": "Capitaux et financements (ouverture)",
+};
+const VV_EVENTS = [
+  ["panne", "Panne d'une presse", "Capacité −25 % pendant 3 jours et 180 000 DH de réparation."],
+  ["matieres", "Hausse des matières +10 %", "Les prochains achats de granulés coûtent 10 % de plus."],
+  ["retard", "Retard de paiement client", "Constructeur Alpha paie ses factures 30 jours plus tard."],
+  ["commande", "Commande exceptionnelle", "Constructeur Bêta commande 6 000 kits de plus."],
+  ["fournisseur", "Retard fournisseur", "Les livraisons de matières en cours arrivent 5 jours plus tard."],
+];
+// Services touchés par chaque événement, dans l'ordre de la chaîne.
+const VV_IMPACT = { panne: ["prod", "stock", "compta", "treso", "cdg", "agent"], matieres: ["stock", "compta", "treso", "cdg", "agent"], retard: ["treso", "agent"],
+  commande: ["client", "prod", "stock", "compta", "treso", "cdg", "agent"], fournisseur: ["stock", "prod", "agent"] };
+const VV_CHAIN = [["client", "1. Client", "passe commande"], ["prod", "2. Production", "fabrique les kits"], ["stock", "3. Stock matières", "diminue, se réapprovisionne"],
+  ["compta", "4. Comptabilité", "génère les écritures"], ["treso", "5. Trésorerie", "actualise ses prévisions"], ["cdg", "6. Contrôle de gestion", "recalcule la rentabilité"], ["agent", "7. Agent IA", "informe la direction"]];
+let vvInit = false, vv = null, vvDb = null, vvAuto = null, vvSaving = false, vvLastEvent = null;
+const vvM = (x) => fmt(x / 1e6, 2) + " MDH";
+const vvK = (x) => fmt(x / 1e3, 0) + " k DH";
+const vvCan = () => !!user && ["admin", "analyste", "controleur"].includes(user.role);
+function vvRng(st) { let t = (st.seed = (st.seed + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+function vvBudget() {
+  const yi = Y.indexOf(2032), b = coModel(yi), t = run(S.B, CASES["1. Central"]).table;
+  const volY = b.vol, perDay = volY / VV_JOURS;
+  return { price: b.price, matKit: b.mat, eneKit: b.ene, var5: b.var5, modKit: b.mod, prixKg: b.mat / VV_KG, perDay, cap: 500000 / VV_JOURS,
+    payroll: (b.mod * volY + b.pers * volY) / 12, oh: b.oh * volY / 12, mt: b.mt * volY / 12, dep: b.dep * volY / 12, rent: b.rent * volY / 12, int: b.int * volY / 12,
+    cash0: t.cash[Y.indexOf(2031)] * 1e6, principal: t.principal[yi] * 1e6 / 12, is: t.tax[yi] * 1e6 / 12, budgetKit: b };
+}
+function vvNew() {
+  const B = vvBudget(), mpKg = B.perDay * VV_KG * 10, mpVal = mpKg * B.prixKg;
+  const st = { v: 1, seed: 20320105, n: 0, day: "2032-01-05", month: "2032-01", B, mpKg, mpVal, mpVal0m: mpVal, pf: 0, prixKg: B.prixKg, matUp: 0,
+    orders: [], transit: [], recv: [], pay: [], bank: B.cash0, events: [], hist: [], ledger: [], bal: {}, msgs: [], seq: { fc: 0, fa: 0, bc: 0, op: 0 },
+    cum: { ca: 0, kits: 0, cv: 0 }, month0: { ca: 0, kits: 0, cv: 0 }, closes: [], last: null, ver: 0 };
+  // Usine déjà en activité : créances clients et dettes fournisseurs de fin 2031, échéances réparties par semaine.
+  let R = 0, P = 0;
+  VV_CLIENTS.forEach(([c, , share, dd]) => { for (let d = 7; d <= dd; d += 7) { const amt = B.perDay * VV_JOURS / 365 * 7 * share * B.price * (1 + VV_TVA); st.recv.push({ id: "OUV-" + c + d, c, amt, due: addDays(st.day, d - 3) }); R += amt; } });
+  for (let d = 7; d <= 60; d += 7) { const amt = B.perDay * VV_JOURS / 365 * 7 * B.matKit * (1 + VV_TVA); st.pay.push({ id: "OUV-F" + d, f: "Polymères Méditerranée", amt, due: addDays(st.day, d - 3) }); P += amt; }
+  vvPost(st, "Ouverture", "Bilan d'ouverture de la simulation", [["5141", B.cash0, 0], ["3121", mpVal, 0], ["3421", R, 0], ["4411", 0, P], ["1190", 0, B.cash0 + mpVal + R - P]], true);
+  vvMsg(st, "agent", "ok", `Simulation ouverte au ${vvDate(st.day)} : trésorerie ${vvM(B.cash0)}, ${fmt(mpKg / 1000, 0)} t de matières (10 jours de production).`);
+  return st;
+}
+const vvDate = (iso) => new Date(iso + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+function vvNextDay(iso) { const d = new Date(iso + "T12:00"); do { d.setDate(d.getDate() + 1); } while (d.getDay() === 0 || d.getDay() === 6); return todayISO(d); }
+function vvAddWork(iso, n) { let d = iso; for (let i = 0; i < n; i++) d = vvNextDay(d); return d; }
+function vvPost(st, piece, lib, lines, opening) {
+  const r = lines.map(([c, d, k]) => [c, Math.round(d * 100) / 100, Math.round(k * 100) / 100]);
+  const dd = r.reduce((a, x) => a + x[1], 0), cc = r.reduce((a, x) => a + x[2], 0), diff = Math.round((dd - cc) * 100) / 100;
+  if (diff) r[r.length - 1][r[r.length - 1][1] ? 1 : 2] -= r[r.length - 1][1] ? diff : -diff; // arrondi sur la dernière ligne
+  r.forEach(([c, d, k]) => { st.bal[c] = (st.bal[c] || 0) + d - k; });
+  st.ledger.push({ d: st.day, piece, lib, lines: r }); if (st.ledger.length > 260) st.ledger.splice(0, st.ledger.length - 260);
+  if (!opening) st.nEcr = (st.nEcr || 0) + 1;
+}
+function vvMsg(st, svc, lvl, txt) { const key = txt.slice(0, 38); if (lvl !== "ok" && st.msgs.slice(-12).some((m) => m.svc === svc && m.txt.slice(0, 38) === key && m.d >= addDays(st.day, -7))) return; st.msgs.push({ d: st.day, svc, lvl, txt }); if (st.msgs.length > 80) st.msgs.splice(0, st.msgs.length - 80); }
+const vvEv = (st, k) => st.events.find((e) => e.k === k && (!e.until || e.until >= st.day));
+function vvApplyEvent(st, k) {
+  const B = st.B;
+  if (k === "panne") { st.events.push({ k, until: vvAddWork(st.day, 2) }); st.seq.fa++; const ht = 180000;
+    st.pay.push({ id: "FA-R" + st.seq.fa, f: "Atelier de maintenance", amt: ht * (1 + VV_TVA), due: addDays(st.day, 30) });
+    vvPost(st, "FA-R" + st.seq.fa, "Réparation de la presse en panne", [["6133", ht, 0], ["34552", ht * VV_TVA, 0], ["4411", 0, ht * (1 + VV_TVA)]]);
+    vvMsg(st, "agent", "ko", "Panne d'une presse : capacité réduite de 25 % pendant 3 jours. Réparation 180 000 DH HT comptabilisée. Proposition : heures supplémentaires samedi pour rattraper le carnet."); }
+  if (k === "matieres") { st.matUp = 0.10; st.events.push({ k }); vvMsg(st, "agent", "warn", `Hausse de 10 % du prix des granulés : +${fmt(B.matKit * 0.1, 0)} DH par kit dès les prochains achats. Proposition : activer la clause d'indexation des contrats clients.`); }
+  if (k === "retard") { let n = 0; st.recv.forEach((r) => { if (r.c === "alpha") { r.due = addDays(r.due, 30); n += r.amt; } }); st.events.push({ k, until: addDays(st.day, 60) });
+    vvMsg(st, "agent", "warn", `Constructeur Alpha repousse ses paiements de 30 jours : ${vvM(n)} d'encaissements décalés. Proposition : relance, puis affacturage si la position à 30 jours devient tendue.`); }
+  if (k === "commande") { st.seq.bc++; st.orders.push({ id: "BC-C" + st.seq.bc, c: "beta", q: 6000, left: 6000, d: st.day }); st.events.push({ k, until: st.day });
+    vvMsg(st, "agent", "ok", `Commande exceptionnelle de Constructeur Bêta : 6 000 kits, soit ${vvM(6000 * B.price)} de chiffre d'affaires. Le carnet sera servi en priorité selon l'ordre d'arrivée.`); }
+  if (k === "fournisseur") { st.transit.forEach((t) => { t.arr = vvAddWork(t.arr, 5); }); st.events.push({ k, until: vvAddWork(st.day, 5) });
+    vvMsg(st, "agent", st.transit.length ? "warn" : "ok", st.transit.length ? "Retard fournisseur : les matières en cours de livraison arrivent 5 jours plus tard. Surveiller le stock pour éviter un arrêt de production." : "Retard fournisseur annoncé, mais aucune livraison n'est en cours."); }
+  vvLastEvent = k; st.lastEvent = { k, d: st.day };
+}
+function vvCloseMonth(st) {
+  const B = st.B, m = st.month, lab = new Date(m + "-15T12:00").toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  // Paie (main-d'œuvre directe et personnel indirect), payée le dernier jour du mois.
+  vvPost(st, "PAIE-" + m, "Salaires de " + lab, [["6171", B.payroll, 0], ["4432", 0, B.payroll]]);
+  vvPost(st, "VIR-PAIE-" + m, "Virement des salaires", [["4432", B.payroll, 0], ["5141", 0, B.payroll]]); st.bank -= B.payroll;
+  // Facture d'énergie du mois, payable à 30 jours.
+  const ene = st.eneM || 0; if (ene > 0) { st.seq.fa++; const id = "FA-E" + st.seq.fa; st.pay.push({ id, f: "Distributeur d'électricité", amt: ene * (1 + VV_TVA), due: addDays(st.day, 30) });
+    vvPost(st, id, "Électricité de " + lab, [["6125", ene, 0], ["34552", ene * VV_TVA, 0], ["4411", 0, ene * (1 + VV_TVA)]]); }
+  const tr = st.varM || 0; if (tr > 0) { st.seq.fa++; const id = "FA-T" + st.seq.fa; st.pay.push({ id, f: "Transport et emballages", amt: tr * (1 + VV_TVA), due: addDays(st.day, 30) });
+    vvPost(st, id, "Transport et emballages de " + lab, [["6142", tr, 0], ["34552", tr * VV_TVA, 0], ["4411", 0, tr * (1 + VV_TVA)]]); }
+  // Charges fixes du mois.
+  vvPost(st, "FG-" + m, "Frais généraux et maintenance de " + lab, [["614", B.oh, 0], ["6133", B.mt, 0], ["5141", 0, B.oh + B.mt]]); st.bank -= B.oh + B.mt;
+  vvPost(st, "CB-" + m, "Loyer de crédit-bail", [["6132", B.rent, 0], ["5141", 0, B.rent]]); st.bank -= B.rent;
+  vvPost(st, "INT-" + m, "Intérêts de la dette bancaire", [["6311", B.int, 0], ["5141", 0, B.int]]); st.bank -= B.int;
+  if (B.principal > 0) { vvPost(st, "EMP-" + m, "Remboursement du capital de la dette bancaire", [["1481", B.principal, 0], ["5141", 0, B.principal]]); st.bank -= B.principal; }
+  if (B.is > 0) vvPost(st, "IS-" + m, "Impôt sur les sociétés du mois (provision)", [["6701", B.is, 0], ["4453", 0, B.is]]);
+  if (/-(03|06|09|12)$/.test(m) && (st.bal["4453"] || 0) < -1) { const q = -st.bal["4453"]; vvPost(st, "ACP-" + m, "Versement de l'acompte trimestriel d'IS", [["4453", q, 0], ["5141", 0, q]]); st.bank -= q; }
+  vvPost(st, "AMO-" + m, "Dotation mensuelle aux amortissements", [["6193", B.dep, 0], ["2833", 0, B.dep]]);
+  // Inventaire : variation du stock de matières (achats − consommation).
+  const dv = st.mpVal - (st.bal["3121"] || 0);
+  if (Math.abs(dv) > 1) vvPost(st, "INV-" + m, "Variation du stock de matières (inventaire)", dv > 0 ? [["3121", dv, 0], ["6124", 0, dv]] : [["6124", -dv, 0], ["3121", 0, -dv]]);
+  // Déclaration de TVA : TVA facturée − TVA récupérable, payée (ou crédit reporté).
+  const tf = -(st.bal["4455"] || 0), tr2 = st.bal["34552"] || 0, net = tf - tr2;
+  if (net > 0) { vvPost(st, "TVA-" + m, "Déclaration et paiement de la TVA", [["4455", tf, 0], ["34552", 0, tr2], ["5141", 0, net]]); st.bank -= net; }
+  const res = vvCpc(st);
+  st.closes.push({ m, lab, ca: st.month0.ca, kits: st.month0.kits, res: res.res - (st.closes.reduce((a, c) => a + c.res, 0)), cumRes: res.res, bank: st.bank });
+  vvMsg(st, "compta", "ok", `Clôture de ${lab} : paie, énergie, frais fixes, dette, amortissements, impôt, inventaire et TVA comptabilisés. Résultat du mois ${vvM(st.closes[st.closes.length - 1].res)}.`);
+  st.month0 = { ca: 0, kits: 0, cv: 0 }; st.eneM = 0; st.varM = 0;
+}
+function vvStep(st) {
+  const B = st.B, rnd = () => vvRng(st), prev = st.day;
+  st.day = vvNextDay(st.day); st.n++;
+  if (st.day.slice(0, 7) !== st.month) { const d = st.day; st.day = prev; vvCloseMonth(st); st.day = d; st.month = d.slice(0, 7); }
+  const D = { d: st.day, orders: 0, prod: 0, deliv: 0, ca: 0, cons: 0, buy: 0, inCash: 0, outCash: 0, ecr0: st.nEcr || 0 };
+  // 1. Clients : commandes du jour (autour du rythme budgété).
+  VV_CLIENTS.forEach(([c, , share]) => { const q = Math.round(B.perDay * share * (0.85 + rnd() * 0.3)); st.seq.bc++; st.orders.push({ id: "BC-C" + st.seq.bc, c, q, left: q, d: st.day }); D.orders += q; });
+  // 2. Production : capacité du jour, limitée par la matière disponible.
+  const panne = vvEv(st, "panne"), cap = B.cap * 0.95 * (panne ? 0.75 : 1);
+  const backlog = st.orders.reduce((a, o) => a + o.left, 0), want = Math.max(0, backlog - st.pf);
+  const prod = Math.floor(Math.min(cap, want, st.mpKg / VV_KG)); D.prod = prod;
+  // 3. Stock : consommation au coût moyen pondéré, réapprovisionnement automatique.
+  const cmup = st.mpKg > 0 ? st.mpVal / st.mpKg : st.prixKg, kg = prod * VV_KG;
+  st.mpKg -= kg; st.mpVal -= kg * cmup; D.cons = kg * cmup; st.pf += prod;
+  if (prod < Math.min(cap, want) - 1) vvMsg(st, "prod", "ko", `Rupture de matières : ${fmt(Math.min(cap, want) - prod, 0)} kits non produits aujourd'hui.`);
+  st.transit = st.transit.filter((t) => {
+    if (t.arr > st.day) return true;
+    st.mpKg += t.kg; st.mpVal += t.kg * t.pk; st.seq.fa++; const id = "FA-M" + st.seq.fa, ht = t.kg * t.pk;
+    st.pay.push({ id, f: "Polymères Méditerranée", amt: ht * (1 + VV_TVA), due: addDays(st.day, 60) });
+    vvPost(st, id, `Réception de ${fmt(t.kg / 1000, 0)} t de granulés (${t.id})`, [["6121", ht, 0], ["34552", ht * VV_TVA, 0], ["4411", 0, ht * (1 + VV_TVA)]]);
+    D.buy += ht; return false; });
+  const dayKg = B.perDay * VV_KG, inTr = st.transit.reduce((a, t) => a + t.kg, 0);
+  if (st.mpKg + inTr < dayKg * 6) { st.seq.op++; const kgLot = Math.round(dayKg * 10), pk = st.prixKg * (1 + st.matUp), lead = vvEv(st, "fournisseur") ? 9 : 4;
+    st.transit.push({ id: "CA-" + st.seq.op, kg: kgLot, pk, arr: vvAddWork(st.day, lead) });
+    vvMsg(st, "stock", "ok", `Stock sous le seuil (6 jours) : commande automatique de ${fmt(kgLot / 1000, 0)} t de granulés à ${fmt(pk, 2)} DH/kg, livraison prévue le ${vvDate(vvAddWork(st.day, lead))}.`); }
+  // Livraisons et facturation (premier arrivé, premier servi), une facture par client et par jour.
+  const fact = {};
+  st.orders.forEach((o) => { if (!o.left || st.pf <= 0) return; const q = Math.min(o.left, st.pf); o.left -= q; st.pf -= q; fact[o.c] = (fact[o.c] || 0) + q; D.deliv += q; });
+  st.orders = st.orders.filter((o) => o.left > 0);
+  Object.entries(fact).forEach(([c, q]) => { const cl = VV_CLIENTS.find((x) => x[0] === c), ht = q * B.price; st.seq.fc++; const id = "FC-" + st.seq.fc;
+    const late = c === "alpha" && vvEv(st, "retard") ? 30 : 0;
+    st.recv.push({ id, c, amt: ht * (1 + VV_TVA), due: addDays(st.day, cl[3] + late) }); D.ca += ht;
+    vvPost(st, id, `Facture ${cl[1]} : ${fmt(q, 0)} kits`, [["3421", ht * (1 + VV_TVA), 0], ["7111", 0, ht], ["4455", 0, ht * VV_TVA]]); });
+  // Coûts variables du jour (énergie, transport) facturés en fin de mois.
+  st.eneM = (st.eneM || 0) + prod * B.eneKit; st.varM = (st.varM || 0) + D.deliv * B.var5;
+  // 5. Trésorerie : encaissements et décaissements arrivés à échéance.
+  st.recv = st.recv.filter((r) => { if (r.due > st.day) return true; st.bank += r.amt; D.inCash += r.amt; vvPost(st, "ENC-" + r.id, "Encaissement " + r.id, [["5141", r.amt, 0], ["3421", 0, r.amt]]); return false; });
+  st.pay = st.pay.filter((p) => { if (p.due > st.day) return true; st.bank -= p.amt; D.outCash += p.amt; vvPost(st, "REG-" + p.id, `Règlement ${p.f} (${p.id})`, [["4411", p.amt, 0], ["5141", 0, p.amt]]); return false; });
+  // 6. Contrôle de gestion : marge sur coût variable et coût complet du jour, comparés au budget.
+  const cvKit = (prod ? D.cons / prod : B.matKit) + B.eneKit + B.var5, mcv = B.price - cvKit, bud = B.budgetKit;
+  const fixDay = (B.payroll + B.oh + B.mt + B.dep + B.rent + B.int) * 12 / VV_JOURS, ccKit = D.deliv ? cvKit + fixDay / D.deliv : NaN;
+  D.cvKit = cvKit; D.ccKit = ccKit; D.margeKit = B.price - ccKit; D.ecr = (st.nEcr || 0) - D.ecr0;
+  st.cum.ca += D.ca; st.cum.kits += D.deliv; st.cum.cv += D.deliv * cvKit; st.month0.ca += D.ca; st.month0.kits += D.deliv; st.month0.cv += D.deliv * cvKit;
+  // 7. Agent : alertes et propositions à la direction.
+  const f30 = vvForecast(st, 30), backDays = st.orders.reduce((a, o) => a + o.left, 0) / B.perDay;
+  if (backDays > 3) vvMsg(st, "agent", "warn", `Carnet en retard : ${fmt(backDays, 1)} jours de production en attente. Proposition : heures supplémentaires ou troisième équipe temporaire.`);
+  if (f30.pos < 20e6) vvMsg(st, "agent", "ko", `Position de trésorerie à 30 jours tendue : ${vvM(f30.pos)}. Proposition : tirer sur la ligne de crédit de secours ou céder des créances.`);
+  if (mcv < (B.price - bud.mat - bud.ene - bud.var5) * 0.97 && !(Math.abs(mcv - (st.mcvWarn || 0)) < 5)) { st.mcvWarn = mcv; vvMsg(st, "cdg", "warn", `Marge sur coût variable du jour : ${fmt(mcv, 0)} DH par kit, soit ${fmt((B.price - bud.mat - bud.ene - bud.var5) - mcv, 0)} DH sous le budget.`); }
+  D.bank = st.bank; D.mpKg = st.mpKg; D.backlog = st.orders.reduce((a, o) => a + o.left, 0); D.pos30 = f30.pos;
+  st.hist.push(D); if (st.hist.length > 130) st.hist.splice(0, st.hist.length - 130);
+  st.last = D; st.events = st.events.filter((e) => !e.until || e.until >= st.day);
+}
+function vvForecast(st, h) {
+  const end = addDays(st.day, h), inn = st.recv.filter((r) => r.due <= end).reduce((a, r) => a + r.amt, 0), out = st.pay.filter((p) => p.due <= end).reduce((a, p) => a + p.amt, 0);
+  const B = st.B, monthly = B.payroll + B.oh + B.mt + B.rent + B.int, months = (new Date(end).getMonth() - new Date(st.day).getMonth() + 12) % 12;
+  return { inn, out: out + monthly * months, pos: st.bank + inn - out - monthly * months };
+}
+function vvCpc(st) {
+  const b = (c) => st.bal[c] || 0, prod = -b("7111");
+  const ch = ["6121", "6124", "6125", "6132", "6133", "6142", "614", "6171", "6193", "6311", "6701"].map((c) => [c, b(c)]);
+  const tot = ch.reduce((a, x) => a + x[1], 0);
+  return { prod, ch, tot, res: prod - tot };
+}
+async function vvLoad() {
+  const st = await getStore(); vvDb = st.db || null;
+  if (vvDb) { try { const d = await vvDb.doc("simulation/etat").get(); vv = d && d.exists ? d.data() : null; } catch (e) { vvDb = null; } }
+  if (!vvDb) vv = lsGet("t2simulation", null);
+  if (vv && vv.v !== 1) vv = null;
+}
+async function vvSave() {
+  if (!vv) return; vv.ver = (vv.ver || 0) + 1; vv.par = user ? user.name : "";
+  if (vvDb) { try { await vvDb.doc("simulation/etat").set(vv); return; } catch (e) { $("vvMsg").textContent = e && e.code === "too_large" ? "État trop volumineux pour la base partagée." : "Enregistrement refusé : votre rôle consulte la simulation sans la modifier."; return; } }
+  lsSet("t2simulation", vv);
+}
+async function vvAdvance(n) {
+  if (!vvCan() || vvSaving) return; if (!vv) vv = vvNew();
+  for (let i = 0; i < n; i++) vvStep(vv);
+  vvSaving = true; await vvSave(); vvSaving = false; drawVivante();
+}
+async function vvEvent(k) {
+  if (!vvCan()) return; if (!vv) vv = vvNew();
+  vvApplyEvent(vv, k); vvStep(vv); vv.lastEvent = { k, d: vv.day }; await vvSave(); logAudit("Simulation : événement", VV_EVENTS.find((e) => e[0] === k)[1]); drawVivante();
+}
+function vvStopAuto() { if (vvAuto) { clearInterval(vvAuto); vvAuto = null; $("vvPlay").textContent = "Lecture automatique"; } }
+async function initVivante() {
+  if (!vvInit) {
+    vvInit = true;
+    $("vvDay").addEventListener("click", () => vvAdvance(1)); $("vvWeek").addEventListener("click", () => vvAdvance(5)); $("vvMonth").addEventListener("click", () => vvAdvance(21));
+    $("vvPlay").addEventListener("click", () => { if (vvAuto) return vvStopAuto(); $("vvPlay").textContent = "Pause"; vvAuto = setInterval(() => { if (current !== "vivante") return vvStopAuto(); vvAdvance(1); }, 1200); });
+    $("vvReset").addEventListener("click", async () => { if (!vvCan()) return; vvStopAuto(); vv = vvNew(); await vvSave(); logAudit("Simulation réinitialisée"); drawVivante(); });
+    $("vvReload").addEventListener("click", async () => { await vvLoad(); drawVivante(); });
+    $("vvEvents").innerHTML = VV_EVENTS.map(([k, l, d]) => `<button class="btn" type="button" data-vv-ev="${k}" title="${esc(d)}">${esc(l)}</button>`).join("");
+    $("vvEvents").addEventListener("click", (e) => { const b = e.target.closest("[data-vv-ev]"); if (b) vvEvent(b.dataset.vvEv); });
+  }
+  await vvLoad(); drawVivante();
+}
+function drawVivante() {
+  const can = vvCan(); ["vvDay", "vvWeek", "vvMonth", "vvPlay", "vvReset"].forEach((id) => { $(id).disabled = !can; }); $("vvEvents").querySelectorAll("button").forEach((b) => { b.disabled = !can; });
+  $("vvRole").textContent = can ? "" : "Votre rôle consulte la simulation : seuls l'administrateur, l'analyste et le contrôleur la font avancer.";
+  $("vvStore").textContent = vvDb ? "Simulation partagée : tous les utilisateurs voient la même entreprise." : "Simulation enregistrée dans ce navigateur.";
+  if (!vv) { $("vvToday").textContent = "Pas encore démarrée"; $("vvChain").innerHTML = VV_CHAIN.map(([k, t, s]) => `<div class="vv-node"><b>${t}</b><span class="muted">${s}</span></div>`).join('<div class="vv-arrow" aria-hidden="true">→</div>');
+    ["vvTiles", "vvFeed", "vvLedger", "vvCpc", "vvBilan", "vvCloses"].forEach((id) => { $(id).innerHTML = ""; }); $("vvCheck").innerHTML = ""; plot("vvCash", []); plot("vvStock", []);
+    $("vvFeed").innerHTML = '<div class="ck-item"><span class="sev ok">Info</span><div><b>Cliquez sur « Avancer d\'un jour » pour ouvrir l\'entreprise virtuelle.</b><span class="muted">La simulation démarre le 5 janvier 2032, en année de croisière.</span></div><span></span></div>'; return; }
+  const st = vv, D = st.last || {}, B = st.B, c = COLS(), imp = st.lastEvent && st.lastEvent.d === st.day ? VV_IMPACT[st.lastEvent.k] : [];
+  $("vvToday").textContent = `${vvDate(st.day)} · jour ${st.n}` + (st.par ? ` · dernière avancée par ${st.par}` : "");
+  const f30 = vvForecast(st, 30), back = st.orders.reduce((a, o) => a + o.left, 0), daysMp = st.mpKg / (B.perDay * VV_KG);
+  const node = { client: [`${fmt(D.orders || 0, 0)} kits commandés`, `carnet ${fmt(back, 0)} kits`], prod: [`${fmt(D.prod || 0, 0)} kits fabriqués`, vvEv(st, "panne") ? "presse en panne" : `capacité ${fmt(B.cap * 0.95, 0)}/jour`],
+    stock: [`${fmt(st.mpKg / 1000, 0)} t de matières`, `${fmt(daysMp, 1)} jours · ${st.transit.length} livraison(s) en cours`], compta: [`${fmt(D.ecr || 0, 0)} écriture(s) aujourd'hui`, `${fmt(st.nEcr || 0, 0)} depuis l'ouverture`],
+    treso: [vvM(st.bank), `à 30 jours : ${vvM(f30.pos)}`], cdg: [`marge ${fmt(D.margeKit || 0, 0)} DH/kit`, `budget ${fmt(B.price - (B.budgetKit.mat + B.budgetKit.mod + B.budgetKit.ene + B.budgetKit.var5 + B.budgetKit.pers + B.budgetKit.oh + B.budgetKit.mt + B.budgetKit.dep + B.budgetKit.rent + B.budgetKit.int), 0)} DH/kit`],
+    agent: (() => { const m = st.msgs.filter((x) => x.d === st.day && x.svc === "agent"); return [m.length ? `${m.length} message(s) à la direction` : "rien à signaler", m.length ? m[m.length - 1].lvl === "ko" ? "alerte" : "à suivre" : ""]; })() };
+  $("vvChain").innerHTML = VV_CHAIN.map(([k, t, s]) => `<div class="vv-node${imp.includes(k) ? " hit" : ""}"><b>${t}</b><span class="muted">${s}</span><span class="vv-fig">${esc(node[k][0])}</span><span class="muted" style="font-size:.8rem">${esc(node[k][1])}</span></div>`).join('<div class="vv-arrow" aria-hidden="true">→</div>');
+  $("vvImpact").textContent = imp.length ? `Dernier événement : « ${VV_EVENTS.find((e) => e[0] === st.lastEvent.k)[1]} ». Services touchés, surlignés : ${imp.map((k) => VV_CHAIN.find((x) => x[0] === k)[1].replace(/^\d\. /, "")).join(" → ")}.` : "";
+  const cpc = vvCpc(st), mcvCum = st.cum.kits ? (st.cum.ca - st.cum.cv) / st.cum.ca : 0;
+  $("vvTiles").innerHTML = tile("Chiffre d'affaires cumulé", vvM(st.cum.ca), `${fmt(st.cum.kits, 0)} kits livrés`) + tile("Résultat comptable", vvM(cpc.res), "produits − charges comptabilisées", cpc.res < 0 ? "ko" : "")
+    + tile("Taux de marge sur coût variable", pct(mcvCum, 1), "budget " + pct((B.price - B.budgetKit.mat - B.budgetKit.ene - B.budgetKit.var5) / B.price, 1)) + tile("Trésorerie", vvM(st.bank), "à 30 jours : " + vvM(f30.pos), f30.pos < 20e6 ? "ko" : "")
+    + tile("Créances clients", vvM(st.recv.reduce((a, r) => a + r.amt, 0)), `${st.recv.length} facture(s) en attente`) + tile("Dettes fournisseurs", vvM(st.pay.reduce((a, p) => a + p.amt, 0)), `${st.pay.length} facture(s) à payer`)
+    + tile("Stock de matières", `${fmt(st.mpKg / 1000, 0)} t`, `${fmt(daysMp, 1)} jours · ${vvM(st.mpVal)}`, daysMp < 2 ? "ko" : "") + tile("Carnet de commandes", `${fmt(back, 0)} kits`, `${fmt(back / B.perDay, 1)} jours de production`, back / B.perDay > 3 ? "warn" : "");
+  // flux des messages
+  const svcName = Object.fromEntries(VV_CHAIN.map(([k, t]) => [k, t.replace(/^\d\. /, "")]));
+  const lastStock = st.msgs.filter((m) => m.svc === "stock").slice(-1)[0];
+  $("vvFeed").innerHTML = st.msgs.filter((m) => m.svc !== "stock" || m === lastStock).slice(-14).reverse().map((m) => `<div class="ck-item"><span class="sev ${m.lvl}">${esc(svcName[m.svc] || m.svc)}</span><div><b>${esc(m.txt)}</b><span class="muted">${esc(vvDate(m.d))}</span></div><span></span></div>`).join("");
+  // graphiques
+  const H = st.hist;
+  plot("vvCash", [{ type: "scatter", x: H.map((h) => h.d), y: H.map((h) => h.bank / 1e6), name: "Trésorerie", line: { color: c.B, width: 3 } }, { type: "scatter", x: H.map((h) => h.d), y: H.map((h) => h.pos30 / 1e6), name: "Position à 30 jours", line: { color: c.A, width: 2, dash: "dot" } }], { yaxis: { gridcolor: c.line, color: c.muted, ticksuffix: " M" } });
+  plot("vvStock", [{ type: "bar", x: H.map((h) => h.d), y: H.map((h) => h.prod), name: "Kits fabriqués", marker: { color: c.C } }, { type: "scatter", x: H.map((h) => h.d), y: H.map((h) => h.mpKg / 1000), name: "Stock de matières (t)", yaxis: "y2", line: { color: c.X, width: 2 } }],
+    { yaxis2: { overlaying: "y", side: "right", color: c.muted, showgrid: false }, margin: { l: 48, r: 48, t: 10, b: 40 } });
+  // écritures
+  const L = st.ledger.slice(-40).reverse();
+  $("vvLedger").innerHTML = `<thead><tr><th>Date</th><th>Pièce</th><th class="wrap">Libellé</th><th>Compte</th><th>Débit</th><th>Crédit</th></tr></thead><tbody>` + L.map((e) => e.lines.map((l, i) => `<tr${i === 0 ? ' style="border-top:2px solid var(--line)"' : ""}>${i === 0 ? `<td rowspan="${e.lines.length}">${esc(e.d.slice(8, 10) + "/" + e.d.slice(5, 7))}</td><td rowspan="${e.lines.length}"><code>${esc(e.piece)}</code></td><td class="wrap" rowspan="${e.lines.length}">${esc(e.lib)}</td>` : ""}<td class="wrap">${l[0]} ${esc(VV_ACC[l[0]] || "")}</td><td class="n">${l[1] ? mad(l[1]) : ""}</td><td class="n">${l[2] ? mad(l[2]) : ""}</td></tr>`).join("")).join("") + "</tbody>";
+  const sD = Object.values(st.bal).reduce((a, v) => a + (v > 0 ? v : 0), 0), sC = Object.values(st.bal).reduce((a, v) => a + (v < 0 ? -v : 0), 0);
+  $("vvCheck").innerHTML = Math.abs(sD - sC) < 1 ? `<span class="pill ok">Balance équilibrée : ${mad(sD)} DH au débit = au crédit</span>` : `<span class="pill ko">Balance déséquilibrée de ${mad(sD - sC)} DH</span>`;
+  // états financiers
+  const b = (k) => st.bal[k] || 0;
+  $("vvCpc").innerHTML = `<tbody><tr class="hl"><td class="wrap"><b>Produits d'exploitation</b> (7111 ventes)</td><td class="n"><b>${vvM(cpc.prod)}</b></td></tr>` + cpc.ch.filter(([, v]) => Math.abs(v) > 1).map(([k, v]) => `<tr><td class="wrap">${k} ${esc(VV_ACC[k])}</td><td class="n">${vvM(v)}</td></tr>`).join("")
+    + `<tr class="hl"><td class="wrap"><b>Total des charges</b></td><td class="n"><b>${vvM(cpc.tot)}</b></td></tr><tr class="hl"><td class="wrap"><b>Résultat net (après acomptes d'IS)</b></td><td class="n"${cpc.res < 0 ? ' style="color:var(--ko)"' : ""}><b>${vvM(cpc.res)}</b></td></tr></tbody>`;
+  const actif = [["Immobilisations : amortissements de la période (2833)", b("2833")], ["", 0], ["Stock de matières (3121)", b("3121")], ["Clients (3421)", b("3421")], ["TVA récupérable (34552)", b("34552")], ["Banque (5141)", b("5141")], ["", 0]];
+  const passif = [["Capitaux et financements d'ouverture (1190)", -b("1190")], ["Emprunts remboursés sur la période (1481)", -b("1481")], ["Résultat de la période", cpc.res], ["Fournisseurs (4411)", -b("4411")], ["TVA facturée (4455)", -b("4455")], ["Personnel (4432)", -b("4432")], ["État, IS à verser (4453)", -b("4453")]];
+  const tA = actif.reduce((a, x) => a + x[1], 0), tP = passif.reduce((a, x) => a + x[1], 0);
+  $("vvBilan").innerHTML = `<thead><tr><th class="wrap">Actif (net)</th><th>MDH</th><th class="wrap">Passif</th><th>MDH</th></tr></thead><tbody>` + actif.map((a, i) => `<tr><td class="wrap">${esc(a[0])}</td><td class="n">${a[0] ? vvM(a[1]) : ""}</td><td class="wrap">${esc(passif[i][0])}</td><td class="n">${vvM(passif[i][1])}</td></tr>`).join("")
+    + `<tr class="hl"><td><b>Total actif</b></td><td class="n"><b>${vvM(tA)}</b></td><td><b>Total passif</b></td><td class="n"><b>${vvM(tP)}</b></td></tr></tbody>`;
+  $("vvBilanNote").textContent = Math.abs(tA - tP) < 1 ? "Bilan équilibré, établi automatiquement à partir des écritures. Les immobilisations d'ouverture sont incluses dans les financements d'ouverture : seuls les amortissements de la période apparaissent (en négatif)." : `Écart actif − passif : ${mad(tA - tP)} DH.`;
+  $("vvCloses").innerHTML = st.closes.length ? `<thead><tr><th class="wrap">Mois clôturé</th><th>Kits livrés</th><th>Chiffre d'affaires</th><th>Résultat du mois</th><th>Trésorerie fin de mois</th></tr></thead><tbody>` + st.closes.slice().reverse().map((m) => `<tr><td class="wrap">${esc(m.lab)}</td><td class="n">${fmt(m.kits, 0)}</td><td class="n">${vvM(m.ca)}</td><td class="n"${m.res < 0 ? ' style="color:var(--ko)"' : ""}>${vvM(m.res)}</td><td class="n">${vvM(m.bank)}</td></tr>`).join("") + "</tbody>" : '<tbody><tr><td class="muted">La première clôture mensuelle aura lieu au passage au mois suivant (bouton « Avancer d\'un mois »).</td></tr></tbody>';
+}
+// Brief du matin pour le cockpit : ce que la simulation demande à la direction.
+function vvBrief() {
+  if (!vv || !vv.msgs) return [];
+  const last = vv.msgs.filter((m) => m.d === vv.day && m.svc !== "compta").slice(-4);
+  return last.map((m) => [m.lvl === "ok" ? "ok" : m.lvl, "Entreprise virtuelle · " + m.txt.split(". Proposition")[0], m.txt.includes("Proposition") ? m.txt.slice(m.txt.indexOf("Proposition")) : vvDate(m.d), "vivante"]);
 }
 
 })();
