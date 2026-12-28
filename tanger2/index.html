@@ -1,6 +1,7 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Plateforme du Département financier de Détroit Plasturgie Automobile (DPA) : projet Tanger II, comptabilité CGNC, fiscalité, contrôle et coordination de l équipe.">
 <style>html,body{height:100%}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
-<title>Département financier DPA</title>
+<title>DPA Finance 360° · Département financier DPA</title>
+<meta name="claude:search" content="Plateforme de pilotage financier d'un projet d'usine industrielle : cockpit de la direction financière, business plan, montages de financement, stress tests, plan de crise, mini-ERP, trésorerie et mode soutenance. On se connecte avec un rôle, on consulte les indicateurs, on simule des scénarios et on traite factures et paiements. Interface sobre aux couleurs acier et orange, avec graphiques et tableaux. Aussi : tableau de bord financier, simulateur de projet, ERP pédagogique.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
 <style>
@@ -613,7 +614,7 @@ table.dl td:last-child{font-weight:600}
   </div>
   <form class="lcard" id="loginForm" autocomplete="off">
     <div class="brand"><img class="logo" alt="" aria-hidden="true">
-      <div><h2>Connexion</h2><div class="muted" style="font-size:.86rem">Département financier · Détroit Plasturgie Automobile</div></div></div>
+      <div><h2>Connexion</h2><div class="muted" style="font-size:.86rem">DPA Finance 360° · Département financier · Détroit Plasturgie Automobile</div></div></div>
     <label class="f" for="lu">Identifiant<input type="text" id="lu" placeholder="admin" required></label>
     <label class="f" for="lp">Mot de passe<input type="password" id="lp" required></label>
     <div class="err" id="lerr" role="alert"></div>
@@ -642,7 +643,7 @@ table.dl td:last-child{font-weight:600}
   <header class="top">
     <button class="btn navbtn" id="navBtn" type="button" aria-controls="tabs" aria-expanded="false"><span class="burger" aria-hidden="true"></span><span id="navCur">Menu</span></button>
     <div class="brand"><img class="logo" alt="Logo DPA">
-      <div class="brandtxt"><h1>Département financier</h1><div class="muted tagline">Détroit Plasturgie Automobile (DPA) · projet Tanger II · 500 000 kits/an · mise en service 01/07/2028</div></div></div>
+      <div class="brandtxt"><h1>DPA Finance 360°</h1><div class="muted tagline">Plateforme intégrée de pilotage financier industriel · Détroit Plasturgie Automobile (DPA) · projet Tanger II · 500 000 kits/an · mise en service 01/07/2028</div></div></div>
     <div class="who">
       <button class="btn steel" id="rpOpen" type="button">Créer un rapport</button>
       <span class="whoid"><span class="whoav" id="whoAv" aria-hidden="true"></span><span id="whoName"></span><span class="role" id="whoRole"></span></span>
@@ -653,6 +654,103 @@ table.dl td:last-child{font-weight:600}
   <div class="scrim" id="scrim" hidden></div>
   <main id="main">
 
+
+    <style>
+      .ck-list{display:grid;gap:8px}
+      .ck-item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 12px;border-radius:10px;background:var(--chip)}
+      .ck-item b{display:block}
+      .ck-item .muted{font-size:.84rem}
+      .ck-item .btn{padding:5px 10px;font-size:.8rem;white-space:nowrap}
+      .ck-who{font:600 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+      .ck-head{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between}
+      .ck-head .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+      .so-stage{display:grid;gap:16px}
+      .so-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);position:sticky;top:0;z-index:5}
+      .so-bar .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      .so-time{font:700 1.4rem var(--f-mono);min-width:5.5ch;text-align:center}
+      .so-time.late{color:var(--ko)}
+      .so-msg{font:600 1.35rem/1.35 var(--f-display);margin:0}
+      .so-steps{display:flex;flex-wrap:wrap;gap:6px}
+      .so-steps button{border:1px solid var(--line);background:var(--chip);border-radius:16px;padding:5px 11px;font-size:.8rem;cursor:pointer;color:var(--ink)}
+      .so-steps button[aria-current="step"]{background:var(--steel);color:#fff;border-color:transparent}
+      .so-steps button.done{border-color:var(--sage)}
+      .so-say li{margin:4px 0}
+      .so-q{border-left:4px solid var(--orange);background:var(--chip);border-radius:0 8px 8px 0;padding:12px 16px}
+      .so-q summary{cursor:pointer;font-weight:600}
+      section.page[data-page="soutenance"]:fullscreen{background:var(--bg);overflow:auto;padding:24px}
+      .rp-drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;display:grid;gap:8px;justify-items:center}
+      .rp-drop.over{border-color:var(--steel);background:var(--chip)}
+      @media print{
+        #app header.top,#tabs,#scrim,.btn,button,.toolbar select,.so-bar,.so-steps,.no-print{display:none!important}
+        .shell{display:block!important} main{padding:0!important}
+        section.page[hidden]{display:none!important}
+        .panel,.tile,.ck-item,.chart{break-inside:avoid}
+        body,#app{background:#fff!important}
+        .print-only{display:block!important}
+      }
+      .print-only{display:none}
+    </style>
+
+    <!-- ===================== COCKPIT DE LA DIRECTION FINANCIÈRE ===================== -->
+    <section class="page" data-page="cockpit" hidden>
+      <div class="ck-head">
+        <div class="lead" style="margin:0"><div><span class="eyebrow" id="ckDate">DPA Finance 360°</span><h2>Cockpit de la <em class="g">direction financière</em></h2>
+          <p>Les indicateurs clés du projet, les alertes à traiter en priorité, les décisions qui attendent quelqu'un et les prévisions. Tout est recalculé par le moteur du modèle et par les données saisies sur la plateforme (journal, mini-ERP, trésorerie, taux de change).</p></div></div>
+        <div class="toolbar">
+          <label class="f" for="ckScen" style="min-width:210px">Montage<select id="ckScen"></select></label>
+          <label class="f" for="ckCase" style="min-width:210px">Situation<select id="ckCase"></select></label>
+          <button class="btn" type="button" id="ckPrint">Imprimer / PDF</button>
+          <button class="btn primary" type="button" id="ckSout">Mode soutenance</button>
+          <span class="muted no-print" id="ckPrintMsg" style="font-size:.84rem;flex-basis:100%;text-align:right"></span>
+        </div>
+      </div>
+      <div class="tiles" id="ckTiles"></div>
+      <div class="verdict" id="ckMsg"></div>
+      <div class="grid2">
+        <div class="panel"><h3>Alertes prioritaires</h3><p class="muted" style="margin:0 0 10px;font-size:.86rem">Classées de la plus grave à la moins grave. Un clic ouvre la page où l'alerte se traite.</p><div class="ck-list" id="ckAlerts"></div></div>
+        <div class="panel"><h3>Décisions à prendre</h3><p class="muted" style="margin:0 0 10px;font-size:.86rem">Ce qui attend une décision, et la fonction qui doit la prendre.</p><div class="ck-list" id="ckDecisions"></div></div>
+      </div>
+      <div class="panel"><h3>Activité réelle de la plateforme</h3><div class="tiles" id="ckOps"></div><p class="muted" style="margin:8px 0 0;font-size:.84rem" id="ckOpsNote"></p></div>
+      <div class="grid2">
+        <div class="panel"><h3>Prévision de trésorerie de fin d'année (MDH)</h3><div class="chart" id="ckCash"></div></div>
+        <div class="panel"><h3>DSCR par année et covenant bancaire (1,20x)</h3><div class="chart" id="ckDscr"></div></div>
+      </div>
+      <div class="panel"><h3>Prévisions financières</h3><p class="muted" style="margin:0 0 8px;font-size:.86rem" id="ckTabNote"></p><div class="tablewrap"><table id="ckTable"></table></div></div>
+    </section>
+
+    <!-- ===================== MODE SOUTENANCE ===================== -->
+    <section class="page" data-page="soutenance" hidden>
+      <div class="lead no-print"><div><span class="eyebrow">Démonstration</span><h2>Mode <em class="g">soutenance</em> : le parcours du jury en 15 minutes</h2>
+        <p>Huit étapes, chacune avec son message clé, ses chiffres recalculés en direct, ce qu'il faut dire et la question que le jury posera probablement. Le chronomètre indique l'avance ou le retard sur le temps prévu. Flèches ← → du clavier pour changer d'étape.</p></div></div>
+      <div class="so-stage">
+        <div class="so-bar">
+          <div class="grp"><button class="btn" type="button" id="soPrev" aria-label="Étape précédente">◀</button><b id="soNum"></b><button class="btn" type="button" id="soNext" aria-label="Étape suivante">▶</button></div>
+          <div class="grp"><span class="muted" style="font-size:.84rem">Étape</span><span class="so-time" id="soStep">0:00</span><span class="muted" style="font-size:.84rem">Total</span><span class="so-time" id="soTotal">0:00</span><span class="muted" style="font-size:.84rem">/ 15:00</span></div>
+          <div class="grp"><button class="btn primary" type="button" id="soGo">Démarrer</button><button class="btn" type="button" id="soReset">Remettre à zéro</button><button class="btn" type="button" id="soFull">Plein écran</button><button class="btn" type="button" id="soPrint">Imprimer le support</button><span class="muted" id="soPrintMsg" style="font-size:.84rem"></span></div>
+        </div>
+        <div class="bar" aria-hidden="true"><span id="soProg" style="width:0"></span></div>
+        <div class="so-steps" id="soSteps"></div>
+        <div class="panel gilt" id="soCard"></div>
+        <div class="print-only" id="soPrintAll"></div>
+      </div>
+    </section>
+
+    <!-- ===================== RAPPROCHEMENT EXCEL ===================== -->
+    <section class="page" data-page="rappro" hidden>
+      <div class="lead"><div><span class="eyebrow">Modèle avancé</span><h2>Rapprochement <em class="g">modèle Excel ↔ plateforme</em></h2>
+        <p>Le modèle Excel reste la référence. Cette page compare automatiquement ses résultats à ceux que la plateforme recalcule : VAN, TRI, DSCR, levier, trésorerie, chiffre d'affaires, EBITDA, pour les trois montages et les situations de crise. Un écart signale une hypothèse ou une formule à corriger d'un côté ou de l'autre.</p></div></div>
+      <div class="grid2">
+        <div class="panel"><h3>1. Classeur de référence de la plateforme</h3>
+          <p class="muted" style="margin:0 0 10px">Téléchargez les résultats de la plateforme au format Excel. La feuille « Indicateurs » a une colonne « Code » : recopiez ces codes à côté des cellules de votre modèle Excel, et le rapprochement sera exact cellule par cellule.</p>
+          <button class="btn primary" type="button" id="rpxExport">Télécharger le classeur (.xlsx)</button> <span class="muted" id="rpxExpMsg" style="font-size:.84rem"></span></div>
+        <div class="panel"><h3>2. Importer votre modèle Excel</h3>
+          <label class="rp-drop" id="rpxDrop" for="rpxFile"><b>Déposez le fichier ici ou cliquez pour le choisir</b><span class="muted" style="font-size:.84rem">.xlsx, .xls ou .csv. Le fichier est lu dans votre navigateur : il n'est envoyé nulle part.</span><input type="file" id="rpxFile" accept=".xlsx,.xls,.xlsm,.csv" hidden></label>
+          <p class="muted" style="margin:8px 0 0;font-size:.84rem">Sans colonne « Code », la plateforme cherche les libellés usuels (VAN, TRI des fonds propres, DSCR minimum, WACC, CA 2032…) et prend le premier nombre à droite ou en dessous. La cellule retenue est affichée pour que vous puissiez la vérifier.</p></div>
+      </div>
+      <div class="tiles" id="rpxTiles"></div>
+      <div class="panel"><div class="lead"><div><h3>Résultat du rapprochement</h3><p class="muted" style="margin:4px 0 0;font-size:.86rem" id="rpxNote">Importez un fichier pour lancer la comparaison. Tolérances : 0,5 MDH ou 0,5 % pour les montants, 0,05 point pour les taux, 0,01x pour les ratios.</p></div></div>
+        <div class="tablewrap"><table id="rpxTable"></table></div></div>
+    </section>
 
     <!-- ===================== ACCUEIL PERSONNEL ===================== -->
     <section class="page" data-page="home" hidden>
@@ -2375,10 +2473,10 @@ $("loginForm").addEventListener("submit", async (e) => {
 });
 $("logout").addEventListener("click", () => { if (!$("rpOverlay").hidden) closeReport(); navOpen(false); signOutPresence(); loginAt = null; homeP = null; myFiche = null; $("whoAv").innerHTML = ""; user = null; $("app").hidden = true; $("login").hidden = false; $("lp").value = ""; $("lerr").textContent = ""; paintLogin(); });
 
-const PAGES = [["home", "Accueil", false, "Mon espace"], ["analyste", "Espace analyste", true, "Mon espace"], ["daily", "Au quotidien", false, "Équipe"], ["chat", "Messagerie", false, "Équipe"], ["rapports", "Rapports", false, "Équipe"], ["formations", "Formations", false, "Équipe"], ["rh", "Ressources humaines", false, "Équipe"], ["dash", "Synthèse", false, "Dossier"], ["projet", "Le projet", false, "Dossier"], ["montage", "Montage retenu", false, "Dossier"], ["plan", "Plan de financement", false, "Dossier"], ["legal", "Cadre juridique", false, "Dossier"], ["oeuvre", "Mise en œuvre", false, "Dossier"],
+const PAGES = [["cockpit", "Cockpit financier", false, "Mon espace"], ["home", "Mon accueil", false, "Mon espace"], ["analyste", "Espace analyste", true, "Mon espace"], ["daily", "Au quotidien", false, "Équipe"], ["chat", "Messagerie", false, "Équipe"], ["rapports", "Rapports", false, "Équipe"], ["formations", "Formations", false, "Équipe"], ["rh", "Ressources humaines", false, "Équipe"], ["dash", "Synthèse", false, "Dossier"], ["projet", "Le projet", false, "Dossier"], ["montage", "Montage retenu", false, "Dossier"], ["plan", "Plan de financement", false, "Dossier"], ["legal", "Cadre juridique", false, "Dossier"], ["oeuvre", "Mise en œuvre", false, "Dossier"],
   ["syllabus", "Syllabus A → Z", false, "Guide de l'investisseur"], ["juridique", "SA ou SARL, taux et aides", false, "Guide de l'investisseur"], ["terrain", "Terrain et implantation", false, "Guide de l'investisseur"], ["carte", "Carte 4D du site", false, "Guide de l'investisseur"], ["usine", "Usine 4D (intérieur)", false, "Guide de l'investisseur"], ["bp5", "Business plan 5 ans", false, "Guide de l'investisseur"], ["financer", "Banques et financement", false, "Guide de l'investisseur"],
   ["sim", "Simulateur", false, "Analyse"], ["form", "Votre montage", false, "Analyse"], ["stress", "Sensibilités & stress", false, "Analyse"], ["levier", "Effet de levier", false, "Analyse"], ["crise", "Plan de crise", false, "Analyse"],
-  ["mc", "Monte-Carlo", false, "Modèle avancé"], ["opt", "Optimiseur", true, "Modèle avancé"], ["live", "En direct", false, "Démonstration"],
+  ["mc", "Monte-Carlo", false, "Modèle avancé"], ["opt", "Optimiseur", true, "Modèle avancé"], ["rappro", "Rapprochement Excel", false, "Modèle avancé"], ["soutenance", "Mode soutenance", false, "Démonstration"], ["live", "En direct", false, "Démonstration"],
   ["compta", "Saisie des factures", false, "Comptabilité"], ["erp", "Mini-ERP (achats → paiement)", false, "Comptabilité"], ["treso", "Trésorerie", false, "Pilotage & contrôle"], ["fx", "Taux de change", false, "Pilotage & contrôle"], ["cdg", "Contrôle de gestion", false, "Pilotage & contrôle"], ["cout", "Coût de revient d'un kit", false, "Pilotage & contrôle"], ["ci", "Contrôle interne", false, "Pilotage & contrôle"], ["audit", "Audit interne", false, "Pilotage & contrôle"], ["agent", "Agent IA", false, "Contrôle & formation"], ["stage", "Stagiaires", false, "Contrôle & formation"], ["methode", "Méthode & formules", false, "Annexes"], ["data", "Power BI", true, "Annexes"]];
 let current = "dash";
 function enterApp() {
@@ -2393,7 +2491,7 @@ function enterApp() {
   });
   const h = (location.hash || "").slice(1);
   startHome().then(() => { if (current === "home") refreshHome(); });
-  show(PAGES.some((p) => p[0] === h && (!p[2] || ["admin", "analyste", "controleur"].includes(user.role))) ? h : "home");
+  show(PAGES.some((p) => p[0] === h && (!p[2] || ["admin", "analyste", "controleur"].includes(user.role))) ? h : "cockpit");
   watchChat(); initReport();
 }
 const rendered = {};
@@ -2402,7 +2500,7 @@ function show(id) {
   document.querySelectorAll("section.page").forEach((s) => { s.hidden = s.dataset.page !== id; });
   document.querySelectorAll("#tabs button").forEach((b) => { b.setAttribute("aria-selected", b.dataset.page === id); });
   try { localStorage.setItem("t2tab", id); } catch (e) {}
-  ({ dash: renderDash, projet: renderProjet, montage: renderMontage, oeuvre: renderOeuvre, methode: renderMethode, legal: renderLegal, daily: renderDaily, compta: initCompta, home: initHome, analyste: initAnalyste, treso: initTreso, formations: initFormations, fx: initFx, plan: initPlan, cdg: initCdg, ci: initCi, audit: initAudit, rh: initRh, chat: initChat, rapports: initRapports, agent: initAgent, stage: initStage, levier: renderLevier, crise: initCrise, cout: initCout, erp: initErp, sim: renderSim, form: renderForm, stress: renderStress, mc: initMc, opt: initOpt, live: initLive, data: renderData, syllabus: initSyllabus, juridique: initJuridique, terrain: initTerrain, carte: initCarte, usine: initUsine, bp5: initBp5, financer: initFinancer })[id]();
+  ({ cockpit: initCockpit, soutenance: initSoutenance, rappro: initRappro, dash: renderDash, projet: renderProjet, montage: renderMontage, oeuvre: renderOeuvre, methode: renderMethode, legal: renderLegal, daily: renderDaily, compta: initCompta, home: initHome, analyste: initAnalyste, treso: initTreso, formations: initFormations, fx: initFx, plan: initPlan, cdg: initCdg, ci: initCi, audit: initAudit, rh: initRh, chat: initChat, rapports: initRapports, agent: initAgent, stage: initStage, levier: renderLevier, crise: initCrise, cout: initCout, erp: initErp, sim: renderSim, form: renderForm, stress: renderStress, mc: initMc, opt: initOpt, live: initLive, data: renderData, syllabus: initSyllabus, juridique: initJuridique, terrain: initTerrain, carte: initCarte, usine: initUsine, bp5: initBp5, financer: initFinancer })[id]();
   rendered[id] = true;
   afterShow(id);
 }
@@ -4884,7 +4982,7 @@ $("intro").addEventListener("click", (e) => { if (e.target === $("intro")) close
 addEventListener("keydown", (e) => { if (!$("intro").hidden && (e.key === "Escape" || e.key === "Enter")) { e.preventDefault(); closeIntro(); } });
 
 // relevé embarqué, utilisé seulement hors de claude.ai (sans base partagée)
-const FX_SNAPSHOT = {"bam": {"banque": "Bank Al-Maghrib", "type": "reference", "date": "2026-10-19", "source": "Cours de référence, bkam.ma", "url": "https://www.bkam.ma/Marches/Principaux-indicateurs/Marche-des-changes/Cours-de-change/Cours-de-reference", "rates": {"EUR": {"ref": 10.9681}, "USD": {"ref": 9.7828}}, "maj": "2026-10-20T10:00:00.000Z", "par": "Relevé automatique (Claude)"}, "attijari": {"banque": "Attijariwafa bank", "type": "billets", "date": "2026-10-18", "source": "Attijarinet, cours des billets", "url": "https://attijarinet.attijariwafa.com/particulier/public/coursdevise", "rates": {"EUR": {"achat": 10.6369, "vente": 11.2776}, "USD": {"achat": 9.4596, "vente": 10.0294}}, "maj": "2026-10-20T10:00:00.000Z", "par": "Relevé automatique (Claude)"}, "bp": {"banque": "Banque Populaire (Chaabi)", "type": "affiche", "date": "", "source": "Chaabi Net, cours des devises (date non affichée)", "url": "https://bpnet.gbp.ma/Public/FinaServices/ExchangeRate", "rates": {"EUR": {"achat": 10.635, "vente": 11.287}, "USD": {"achat": 9.487, "vente": 10.068}}, "maj": "2026-10-20T10:00:00.000Z", "par": "Relevé automatique (Claude)"}};
+const FX_SNAPSHOT = {"bam": {"banque": "Bank Al-Maghrib", "type": "reference", "date": "2026-12-23", "source": "Cours de référence, bkam.ma", "url": "https://www.bkam.ma/Marches/Principaux-indicateurs/Marche-des-changes/Cours-de-change/Cours-de-reference", "rates": {"EUR": {"ref": 10.9962}, "USD": {"ref": 10.298}}, "maj": "2026-12-25T12:55:00.000Z", "par": "Relevé automatique (Claude)"}, "attijari": {"banque": "Attijariwafa bank", "type": "billets", "date": "2026-10-18", "source": "Attijarinet, cours des billets", "url": "https://attijarinet.attijariwafa.com/particulier/public/coursdevise", "rates": {"EUR": {"achat": 10.6369, "vente": 11.2776}, "USD": {"achat": 9.4596, "vente": 10.0294}}, "maj": "2026-10-20T10:00:00.000Z", "par": "Relevé automatique (Claude)"}, "bp": {"banque": "Banque Populaire (Chaabi)", "type": "affiche", "date": "", "source": "Chaabi Net, cours des devises (date non affichée)", "url": "https://bpnet.gbp.ma/Public/FinaServices/ExchangeRate", "rates": {"EUR": {"achat": 10.635, "vente": 11.287}, "USD": {"achat": 9.487, "vente": 10.068}}, "maj": "2026-10-20T10:00:00.000Z", "par": "Relevé automatique (Claude)"}};
 // ---------- Taux de change par banque ----------
 const FX_BANKS = [["bam", "Bank Al-Maghrib", "https://www.bkam.ma/Marches/Principaux-indicateurs/Marche-des-changes/Cours-de-change/Cours-de-reference"],
   ["attijari", "Attijariwafa bank", "https://attijarinet.attijariwafa.com/particulier/public/coursdevise"], ["bp", "Banque Populaire (Chaabi)", "https://bpnet.gbp.ma/Public/FinaServices/ExchangeRate"],
@@ -6776,6 +6874,398 @@ if (window.DPA_SERVEUR) {
     } catch (e) { location.replace("/connexion"); }
   })();
   $("logout").addEventListener("click", () => { srvApi("/api/deconnexion").catch(() => {}).finally(() => location.replace("/connexion")); });
+}
+
+// ================= V2 · DPA Finance 360° =================
+// ---------- Cockpit de la direction financière ----------
+const madDH = (x) => mad(x) + " DH";
+const v2InClaude = () => !!(window.claude && typeof window.claude.use === "function");
+async function v2Save(filename, data) {
+  if (v2InClaude()) {
+    let dl = null; try { dl = await window.claude.use("downloads"); } catch (e) {}
+    if (!dl) throw new Error("indisponible");
+    await dl.save({ filename, data }); return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+}
+// claude.ai bloque window.print : on propose alors une page HTML autonome, à ouvrir et imprimer.
+async function v2Print(innerHtml, title, msgEl) {
+  if (!v2InClaude()) { window.print(); return; }
+  const css = [...document.querySelectorAll("style")].map((x) => x.textContent).join("\n");
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}</style><style>body{padding:24px;background:#fff}.btn,button,.no-print{display:none!important}.print-only{display:block!important}</style></head><body><h1 style="font-size:1.4rem">${esc(title)}</h1><p class="muted">Édité le ${new Date().toLocaleString("fr-FR")} · DPA Finance 360°. Ouvrez ce fichier puis Fichier › Imprimer › Enregistrer en PDF.</p>${innerHtml}</body></html>`;
+  try { await v2Save(title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\- ]+/g, "").replace(/\s+/g, "_") + ".html", html); if (msgEl) msgEl.textContent = "Fichier prêt : ouvrez-le puis imprimez-le en PDF."; }
+  catch (e) { if (msgEl) msgEl.textContent = e && e.code === "declined" ? "Téléchargement annulé." : "L'impression n'est pas disponible dans cette vue : utilisez le fichier HTML ou la version serveur."; }
+}
+let ckInit = false, ckSolveCache = null;
+const CK_SEV = { ko: 0, warn: 1, ok: 2 };
+function ckSolve() {
+  if (!ckSolveCache) ckSolveCache = { price: crSolve("price", 0, 0.2), materials: -crSolve("materials", 0, -0.3), volume: crSolve("volume", 0, 0.4) };
+  return ckSolveCache;
+}
+function ckItem(sev, title, sub, page, btn = "Ouvrir") {
+  return `<div class="ck-item"><span class="sev ${sev}">${sev === "ko" ? "Urgent" : sev === "warn" ? "À suivre" : "OK"}</span><div><b>${title}</b>${sub ? `<span class="muted">${sub}</span>` : ""}</div>`
+    + (page ? `<button class="btn" type="button" data-go="${page}">${btn}</button>` : "<span></span>") + "</div>";
+}
+function ckDec(who, title, sub, page, btn = "Traiter") {
+  return `<div class="ck-item"><span class="ck-who">${who}</span><div><b>${title}</b>${sub ? `<span class="muted">${sub}</span>` : ""}</div>`
+    + (page ? `<button class="btn" type="button" data-go="${page}">${btn}</button>` : "<span></span>") + "</div>";
+}
+function ckLive() {
+  const sup = cpRows.filter((p) => p.type !== "vente");
+  const toSign = sup.filter((p) => ["attente", "partielle"].includes(STATES[p.id] || "attente"));
+  const altered = cpRows.filter((p) => STATES[p.id] === "alteree");
+  const late = trItems(0).filter((x) => x.late), lateAmt = 0 - late.filter((x) => x.mt < 0).reduce((s, x) => s + x.mt, 0) + 0;
+  const it30 = trItems(30), out30 = 0 - it30.filter((x) => x.mt < 0).reduce((s, x) => s + x.mt, 0) + 0, in30 = it30.filter((x) => x.mt > 0).reduce((s, x) => s + x.mt, 0);
+  const acc = Object.values(accounts), solde = acc.reduce((s, a) => s + (toMad(a) || 0), 0);
+  const steps = {}; erRows.forEach((o) => { const st = erStepOf(o); steps[st] = (steps[st] || 0) + 1; });
+  const bam = fxDocs.bam, fresh = fxFresh(bam);
+  return { toSign, altered, late, lateAmt, out30, in30, acc, solde, pos30: solde + in30 - out30, steps, bam, fresh };
+}
+async function initCockpit() {
+  if (!ckInit) {
+    ckInit = true; fillScen("ckScen", "B"); fillSelect("ckCase", caseNames, "1. Central");
+    ["ckScen", "ckCase"].forEach((id) => $(id).addEventListener("change", drawCockpit));
+    $("ckPrint").addEventListener("click", () => { logAudit("Cockpit imprimé"); v2Print(document.querySelector('section.page[data-page="cockpit"]').innerHTML, "Cockpit de la direction financière", $("ckPrintMsg")); });
+    $("ckSout").addEventListener("click", () => { show("soutenance"); window.scrollTo({ top: 0 }); });
+    $("app").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) { show(b.dataset.go); window.scrollTo({ top: 0 }); } });
+  }
+  $("ckDate").textContent = "DPA Finance 360° · " + new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  drawCockpit();
+  try { await connectStore(); await computeStates(); await watchFx(); await watchTreso(); await erLoad(); } catch (e) {}
+  if (current === "cockpit") drawCockpit();
+}
+function drawCockpit() {
+  const scen = $("ckScen").value || "B", cas = $("ckCase").value || "1. Central", r = run(S[scen], CASES[cas]), k = r.kpi, t = r.table, c = COLS();
+  const i32 = Y.indexOf(2032), minI = t.cash.indexOf(Math.min(...t.cash));
+  $("ckTiles").innerHTML = tile("Besoin de financement", fmt(k.need, 1) + " MDH", "CAPEX, BFR de démarrage, frais")
+    + tile("VAN du projet", fmt(k.npv, 1) + " MDH", "au WACC de " + pct(k.wacc), k.npv < 0 ? "ko" : "")
+    + tile("TRI des fonds propres", pct(k.triEq), "coût des fonds propres " + pct(k.ke), k.triEq < k.ke ? "ko" : "")
+    + tile("DSCR minimum", xx(k.dscrMin), k.dscrMin >= 1.2 ? "covenant 1,20x respecté" : "sous le covenant 1,20x", k.dscrMin < 1.2 ? "ko" : "")
+    + tile("Dette nette / EBITDA max", xx(k.levMax), k.levMax <= 3.5 ? "plafond 3,5x respecté" : "au-dessus du plafond 3,5x", k.levMax > 3.5 ? "ko" : "")
+    + tile("Trésorerie la plus basse", fmt(k.minCash, 1) + " MDH", "en " + t.year[minI], k.minCash < 0 ? "ko" : "")
+    + tile("CA 2032", fmt(k.ca32, 0) + " MDH", "EBITDA " + fmt(k.ebitda32, 0) + " MDH (" + pct(k.ebitda32 / k.ca32, 1) + ")")
+    + tile("Point mort 2032", fmt(k.breakeven, 0) + " MDH", pct(k.breakeven / k.ca32, 0) + " du CA 2032");
+  const liq = k.minCash >= 0, cov = k.dscrMin >= 1.2 && k.levMax <= 3.5, val = k.npv >= 0;
+  $("ckMsg").className = "verdict " + (liq && cov && val ? "ok" : liq && cov ? "warn" : "ko");
+  $("ckMsg").innerHTML = `<b>${esc(S[scen].name)} · ${esc(cas)} :</b> ` + (liq && cov && val ? "le projet crée de la valeur, la trésorerie reste positive et les covenants sont respectés."
+    : liq && cov ? `la liquidité et les covenants sont tenus, mais la VAN est négative (${fmt(k.npv, 1)} MDH) : sauver la trésorerie ne suffit pas à restaurer la rentabilité. Voir le plan de crise.`
+    : `${!liq ? `trésorerie négative (${fmt(k.minCash, 1)} MDH en ${t.year[minI]})` : ""}${!liq && !cov ? ", " : ""}${!cov ? "covenants bancaires rompus" : ""}${!val ? `, VAN ${fmt(k.npv, 1)} MDH` : ""}.`);
+
+  // ---- alertes ----
+  const L = ckLive(), A = [];
+  const s6 = run(S.B, CASES["6. Stress combiné"]).kpi, s7 = run(S.B, CASES["7. Combiné + mesures"]).kpi;
+  if (!liq) A.push(["ko", `Trésorerie négative dans la situation choisie : ${fmt(k.minCash, 1)} MDH en ${t.year[minI]}`, "Le besoin non financé doit être couvert avant le premier tirage.", "plan"]);
+  if (k.dscrMin < 1.2) A.push(["ko", `DSCR minimum ${xx(k.dscrMin)} sous le covenant de 1,20x`, "Risque d'exigibilité anticipée de la dette.", "stress"]);
+  if (k.levMax > 3.5) A.push(["ko", `Levier ${xx(k.levMax)} au-dessus du plafond de 3,5x`, "Covenant de levier rompu.", "stress"]);
+  if (s6.minCash < 0) A.push(["ko", `Stress combiné (CAPEX +20 % et 6 mois de retard) : trésorerie à ${fmt(s6.minCash, 1)} MDH`, "Le plan de crise doit être prêt et validé avant le lancement.", "crise"]);
+  if (s7.minCash >= 0 && s7.npv < 0) A.push(["warn", `Mesures de financement : liquidité sauvée (trésorerie min ${fmt(s7.minCash, 1)} MDH, DSCR ${xx(s7.dscrMin)}) mais VAN encore à ${fmt(s7.npv, 1)} MDH`, "Il faut ajouter un levier opérationnel : prix, matières ou volumes.", "crise"]);
+  if (k.dscrMin >= 1.2 && k.dscrMin < 1.35) A.push(["warn", `Marge faible sur le covenant DSCR : ${xx(k.dscrMin)} pour 1,20x exigé`, "Un choc modéré suffirait à le rompre.", "stress"]);
+  if (L.altered.length) A.push(["ko", `${L.altered.length} pièce(s) modifiée(s) après signature`, "Contrôle interne : à examiner immédiatement.", "ci"]);
+  if (L.late.length) A.push(["ko", `${L.late.length} facture(s) échue(s) non réglée(s)`, L.lateAmt ? `${madDH(L.lateAmt)} à payer aux fournisseurs.` : "", "treso"]);
+  if (L.acc.length && L.pos30 < 0) A.push(["ko", `Position de trésorerie à 30 jours négative : ${madDH(L.pos30)}`, "Mobiliser un découvert ou décaler des paiements.", "treso"]);
+  if (!L.acc.length) A.push(["warn", "Aucun compte bancaire saisi", "La trésorerie réelle n'est pas suivie : saisissez les soldes dans Trésorerie.", "treso"]);
+  if (L.fresh[0] !== "ok") A.push([L.fresh[0], `Cours de référence Bank Al-Maghrib : ${L.fresh[1].toLowerCase()}`, L.bam && L.bam.date ? `Dernier cours enregistré le ${L.bam.date}.` : "Aucun cours enregistré.", "fx"]);
+  if (agLast && agLast.glob < 70) A.push(["warn", `Audit de fiabilité : score ${agLast.glob}/100`, "Des contrôles automatiques signalent des anomalies.", "agent"]);
+  if (!A.some((a) => a[0] === "ko")) A.push(["ok", "Aucune alerte urgente", "Les indicateurs suivis sont dans les limites.", ""]);
+  A.sort((a, b) => CK_SEV[a[0]] - CK_SEV[b[0]]);
+  $("ckAlerts").innerHTML = A.map((a) => ckItem(...a)).join("");
+
+  // ---- décisions ----
+  const D = [];
+  if (L.toSign.length) D.push(["Superviseur", `Signer ${L.toSign.length} facture(s) fournisseur en attente`, "Une facture non signée ne peut pas être payée.", "compta"]);
+  if (L.late.length || L.out30) D.push(["Trésorier", `Programmer les paiements des 30 prochains jours (${madDH(L.out30)})`, L.late.length ? `${L.late.length} déjà en retard.` : "Échéancier fournisseurs.", "treso"]);
+  if (L.steps.commande) D.push(["Magasin", `Réceptionner ${L.steps.commande} commande(s) d'achat`, "La facture ne peut être comptabilisée qu'après réception.", "erp"]);
+  if (L.steps.recue) D.push(["Comptabilité", `Comptabiliser ${L.steps.recue} facture(s) reçue(s)`, "Rapprochement commande, réception, facture.", "erp"]);
+  if (s7.npv < 0) {
+    const sv = ckSolve(), lev = [];
+    if (isFinite(sv.price)) lev.push(`prix +${fmt(sv.price * 100, 1)} %`);
+    if (isFinite(sv.materials)) lev.push(`matières −${fmt(sv.materials * 100, 1)} %`);
+    if (isFinite(sv.volume)) lev.push(`volumes +${fmt(sv.volume * 100, 1)} %`);
+    D.push(["Direction générale", "Choisir le levier opérationnel du plan de crise", `Chacun seul ramène la VAN à zéro après les mesures de financement : ${lev.join(", ")}.`, "crise"]);
+  }
+  const kB = run(S.B, CASES["1. Central"]).kpi;
+  D.push(["Conseil d'administration", `Valider le montage B (besoin ${fmt(kB.need, 1)} MDH)`, `VAN ${fmt(kB.npv, 1)} MDH, TRI FP ${pct(kB.triEq)}, DSCR min ${xx(kB.dscrMin)}, sous réserve du plan de crise.`, "montage"]);
+  if (L.fresh[0] !== "ok") D.push(["Trésorier", "Mettre à jour les cours de change", "Les paiements en devises utilisent le cours de référence.", "fx"]);
+  if (!agLast) D.push(["Contrôleur", "Lancer l'audit de fiabilité des données", "L'agent IA vérifie le journal, les signatures et les hypothèses.", "agent", "Lancer"]);
+  $("ckDecisions").innerHTML = D.map((d) => ckDec(...d)).join("");
+
+  // ---- activité réelle ----
+  const nErp = erRows.length, paid = L.steps.payee || 0;
+  $("ckOps").innerHTML = tile("Solde des comptes", L.acc.length ? madDH(L.solde) : "—", L.acc.length ? `${L.acc.length} compte(s)` : "aucun compte saisi")
+    + tile("Position à 30 jours", L.acc.length ? madDH(L.pos30) : "—", `encaissements ${madDH(L.in30)} · décaissements ${madDH(L.out30)}`, L.acc.length && L.pos30 < 0 ? "ko" : "")
+    + tile("Pièces au journal", fmt(cpRows.length, 0), `${L.toSign.length} à signer`, L.toSign.length ? "warn" : "")
+    + tile("Commandes (mini-ERP)", fmt(nErp, 0), nErp ? `${paid} payée(s), ${nErp - paid} en cours` : "aucune commande")
+    + tile("Euro (Bank Al-Maghrib)", L.bam && fxRate("bam", "ref", "EUR") ? fmt(fxRate("bam", "ref", "EUR"), 4) + " DH" : "—", L.bam && L.bam.date ? "cours du " + L.bam.date : "", L.fresh[0] === "ko" ? "ko" : "")
+    + tile("Dollar (Bank Al-Maghrib)", L.bam && fxRate("bam", "ref", "USD") ? fmt(fxRate("bam", "ref", "USD"), 4) + " DH" : "—", L.fresh[1]);
+  $("ckOpsNote").textContent = cpDb ? "Données partagées entre tous les utilisateurs de la plateforme." : "Données de ce navigateur (sans base partagée, chaque poste a ses propres données).";
+
+  // ---- prévisions ----
+  const cc = (n) => run(S[scen], CASES[n]).table.cash;
+  plot("ckCash", [
+    { type: "scatter", x: Y, y: cc("1. Central"), name: "Central", line: { color: c.B, width: 3 } },
+    { type: "scatter", x: Y, y: cc("6. Stress combiné"), name: "Stress combiné", line: { color: c.ko, width: 2, dash: "dot" } },
+    { type: "scatter", x: Y, y: cc("7. Combiné + mesures"), name: "Stress + mesures", line: { color: c.warn, width: 2 } },
+    ...(["1. Central", "6. Stress combiné", "7. Combiné + mesures"].includes(cas) ? [] : [{ type: "scatter", x: Y, y: t.cash, name: cas, line: { color: c.A, width: 2 } }])],
+    { shapes: [hline(0, c.muted)], yaxis: { gridcolor: c.line, zerolinecolor: c.line, color: c.muted, ticksuffix: "" } });
+  const dsY = Y.filter((y, i) => y >= 2030 && t.service[i] > 0.01), ds = t.dscr.filter((v, i) => Y[i] >= 2030 && t.service[i] > 0.01);
+  plot("ckDscr", [{ type: "bar", x: dsY, y: ds, name: "DSCR", marker: { color: ds.map((v) => v < 1.2 ? c.ko : c.C) } }], { shapes: [hline(1.2, c.ko)], showlegend: false });
+  $("ckTabNote").textContent = `${S[scen].name} · ${cas}. Montants en MDH. Les covenants (DSCR ≥ 1,20x, dette nette / EBITDA ≤ 3,5x) sont testés à partir de 2030 : les ratios des années de construction et de démarrage sont en gris.`;
+  const rows = [["Kits vendus (milliers)", t.vol.map((v) => v / 1000), 0], ["Chiffre d'affaires", t.ca, 0], ["EBITDA", t.ebitda, 0], ["Marge d'EBITDA", t.margin, "%"], ["Résultat net", t.net, 0],
+    ["Flux de trésorerie disponible (FCFF)", t.fcff, 0], ["Service de la dette", t.service, 0], ["DSCR", t.dscr, "x"], ["Dette nette / EBITDA", t.lev, "x"], ["Trésorerie fin d'année", t.cash, 0]];
+  const cell = (v, u, i) => `<td class="n"${u === 0 && v < 0 ? ' style="color:var(--ko)"' : u === "x" && Y[i] < 2030 ? ' style="color:var(--muted)"' : u === "x" && v > 0 && ((v < 1.2 && i >= 0 && rowL === "DSCR") || (v > 3.5 && rowL !== "DSCR")) ? ' style="color:var(--ko)"' : ""}>${u === "%" ? pct(v, 1) : u === "x" ? (v > 0 && isFinite(v) ? xx(v) : "–") : fmt(v, 0)}</td>`;
+  let rowL = "";
+  $("ckTable").innerHTML = `<thead><tr><th class="wrap">MDH</th>${Y.map((y) => `<th>${y}</th>`).join("")}</tr></thead><tbody>`
+    + rows.map(([l, a, u]) => { rowL = l; return `<tr${l.startsWith("Trésorerie") ? ' class="hl"' : ""}><td class="wrap">${l}</td>${a.map((v, i) => u === "x" && t.service[i] < 0.01 && l === "DSCR" ? '<td class="n">–</td>' : cell(v, u, i)).join("")}</tr>`; }).join("") + "</tbody>";
+}
+
+// ---------- Mode soutenance ----------
+let soInit = false, soI = 0, soRun = false, soT0 = 0, soAcc = 0, soStepT0 = 0, soStepAcc = {}, soTick = null;
+function soData() {
+  const C1 = CASES["1. Central"], R = { A: run(S.A, C1), B: run(S.B, C1), C: run(S.C, C1) }, kB = R.B.kpi, tB = R.B.table;
+  const s6 = run(S.B, CASES["6. Stress combiné"]), s7 = run(S.B, CASES["7. Combiné + mesures"]);
+  const capex = tB.capexInit.reduce((a, b) => a + b, 0), i32 = Y.indexOf(2032), sv = ckSolve();
+  const cases = caseNames.map((n) => [n, run(n.includes("(C)") ? S.C : S.B, CASES[n]).kpi]);
+  return { R, kB, tB, s6, s7, capex, i32, sv, cases };
+}
+function soSteps() {
+  const d = soData(), k = d.kB, t = d.tB, c = COLS(), F = S.B;
+  return [
+    { t: "Le projet en une minute", min: 1, page: "projet",
+      msg: `Une usine de pièces plastiques automobiles à Tanger : ${fmt(t.vol[d.i32] / 1000, 0)} 000 kits par an en 2032, ${fmt(d.capex, 0)} MDH d'investissement initial, mise en service le 1er juillet 2028.`,
+      tiles: tile("Investissement initial", fmt(d.capex, 0) + " MDH", "machines, bâtiment, installations") + tile("CA 2032", fmt(k.ca32, 0) + " MDH", "année de croisière") + tile("EBITDA 2032", fmt(k.ebitda32, 0) + " MDH", pct(k.ebitda32 / k.ca32, 1) + " de marge") + tile("Emplois", fmt(HEADCOUNT[d.i32], 0), "salariés en 2032"),
+      chart: (id) => plot(id, [{ type: "bar", x: Y, y: t.ca, name: "Chiffre d'affaires", marker: { color: c.B } }, { type: "scatter", x: Y, y: t.ebitda, name: "EBITDA", line: { color: c.A, width: 3 } }], {}),
+      say: ["DPA veut une deuxième usine pour suivre la demande des constructeurs installés à Tanger Med.", "La question n'est pas seulement « le projet est-il rentable ? » mais « comment le financer sans perdre le contrôle et sans risque de défaut ? ».", "Tous les chiffres que je vais montrer sont recalculés en direct par le moteur de la plateforme, qui reprend le modèle Excel."],
+      q: "Pourquoi Tanger et pas une extension de l'usine actuelle ?", a: "La proximité des constructeurs (juste-à-temps), la zone d'accélération industrielle (fiscalité, foncier) et la capacité : l'usine actuelle est saturée. Le terrain et les aides sont détaillés dans le guide de l'investisseur." },
+    { t: "Le besoin et le montage retenu", min: 2, page: "montage",
+      msg: `Il faut financer ${fmt(k.need, 1)} MDH alors que la maison mère ne peut apporter que ${fmt(T2.EQ_CAP, 0)} MDH : le montage B combine fonds propres, dette bancaire et crédit-bail.`,
+      tiles: tile("Besoin de financement", fmt(k.need, 1) + " MDH", "CAPEX, BFR, frais, intérêts intercalaires") + tile("Fonds propres", fmt(F.equity, 0) + " MDH", "maison mère") + tile("Dette bancaire", fmt(F.debt, 0) + " MDH", "taux " + pct(F.debt_rate)) + tile("Crédit-bail", fmt(F.lease, 0) + " MDH", "machines, taux " + pct(F.lease_rate)),
+      table: `<table><thead><tr><th class="wrap">Montage</th><th>VAN (MDH)</th><th>TRI FP</th><th>DSCR min</th><th>Levier max</th><th>Trésorerie min</th></tr></thead><tbody>${"ABC".split("").map((x) => { const q = d.R[x].kpi; return `<tr${x === "B" ? ' class="hl"' : ""}><td class="wrap"><b>${esc(S[x].name)}</b></td><td class="n">${fmt(q.npv, 1)}</td><td class="n">${pct(q.triEq)}</td><td class="n">${xx(q.dscrMin)}</td><td class="n">${xx(q.levMax)}</td><td class="n">${fmt(q.minCash, 1)}</td></tr>`; }).join("")}</tbody></table>`,
+      say: ["Le montage A demande trop de fonds propres : la maison mère serait diluée.", "Le montage C dépend d'une prime à l'investissement qui n'est pas acquise.", `Le montage B respecte le plafond de fonds propres, garde un DSCR minimum de ${xx(k.dscrMin)} et le crédit-bail allège la dette au bilan.`],
+      q: "Pourquoi le crédit-bail plutôt que davantage de dette ?", a: "La banque plafonne la dette à 540 MDH. Le crédit-bail est garanti par les machines elles-mêmes : il finance le matériel sans consommer la capacité d'endettement, au prix d'un taux un peu plus élevé." },
+    { t: "La rentabilité", min: 1.5, page: "dash",
+      msg: `Le projet crée ${fmt(k.npv, 1)} MDH de valeur : son TRI (${pct(k.tri)}) dépasse le coût du capital (${pct(k.wacc)}) et les actionnaires obtiennent ${pct(k.triEq)} pour ${pct(k.ke)} exigés.`,
+      tiles: tile("VAN du projet", fmt(k.npv, 1) + " MDH", "au WACC") + tile("TRI du projet", pct(k.tri), "WACC " + pct(k.wacc)) + tile("TRI des fonds propres", pct(k.triEq), "coût des FP " + pct(k.ke)) + tile("Point mort 2032", fmt(k.breakeven, 0) + " MDH", pct(k.breakeven / k.ca32, 0) + " du CA"),
+      chart: (id) => plot(id, [{ type: "bar", x: Y, y: t.fcff, name: "Flux de trésorerie disponible", marker: { color: t.fcff.map((v) => v < 0 ? c.ko : c.C) } }], { showlegend: false }),
+      say: ["La VAN est calculée sur les flux disponibles pour tous les financeurs, actualisés au WACC, avec une valeur terminale.", "Les flux sont négatifs pendant la construction (2027-2028), puis positifs dès la montée en cadence.", "La marge de sécurité est réelle mais pas énorme : c'est pourquoi les stress tests comptent autant."],
+      q: "Comment avez-vous calculé le WACC ?", a: `Coût des fonds propres par le MEDAF (taux sans risque, bêta désendetté réendetté, prime de marché) : ${pct(k.ke)}. Coût de la dette après impôt. Pondération selon la structure cible du montage B. Le détail est dans « Méthode & formules ».` },
+    { t: "La solvabilité et les covenants", min: 1.5, page: "plan",
+      msg: `Chaque année, le cash disponible couvre au moins ${xx(k.dscrMin)} fois le service de la dette (covenant 1,20x), et la dette nette ne dépasse jamais ${xx(k.levMax)} l'EBITDA (plafond 3,5x).`,
+      tiles: tile("DSCR minimum", xx(k.dscrMin), "covenant 1,20x") + tile("DSCR moyen", xx(k.dscrAvg), "sur la durée du crédit") + tile("Levier maximum", xx(k.levMax), "plafond 3,5x") + tile("Trésorerie minimale", fmt(k.minCash, 1) + " MDH", "jamais négative"),
+      chart: (id) => { const yy = Y.filter((y, i) => y >= 2030 && t.service[i] > 0.01), v = t.dscr.filter((x, i) => Y[i] >= 2030 && t.service[i] > 0.01); plot(id, [{ type: "bar", x: yy, y: v, name: "DSCR", marker: { color: v.map((x) => x < 1.2 ? c.ko : c.C) } }], { shapes: [hline(1.2, c.ko)], showlegend: false }); },
+      say: ["Le DSCR, c'est le flux disponible pour le service de la dette divisé par ce service (intérêts et capital).", "Le différé de remboursement de 3 ans évite de rembourser pendant la montée en cadence : c'est ce qui protège le DSCR au début.", "Le plan de financement est équilibré chaque année : ressources moins emplois égale variation de trésorerie."],
+      q: "Que se passe-t-il si le covenant est rompu ?", a: "La banque peut exiger le remboursement anticipé. En pratique, on négocie une dérogation (waiver), un rééchelonnement ou un apport complémentaire : ce sont exactement les mesures du plan de crise." },
+    { t: "Les risques", min: 2, page: "stress",
+      msg: `Le projet résiste aux chocs modérés, mais un dépassement de CAPEX de 20 % combiné à 6 mois de retard fait tomber la VAN à ${fmt(d.s6.kpi.npv, 1)} MDH et la trésorerie à ${fmt(d.s6.kpi.minCash, 1)} MDH.`,
+      chart: (id) => plot(id, [{ type: "bar", orientation: "h", y: d.cases.map((x) => x[0]), x: d.cases.map((x) => x[1].npv), marker: { color: d.cases.map((x) => x[1].npv < 0 ? c.ko : c.C) }, text: d.cases.map((x) => fmt(x[1].npv, 1)), textposition: "outside", cliponaxis: false }], { margin: { l: 170, r: 50, t: 10, b: 40 }, yaxis: { autorange: "reversed", color: c.muted }, showlegend: false, hovermode: "closest" }),
+      table: `<table><thead><tr><th class="wrap">Situation</th><th>VAN</th><th>DSCR min</th><th>Trésorerie min</th></tr></thead><tbody>${d.cases.map(([n, q]) => `<tr><td class="wrap">${esc(n)}</td><td class="n"${q.npv < 0 ? ' style="color:var(--ko)"' : ""}>${fmt(q.npv, 1)}</td><td class="n"${q.dscrMin < 1.2 ? ' style="color:var(--ko)"' : ""}>${xx(q.dscrMin)}</td><td class="n"${q.minCash < 0 ? ' style="color:var(--ko)"' : ""}>${fmt(q.minCash, 1)}</td></tr>`).join("")}</tbody></table>`,
+      say: ["Chaque choc est appliqué au même business plan pour isoler son effet.", "Le retard est le risque le plus coûteux : on paie l'usine sans encaisser de ventes.", "La simulation de Monte-Carlo donne la probabilité de ces situations : c'est dans « Monte-Carlo »."],
+      q: "Pourquoi 20 % de dépassement de CAPEX ?", a: "C'est l'ordre de grandeur observé sur les projets industriels comparables, et c'est le seuil que les banques demandent de tester. Le seuil de rupture exact de chaque variable est calculé dans « Sensibilités & stress »." },
+    { t: "Le plan de crise", min: 2.5, page: "crise",
+      msg: `Les mesures de financement sauvent la liquidité (trésorerie minimale ${fmt(d.s7.kpi.minCash, 1)} MDH, DSCR ${xx(d.s7.kpi.dscrMin)}) mais pas la rentabilité : la VAN reste à ${fmt(d.s7.kpi.npv, 1)} MDH. Sauver la trésorerie ne suffit pas à restaurer la valeur.`,
+      tiles: tile("Stress combiné", fmt(d.s6.kpi.npv, 1) + " MDH", "VAN · trésorerie min " + fmt(d.s6.kpi.minCash, 1), "ko") + tile("Après mesures de financement", fmt(d.s7.kpi.npv, 1) + " MDH", "VAN · trésorerie min " + fmt(d.s7.kpi.minCash, 1), d.s7.kpi.npv < 0 ? "ko" : "")
+        + tile("Prix de vente", isFinite(d.sv.price) ? "+" + fmt(d.sv.price * 100, 1) + " %" : "—", "seul, ramène la VAN à 0") + tile("Coût des matières", isFinite(d.sv.materials) ? "−" + fmt(d.sv.materials * 100, 1) + " %" : "—", "seul, ramène la VAN à 0"),
+      chart: (id) => plot(id, [{ type: "scatter", x: Y, y: t.cash, name: "Central", line: { color: c.B, width: 3 } }, { type: "scatter", x: Y, y: d.s6.table.cash, name: "Stress combiné", line: { color: c.ko, width: 2, dash: "dot" } }, { type: "scatter", x: Y, y: d.s7.table.cash, name: "Stress + mesures", line: { color: c.warn, width: 2 } }], { shapes: [hline(0, c.muted)] }),
+      say: ["Étape 1 : le choc vide la trésorerie et rompt les covenants.", "Étape 2 : apport de 90 MDH, ligne de crédit de secours de 70 MDH, report de 25 MDH de CAPEX, 2 semestres de différé en plus : la trésorerie redevient positive et les covenants sont tenus.", "Mais la VAN ne mesure pas le financement : elle mesure ce que l'usine rapporte. Un apport protège la caisse, il ne rend pas l'usine plus rentable.", `Pour restaurer la valeur, il faut un levier opérationnel : renégocier le prix d'environ ${isFinite(d.sv.price) ? fmt(d.sv.price * 100, 1) : "—"} %, ou baisser les matières de ${isFinite(d.sv.materials) ? fmt(d.sv.materials * 100, 1) : "—"} %, ou gagner ${isFinite(d.sv.volume) ? fmt(d.sv.volume * 100, 1) : "—"} % de volumes.`],
+      q: "Si la VAN reste négative, faut-il abandonner le projet ?", a: "Non, si l'on agit avant : une clause d'indexation du prix sur les matières dans les contrats clients et un contrat de construction clé en main avec pénalités de retard réduisent la probabilité de ce scénario. La décision dépend de sa probabilité, mesurée par Monte-Carlo." },
+    { t: "Le pilotage au quotidien", min: 1.5, page: "erp",
+      msg: "La plateforme ne s'arrête pas au business plan : elle simule le département financier qui pilotera l'usine, de la commande au paiement, avec séparation des tâches et contrôle interne.",
+      tiles: (() => { const L = ckLive(); return tile("Pièces au journal", fmt(cpRows.length, 0), `${L.toSign.length} à signer`) + tile("Commandes (mini-ERP)", fmt(erRows.length, 0), `${L.steps.payee || 0} payée(s)`) + tile("Comptes bancaires", fmt(L.acc.length, 0), L.acc.length ? madDH(L.solde) : "aucun") + tile("Rubriques", fmt(PAGES.length, 0), "pages de la plateforme"); })(),
+      say: ["Circuit achats : commande, réception, facture, validation, paiement. La personne qui commande ne peut pas réceptionner, celle qui comptabilise ne peut pas payer.", "Le paiement débite réellement le compte bancaire et ne peut pas être fait deux fois.", "Le serveur sécurisé vérifie les mots de passe côté serveur et applique les droits par rôle : le jury peut consulter sans rien modifier.", "Le cockpit rassemble les alertes et les décisions à prendre."],
+      q: "Qu'est-ce qui empêche une fraude au paiement ?", a: "Trois verrous : la séparation des tâches est bloquante, une facture fournisseur doit être signée électroniquement avant paiement (toute modification après signature est détectée par empreinte), et chaque action est inscrite au journal d'audit, qui ne peut pas être modifié." },
+    { t: "Recommandation et décision", min: 1, page: "cockpit",
+      msg: `Je recommande le montage B (${fmt(k.need, 1)} MDH, VAN ${fmt(k.npv, 1)} MDH, TRI des fonds propres ${pct(k.triEq)}, DSCR minimum ${xx(k.dscrMin)}), à condition d'avoir sécurisé le plan de crise avant le premier tirage.`,
+      list: ["Contrat de construction clé en main avec pénalités de retard.", "Clause d'indexation du prix de vente sur le coût des matières dans les contrats clients.", "Ligne de crédit de secours (stand-by) négociée dès la signature.", "Engagement de la maison mère pour un apport complémentaire en cas de stress.", "Suivi trimestriel des covenants depuis le cockpit."],
+      say: ["Le projet est rentable dans le cas central et finançable sans dilution.", "Il reste vulnérable à un choc combiné : le plan de crise est la condition de la décision, pas une annexe.", "Merci, je suis prête pour vos questions."],
+      q: "Quelle est la limite principale de votre modèle ?", a: "Les volumes dépendent de contrats clients qui ne sont pas encore signés, et les paramètres fiscaux (IS, cotisation minimale, exonérations) doivent être confirmés par un conseiller. Le rapprochement avec le modèle Excel permet de vérifier la cohérence des deux outils." },
+  ];
+}
+const soFmt = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+function soElapsed() { return soAcc + (soRun ? Date.now() - soT0 : 0); }
+function soStepElapsed() { return (soStepAcc[soI] || 0) + (soRun ? Date.now() - soStepT0 : 0); }
+function soClock() {
+  const st = soSteps.cache || soSteps(), s = st[soI], tot = soElapsed(), stp = soStepElapsed();
+  const planned = st.slice(0, soI + 1).reduce((a, x) => a + x.min, 0) * 60000;
+  $("soStep").textContent = soFmt(stp); $("soStep").classList.toggle("late", stp > s.min * 60000);
+  $("soTotal").textContent = soFmt(tot); $("soTotal").classList.toggle("late", tot > 15 * 60000 || tot > planned + 30000);
+  $("soProg").style.width = Math.min(100, tot / (15 * 60000) * 100) + "%";
+}
+function soCardHtml(s, i, n, chartId) {
+  return `<span class="eyebrow">Étape ${i + 1} sur ${n} · ${fmt(s.min, s.min % 1 ? 1 : 0)} min prévue${s.min >= 2 ? "s" : ""}</span><h2 style="margin:6px 0 10px">${esc(s.t)}</h2>
+    <p class="so-msg">${esc(s.msg)}</p>${s.tiles ? `<div class="tiles" style="margin-top:14px">${s.tiles}</div>` : ""}
+    ${s.chart ? `<div class="chart" id="${chartId}" style="margin-top:12px"></div>` : ""}${s.table ? `<div class="tablewrap" style="margin-top:12px">${s.table}</div>` : ""}
+    ${s.list ? `<ul class="so-say" style="margin-top:12px">${s.list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    <div class="grid2" style="margin-top:14px"><div><h3>Ce que je dis</h3><ul class="so-say">${s.say.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="so-q"><span class="eyebrow">Question probable du jury</span><p style="margin:6px 0"><b>${esc(s.q)}</b></p><details><summary>Réponse préparée</summary><p style="margin:8px 0 0">${esc(s.a)}</p></details></div></div>`;
+}
+function drawSoutenance() {
+  const st = soSteps.cache = soSteps(), s = st[soI];
+  $("soNum").textContent = `${soI + 1} / ${st.length}`;
+  $("soSteps").innerHTML = st.map((x, i) => `<button type="button" data-so="${i}"${i === soI ? ' aria-current="step"' : ""}${soStepAcc[i] ? ' class="done"' : ""}>${i + 1}. ${esc(x.t)}</button>`).join("");
+  $("soCard").innerHTML = soCardHtml(s, soI, st.length, "soChart") + `<p style="margin:14px 0 0"><button class="btn" type="button" data-go="${s.page}">Ouvrir la page détaillée</button></p>`;
+  if (s.chart) s.chart("soChart");
+  $("soPrev").disabled = soI === 0; $("soNext").disabled = soI === st.length - 1;
+  soClock();
+}
+function soGoto(i) {
+  const st = soSteps.cache || soSteps(); i = Math.max(0, Math.min(st.length - 1, i)); if (i === soI) return;
+  if (soRun) { soStepAcc[soI] = (soStepAcc[soI] || 0) + Date.now() - soStepT0; soStepT0 = Date.now(); }
+  soI = i; drawSoutenance();
+}
+function soToggle() {
+  if (soRun) { soAcc += Date.now() - soT0; soStepAcc[soI] = (soStepAcc[soI] || 0) + Date.now() - soStepT0; soRun = false; clearInterval(soTick); $("soGo").textContent = "Reprendre"; }
+  else { soT0 = soStepT0 = Date.now(); soRun = true; soTick = setInterval(soClock, 500); $("soGo").textContent = "Pause"; if (!soAcc) logAudit("Mode soutenance démarré"); }
+  soClock();
+}
+function initSoutenance() {
+  if (!soInit) {
+    soInit = true;
+    $("soPrev").addEventListener("click", () => soGoto(soI - 1)); $("soNext").addEventListener("click", () => soGoto(soI + 1));
+    $("soSteps").addEventListener("click", (e) => { const b = e.target.closest("[data-so]"); if (b) soGoto(+b.dataset.so); });
+    $("soGo").addEventListener("click", soToggle);
+    $("soReset").addEventListener("click", () => { if (soRun) soToggle(); soAcc = 0; soStepAcc = {}; soI = 0; $("soGo").textContent = "Démarrer"; drawSoutenance(); });
+    $("soFull").addEventListener("click", () => { const el = document.querySelector('section.page[data-page="soutenance"]'); if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); });
+    $("soPrint").addEventListener("click", () => {
+      const st = soSteps();
+      $("soPrintAll").innerHTML = `<h1>DPA Finance 360° · support de soutenance</h1>` + st.map((s, i) => `<div class="panel" style="break-after:page">${soCardHtml(s, i, st.length, "soPr" + i)}</div>`).join("");
+      st.forEach((s, i) => s.chart && s.chart("soPr" + i));
+      if (v2InClaude()) { setTimeout(() => v2Print($("soPrintAll").innerHTML, "Support de soutenance DPA Finance 360", $("soPrintMsg")), 400); return; }
+      $("soCard").classList.add("no-print"); setTimeout(() => { window.print(); $("soCard").classList.remove("no-print"); }, 400);
+    });
+    addEventListener("keydown", (e) => {
+      if (current !== "soutenance" || /INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || "")) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); soGoto(soI + 1); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); soGoto(soI - 1); }
+      else if (e.key === " ") { e.preventDefault(); soToggle(); }
+    });
+  }
+  drawSoutenance();
+}
+
+// ---------- Rapprochement modèle Excel ↔ plateforme ----------
+let rpxInit = false, rpxLast = null;
+function rpxInd() {
+  const C1 = CASES["1. Central"], B = run(S.B, C1).kpi, A = run(S.A, C1).kpi, C = run(S.C, C1).kpi;
+  const s6 = run(S.B, CASES["6. Stress combiné"]).kpi, s7 = run(S.B, CASES["7. Combiné + mesures"]).kpi;
+  return [
+    ["B.besoin", "Besoin de financement (B)", B.need, "MDH", [/besoin\s+(de\s+)?financement/i, /besoin\s+total/i]],
+    ["B.van", "VAN du projet (B)", B.npv, "MDH", [/^\s*VAN\b/i, /\bNPV\b/i, /valeur\s+actuelle\s+nette/i]],
+    ["B.tri", "TRI du projet (B)", B.tri, "%", [/TRI\s+(du\s+)?projet/i, /project\s+IRR/i]],
+    ["B.triFP", "TRI des fonds propres (B)", B.triEq, "%", [/TRI\s+(des\s+)?(fonds\s+propres|FP|actionnaires?)/i, /equity\s+IRR/i]],
+    ["B.dscrMin", "DSCR minimum (B)", B.dscrMin, "x", [/DSCR\s+min/i, /minimum\s+DSCR/i]],
+    ["B.dscrMoy", "DSCR moyen (B)", B.dscrAvg, "x", [/DSCR\s+moy/i, /average\s+DSCR/i]],
+    ["B.levierMax", "Dette nette / EBITDA maximum (B)", B.levMax, "x", [/dette\s+nette\s*\/\s*EBITDA/i, /levier\s+max/i]],
+    ["B.tresoMin", "Trésorerie minimale (B)", B.minCash, "MDH", [/tr[ée]sorerie\s+min/i, /minimum\s+cash/i]],
+    ["B.wacc", "WACC (B)", B.wacc, "%", [/\bWACC\b/i, /\bCMPC\b/i, /co[uû]t\s+moyen\s+pond/i]],
+    ["B.ke", "Coût des fonds propres (B)", B.ke, "%", [/co[uû]t\s+des\s+fonds\s+propres/i, /\bKe\b/]],
+    ["B.ca2032", "Chiffre d'affaires 2032 (B)", B.ca32, "MDH", [/\bCA\s*2032/i, /chiffre\s+d.affaires\s+2032/i]],
+    ["B.ebitda2032", "EBITDA 2032 (B)", B.ebitda32, "MDH", [/\b(EBITDA|EBE)\s*2032/i]],
+    ["B.pointMort2032", "Point mort 2032, en CA (B)", B.breakeven, "MDH", [/point\s+mort/i, /seuil\s+de\s+rentabilit/i]],
+    ["A.van", "VAN du projet (A)", A.npv, "MDH"], ["A.triFP", "TRI des fonds propres (A)", A.triEq, "%"], ["A.dscrMin", "DSCR minimum (A)", A.dscrMin, "x"],
+    ["C.van", "VAN du projet (C)", C.npv, "MDH"], ["C.triFP", "TRI des fonds propres (C)", C.triEq, "%"], ["C.dscrMin", "DSCR minimum (C)", C.dscrMin, "x"],
+    ["B.stress.van", "VAN, stress combiné (B)", s6.npv, "MDH"], ["B.stress.tresoMin", "Trésorerie minimale, stress combiné (B)", s6.minCash, "MDH"],
+    ["B.mesures.van", "VAN, stress + mesures (B)", s7.npv, "MDH"], ["B.mesures.tresoMin", "Trésorerie minimale, stress + mesures (B)", s7.minCash, "MDH"], ["B.mesures.dscrMin", "DSCR minimum, stress + mesures (B)", s7.dscrMin, "x"],
+  ];
+}
+function rpxLoadLib() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => (window.XLSX ? ok(window.XLSX) : ko(new Error("xlsx"))); sc.onerror = () => ko(new Error("xlsx")); document.head.appendChild(sc); });
+}
+function rpxNum(v) {
+  if (typeof v === "number") return isFinite(v) ? v : null;
+  if (typeof v !== "string") return null;
+  const m = v.replace(/\s|\u00a0|\u202f/g, "").replace(/MDH|DH|MAD|x$/i, "").match(/^(-?[\d.,]+)(%?)$/); if (!m) return null;
+  let s = m[1]; if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(",", ".");
+  const n = parseFloat(s); return isFinite(n) ? (m[2] ? n / 100 : n) : null;
+}
+function rpxCsvRows(text) {
+  const sep = (text.split("\n")[0].match(/;/g) || []).length >= (text.split("\n")[0].match(/,/g) || []).length ? ";" : ",";
+  return text.split(/\r?\n/).map((l) => l.split(sep).map((x) => x.replace(/^"|"$/g, "").trim()));
+}
+async function rpxSheets(file) {
+  if (/\.csv$/i.test(file.name)) return [{ name: file.name, rows: rpxCsvRows(await file.text()) }];
+  const X = await rpxLoadLib(), wb = X.read(await file.arrayBuffer(), { type: "array" });
+  return wb.SheetNames.map((n) => ({ name: n, rows: X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }) }));
+}
+const rpxAddr = (r, c) => { let s = "", n = c + 1; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s + (r + 1); };
+function rpxFind(sheets, test) {
+  const order = sheets.slice().sort((a, b) => (/synth|indic|kpi|r[ée]sultat|dashboard|tableau/i.test(b.name) ? 1 : 0) - (/synth|indic|kpi|r[ée]sultat|dashboard|tableau/i.test(a.name) ? 1 : 0));
+  for (const sh of order) for (let r = 0; r < sh.rows.length; r++) { const row = sh.rows[r] || [];
+    for (let c = 0; c < row.length; c++) { const v = row[c]; if (typeof v !== "string" || !test(v.trim())) continue;
+      for (let j = c + 1; j < Math.min(row.length, c + 8); j++) { const n = rpxNum(row[j]); if (n != null) return { v: n, where: `${sh.name}!${rpxAddr(r, j)}`, label: v.trim() }; }
+      const below = sh.rows[r + 1] && rpxNum(sh.rows[r + 1][c]); if (below != null) return { v: below, where: `${sh.name}!${rpxAddr(r + 1, c)}`, label: v.trim() };
+    } }
+  return null;
+}
+function rpxCompare(sheets) {
+  return rpxInd().map(([code, lab, pv, u, rx]) => {
+    let f = rpxFind(sheets, (s) => s === code), how = "code";
+    if (!f && rx) { for (const re of rx) { f = rpxFind(sheets, (s) => s.length < 80 && re.test(s)); if (f) break; } how = "libellé"; }
+    if (!f) return { code, lab, pv, u, st: "absent" };
+    let ev = f.v; if (u === "%" && Math.abs(ev) > 1.5) ev = ev / 100;
+    const diff = ev - pv, ok = u === "%" ? Math.abs(diff) <= 0.0005 : u === "x" ? Math.abs(diff) <= 0.01 : Math.abs(diff) <= Math.max(0.5, Math.abs(pv) * 0.005);
+    return { code, lab, pv, u, ev, diff, where: f.where, label: f.label, how, st: ok ? "ok" : "ecart" };
+  });
+}
+const rpxVal = (v, u) => (v == null ? "—" : u === "%" ? pct(v) : u === "x" ? xx(v) : fmt(v, 1) + " MDH");
+const rpxDiff = (v, u) => (v == null ? "—" : Math.abs(v) < (u === "MDH" ? 0.05 : u === "%" ? 0.00005 : 0.005) ? "0" : u === "%" ? (v >= 0 ? "+" : "") + fmt(v * 100, 2) + " pt" : u === "x" ? (v >= 0 ? "+" : "") + fmt(v, 2) + "x" : (v >= 0 ? "+" : "") + fmt(v, 1) + " MDH");
+function drawRappro() {
+  const R = rpxLast;
+  if (!R) { $("rpxTiles").innerHTML = ""; $("rpxTable").innerHTML = `<thead><tr><th>Code</th><th class="wrap">Indicateur</th><th>Plateforme</th></tr></thead><tbody>${rpxInd().map(([c, l, v, u]) => `<tr><td><code>${c}</code></td><td class="wrap">${esc(l)}</td><td class="n">${rpxVal(v, u)}</td></tr>`).join("")}</tbody>`; return; }
+  const n = (s) => R.rows.filter((x) => x.st === s).length;
+  $("rpxTiles").innerHTML = tile("Indicateurs conformes", `${n("ok")} / ${R.rows.length}`, "dans la tolérance", n("ok") === R.rows.length ? "" : "")
+    + tile("Écarts", fmt(n("ecart"), 0), "à expliquer", n("ecart") ? "ko" : "") + tile("Non trouvés", fmt(n("absent"), 0), "ajoutez le code dans le classeur", n("absent") ? "warn" : "")
+    + tile("Fichier", esc(R.file), R.at);
+  $("rpxNote").textContent = n("ecart") ? "Un écart vient soit d'une hypothèse différente (taux, prix, calendrier), soit d'une formule. Commencez par l'indicateur le plus en amont (besoin de financement, CA, EBITDA) : les autres en découlent." : "Tolérances : 0,5 MDH ou 0,5 % pour les montants, 0,05 point pour les taux, 0,01x pour les ratios.";
+  const pill = { ok: '<span class="pill ok">Conforme</span>', ecart: '<span class="pill ko">Écart</span>', absent: '<span class="pill warn">Non trouvé</span>' };
+  $("rpxTable").innerHTML = `<thead><tr><th>Code</th><th class="wrap">Indicateur</th><th>Plateforme</th><th>Excel</th><th>Écart</th><th class="wrap">Cellule retenue</th><th>Statut</th></tr></thead><tbody>`
+    + R.rows.sort((a, b) => ({ ecart: 0, absent: 2, ok: 1 }[a.st] - { ecart: 0, absent: 2, ok: 1 }[b.st])).map((x) => `<tr><td><code>${x.code}</code></td><td class="wrap">${esc(x.lab)}</td><td class="n">${rpxVal(x.pv, x.u)}</td><td class="n">${rpxVal(x.ev, x.u)}</td><td class="n"${x.st === "ecart" ? ' style="color:var(--ko)"' : ""}>${rpxDiff(x.diff, x.u)}</td>`
+      + `<td class="wrap">${x.where ? `${esc(x.where)}<br><span class="muted" style="font-size:.8rem">${x.how === "code" ? "par code" : "par libellé : « " + esc(x.label.slice(0, 50)) + " »"}</span>` : "—"}</td><td>${pill[x.st]}</td></tr>`).join("") + "</tbody>";
+}
+async function rpxImport(file) {
+  if (!file) return;
+  $("rpxNote").textContent = "Lecture du fichier…";
+  try {
+    const sheets = await rpxSheets(file), rows = rpxCompare(sheets);
+    rpxLast = { file: file.name, at: new Date().toLocaleString("fr-FR"), rows };
+    const ok = rows.filter((x) => x.st === "ok").length, ec = rows.filter((x) => x.st === "ecart").length;
+    logAudit("Rapprochement modèle Excel", `${file.name} : ${ok} conforme(s), ${ec} écart(s) sur ${rows.length}`);
+    drawRappro();
+  } catch (e) { $("rpxNote").textContent = e && e.message === "xlsx" ? "La bibliothèque de lecture Excel n'a pas pu se charger (connexion Internet ?). Enregistrez le modèle en .csv et réessayez." : "Le fichier n'a pas pu être lu : vérifiez qu'il s'agit d'un classeur Excel ou d'un CSV."; }
+}
+async function rpxExport() {
+  const ind = rpxInd(), C1 = CASES["1. Central"], t = run(S.B, C1).table;
+  const annual = [["Année", ...Y], ["Kits vendus", ...t.vol], ["Chiffre d'affaires (MDH)", ...t.ca], ["EBITDA (MDH)", ...t.ebitda], ["Résultat net (MDH)", ...t.net], ["FCFF (MDH)", ...t.fcff],
+    ["CFADS (MDH)", ...t.cfads], ["Service de la dette (MDH)", ...t.service], ["DSCR", ...t.dscr.map((v, i) => (t.service[i] > 0.01 ? v : null))], ["Dette nette / EBITDA", ...t.lev], ["Trésorerie fin d'année (MDH)", ...t.cash]];
+  const kpis = [["Code", "Indicateur", "Valeur", "Unité"], ...ind.map(([c, l, v, u]) => [c, l, v, u === "%" ? "taux (0,1 = 10 %)" : u])];
+  const info = [["DPA Finance 360° · classeur de référence de la plateforme"], ["Généré le " + new Date().toLocaleString("fr-FR")], [""], ["Feuille Indicateurs : un code par indicateur. Recopiez le code dans une cellule de votre modèle Excel, à gauche de la cellule qui contient la valeur, puis importez le modèle dans la page Rapprochement Excel."],
+    ["Feuille Annuel_B_central : le business plan du montage B, cas central, année par année."], ["Les taux sont exprimés en fraction (0,1687 = 16,87 %)."]];
+  try {
+    const X = await rpxLoadLib(), wb = X.utils.book_new();
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(info), "Lisez-moi");
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(kpis), "Indicateurs");
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(annual), "Annuel_B_central");
+    await v2Save("DPA_Finance360_reference.xlsx", new Blob([X.write(wb, { bookType: "xlsx", type: "array" })]));
+    $("rpxExpMsg").textContent = "Classeur téléchargé.";
+  } catch (e) {
+    if (e && e.code === "declined") { $("rpxExpMsg").textContent = "Téléchargement annulé."; return; }
+    if (e && e.message !== "xlsx") { $("rpxExpMsg").textContent = "Le téléchargement n'est pas disponible dans cette vue."; return; }
+    const csv = kpis.map((r) => r.map((x) => (typeof x === "number" ? String(x).replace(".", ",") : `"${String(x).replace(/"/g, "'")}"`)).join(";")).join("\n");
+    try { await v2Save("DPA_Finance360_indicateurs.csv", new Blob(["\ufeff" + csv])); $("rpxExpMsg").textContent = "Bibliothèque Excel indisponible : les indicateurs ont été téléchargés en CSV."; }
+    catch (e2) { $("rpxExpMsg").textContent = "Le téléchargement n'est pas disponible dans cette vue."; }
+  }
+  logAudit("Classeur de référence exporté");
+}
+function initRappro() {
+  if (!rpxInit) {
+    rpxInit = true;
+    $("rpxExport").addEventListener("click", rpxExport);
+    $("rpxFile").addEventListener("change", (e) => { rpxImport(e.target.files[0]); e.target.value = ""; });
+    const dz = $("rpxDrop");
+    ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("over"); }));
+    ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("over"); }));
+    dz.addEventListener("drop", (e) => rpxImport(e.dataTransfer.files[0]));
+  }
+  drawRappro();
 }
 
 })();

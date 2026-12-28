@@ -1,6 +1,6 @@
 # Serveur sécurisé de la plateforme DPA
 
-Petit serveur Node.js, sans dépendance, qui protège la plateforme « Département financier DPA ».
+Petit serveur Node.js, sans dépendance, qui protège la plateforme « DPA Finance 360° » (Département financier DPA).
 
 | Avant (page seule) | Avec ce serveur |
 |---|---|
