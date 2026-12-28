@@ -2176,7 +2176,7 @@ html.skin ::selection{background:rgba(28,247,173,.35);color:#fff}
 html.skin *{scrollbar-color:rgba(255,255,255,.22) transparent}
 
 /* --- en-tête et menu en verre --- */
-html.skin header.top{background:linear-gradient(180deg,rgba(14,20,34,.78),rgba(14,20,34,.55));border-bottom:1px solid var(--gborder);box-shadow:var(--ghl)}
+html.skin header.top{background:linear-gradient(180deg,#0e1424,#0c111e);border-bottom:1px solid var(--gborder);box-shadow:var(--ghl)}
 html.skin.q-hi header.top,html.skin.q-hi nav.tabs{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
 html.skin nav.tabs{background:linear-gradient(180deg,rgba(12,17,30,.72),rgba(10,13,24,.6));border-right:1px solid var(--gborder)}
 html.skin nav.tabs button{position:relative;z-index:1;justify-content:flex-start;gap:10px;color:#dfe8e6;border-left:0;border-radius:12px;transition:color .2s,background .2s}
@@ -2214,7 +2214,7 @@ html.skin nav.tabs button[aria-selected=true] .skin-ico{background:linear-gradie
 
 /* --- panneaux en verre dépoli, reflet qui suit la souris --- */
 html.skin .panel,html.skin .hero,html.skin .lcard,html.skin .so-card,html.skin .rpsheet{
-  background:radial-gradient(420px circle at var(--mx,-999px) var(--my,-999px),rgba(255,255,255,.075),rgba(255,255,255,0) 62%),var(--glass);
+  background:radial-gradient(420px circle at var(--mx,-999px) var(--my,-999px),rgba(255,255,255,.13),rgba(255,255,255,0) 62%),var(--glass);
   border:1px solid var(--gborder);border-radius:22px;box-shadow:var(--ghl),0 24px 48px -28px rgba(0,0,0,.8)}
 html.skin.q-hi .panel{-webkit-backdrop-filter:blur(10px) saturate(125%);backdrop-filter:blur(10px) saturate(125%)}
 html.skin .hero{border-top:1px solid rgba(28,247,173,.5)}
@@ -2235,7 +2235,7 @@ html.skin .event{border-left-color:var(--orange);background:rgba(255,255,255,.05
 
 /* --- tuiles de chiffres : barre verticale lumineuse, inclinaison 3D --- */
 html.skin .tile{position:relative;overflow:hidden;padding-left:22px;border:1px solid var(--gborder);border-radius:18px;
-  background:radial-gradient(260px circle at var(--mx,-999px) var(--my,-999px),rgba(255,255,255,.08),rgba(255,255,255,0) 65%),var(--glass);
+  background:radial-gradient(260px circle at var(--mx,-999px) var(--my,-999px),rgba(255,255,255,.15),rgba(255,255,255,0) 65%),var(--glass);
   box-shadow:var(--ghl),0 18px 36px -24px rgba(0,0,0,.85);transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease,box-shadow .25s ease;will-change:transform}
 html.skin .tile::before{content:"";position:absolute;left:9px;top:16px;bottom:16px;width:3px;border-radius:3px;background:linear-gradient(180deg,#1CF7AD,#5FB4E5);box-shadow:0 0 12px rgba(28,247,173,.8)}
 html.skin .tiles .tile:nth-child(4n+2)::before{background:linear-gradient(180deg,#5FB4E5,#B79CFF);box-shadow:0 0 12px rgba(95,180,229,.8)}
@@ -2278,6 +2278,25 @@ html.skin .m4stage,html.skin #c4Stage,html.skin #u4Stage{background:radial-gradi
 /* zone de signature : fond blanc conservé */
 html.skin .sigbox canvas,html.skin .sigimg{background:#fff}
 
+/* --- lumière blanche qui suit la souris --- */
+html.skin #skinSpot{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;z-index:60;opacity:0;transition:opacity .4s;
+  background:radial-gradient(circle,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 28%,rgba(255,255,255,0) 62%);mix-blend-mode:screen;will-change:transform}
+html.skin #skinSpot.on{opacity:1}
+html.skin .btn:hover:not(:disabled),html.skin nav.tabs button:hover{box-shadow:0 0 0 1px rgba(255,255,255,.38),0 0 22px -4px rgba(255,255,255,.35)}
+html.skin .tile:hover,html.skin .panel:hover{border-color:rgba(255,255,255,.28)}
+html.skin tbody tr:hover td{background:rgba(255,255,255,.06)}
+html.skin .chips button:hover,html.skin .seg button:hover,html.skin .todo button:hover,html.skin .chlist button:hover{box-shadow:0 0 0 1px rgba(255,255,255,.32),0 0 18px -4px rgba(255,255,255,.3)}
+@media (hover:none),(prefers-reduced-motion:reduce){html.skin #skinSpot{display:none}}
+@media print{html.skin #skinSpot{display:none!important}}
+/* icônes animées des tuiles du tableau de bord */
+html.skin .ed-ico{position:absolute;right:12px;top:12px;width:30px;height:30px}
+html.skin #edTiles .tile{padding-right:50px}
+html.skin header.top{z-index:45}
+html.skin .tile:hover .ed-ico .p{stroke-dasharray:1;animation:skDraw .6s ease both}
+html.skin .tile:hover .ed-ico svg{animation:var(--mo,skPulse) .7s .45s cubic-bezier(.3,.7,.3,1) both}
+html.skin .ed-ico svg{animation:skFloat 4s ease-in-out infinite}
+@keyframes skFloat{50%{transform:translateY(-2px)}}
+@media print{html.skin .ed-ico{display:none}}
 /* --- tableau de bord d'accueil --- */
 html.skin .ed-box,.ed-box{display:grid;gap:12px;align-content:start;min-width:0}
 .ed-prog{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
@@ -2888,9 +2907,17 @@ c+=(h(gl_FragCoord.xy+fract(t))-.5)*.014;gl_FragColor=vec4(c,1.);}`;
       orig(s, c); };
   }
 
+  // ---------- Lumière blanche qui suit la souris ----------
+  function spot() {
+    if (reduce() || !matchMedia("(hover:hover)").matches) return;
+    const s = D.createElement("div"); s.id = "skinSpot"; s.setAttribute("aria-hidden", "true"); D.body.appendChild(s);
+    let x = -999, y = -999, raf = 0;
+    addEventListener("pointermove", (e) => { x = e.clientX; y = e.clientY; s.classList.add("on"); if (!raf) raf = requestAnimationFrame(() => { raf = 0; s.style.transform = `translate3d(${x}px,${y}px,0)`; }); }, { passive: true });
+    D.addEventListener("pointerleave", () => s.classList.remove("on")); addEventListener("blur", () => s.classList.remove("on"));
+  }
   // ---------- Démarrage ----------
   function boot() {
-    defs(); watchIntro(); watchLogin(); watchTiles();
+    defs(); watchIntro(); watchLogin(); watchTiles(); spot();
     if (!reduce()) auroraInit();
     const tabs = D.getElementById("tabs"); if (tabs) new MutationObserver(() => { if (tabs.querySelector("button[data-page]:not(:has(.skin-ico))")) decorateNav(); }).observe(tabs, { childList: true, subtree: true });
     if (tabs) tabs.addEventListener("scroll", () => {}, { passive: true });
@@ -8413,10 +8440,10 @@ function drawEtat() {
   const budCA = B.perDay * VV_JOURS * B.price, budKits = B.perDay * VV_JOURS, n = cur.n || 0;
   $("edWhen").textContent = st ? `Situation au ${vvDate(st.day)} · jour ${st.n} de l'exercice 2032 · ${st.closes.length} mois clôturé(s)` + (st.par ? ` · dernière avancée par ${st.par}` : "")
     : `L'entreprise virtuelle n'a pas encore démarré : voici son état initial au ${vvDate(i0.day)}. Faites-la avancer dans « L'usine vivante » pour voir l'évolution.`;
-  const bar = (lab, v, tot, txt) => { const p = Math.max(0, Math.min(1, tot ? v / tot : 0)); return `<div class="ed-bar"><div class="row"><span>${lab}</span><b class="num">${txt}</b></div><div class="track"><i style="width:${(p * 100).toFixed(1)}%"></i></div></div>`; };
-  $("edProg").innerHTML = bar("Avancement de l'exercice 2032", n, VV_JOURS, `${fmt(n, 0)} / ${fmt(VV_JOURS, 0)} jours ouvrés · ${pct(n / VV_JOURS, 1)}`)
-    + bar("Chiffre d'affaires réalisé / budget annuel", cur.cum.ca, budCA, `${vvM(cur.cum.ca)} / ${vvM(budCA)} · ${pct(cur.cum.ca / budCA, 1)}`)
-    + bar("Kits livrés / budget annuel", cur.cum.kits, budKits, `${fmt(cur.cum.kits, 0)} / ${fmt(budKits, 0)} kits · ${pct(cur.cum.kits / budKits, 1)}`);
+  const bar = (lab, v, tot, txt, rest) => { const p = Math.max(0, Math.min(1, tot ? v / tot : 0)); return `<div class="ed-bar"><div class="row"><span>${lab}</span><b class="num">${txt}</b></div><div class="track"><i style="width:${(p * 100).toFixed(1)}%"></i></div><span class="muted" style="font-size:.8rem">Reste à réaliser : ${rest}</span></div>`; };
+  $("edProg").innerHTML = bar("Avancement de l'exercice 2032", n, VV_JOURS, `${fmt(n, 0)} / ${fmt(VV_JOURS, 0)} jours ouvrés · ${pct(n / VV_JOURS, 1)}`, `${fmt(Math.max(0, VV_JOURS - n), 0)} jours ouvrés`)
+    + bar("Chiffre d'affaires réalisé / budget annuel", cur.cum.ca, budCA, `${vvM(cur.cum.ca)} / ${vvM(budCA)} · ${pct(cur.cum.ca / budCA, 1)}`, vvM(Math.max(0, budCA - cur.cum.ca)))
+    + bar("Kits livrés / budget annuel", cur.cum.kits, budKits, `${fmt(cur.cum.kits, 0)} / ${fmt(budKits, 0)} kits · ${pct(cur.cum.kits / budKits, 1)}`, `${fmt(Math.max(0, budKits - cur.cum.kits), 0)} kits`);
   const dl = (a, b, money, good) => { const d = b - a; if (Math.abs(d) < (money ? 500 : 0.5)) return "inchangé"; const up = d > 0, cls = good == null ? "" : (up === good ? "up" : "down");
     return `<span class="delta ${cls}">${up ? "▲ +" : "▼ −"}${money ? vvM(Math.abs(d)) : fmt(Math.abs(d), 0)}</span>`; };
   const rows = [
@@ -8440,12 +8467,15 @@ function drawEtat() {
     + tile("Stock de matières", `${fmt(cur.mpKg / 1000, 0)} t`, `${fmt(daysMp, 1)} jours de production · initial ${fmt(i0.mpKg / 1000, 0)} t`, daysMp < 2 ? "ko" : "")
     + tile("Fournisseurs à payer", vvM(sum(cur.pay)), `${cur.pay.length} facture(s) · initial ${vvM(sum(i0.pay))}`)
     + tile("Clients à encaisser", vvM(sum(cur.recv)), `${cur.recv.length} facture(s) · initial ${vvM(sum(i0.recv))}`);
+  const ICO = ["treso", "bp5", "cdg", "cout", "compta", "rh"];
+  if (typeof SKIN_ICONS !== "undefined") $("edTiles").querySelectorAll(".tile").forEach((t, i) => { const ic = SKIN_ICONS[ICO[i]]; if (!ic) return; const sp = document.createElement("span"); sp.className = "skin-ico ed-ico"; sp.setAttribute("aria-hidden", "true");
+    sp.innerHTML = `<svg viewBox="0 0 24 24" style="--mo:${ic[0]}" focusable="false">${ic[1].replace(/class="p"/g, 'class="p" pathLength="1"')}</svg>`; t.appendChild(sp); });
   const four = edGroup(cur.pay, "f"), cli = edGroup(cur.recv, "c", (k) => (VV_CLIENTS.find((x) => x[0] === k) || [0, k])[1]);
   const tb = (list, empty) => list.length ? list.map((o) => `<tr><td class="wrap">${esc(o.name)}</td><td class="n">${o.n}</td><td class="n"><b>${vvM(o.amt)}</b></td><td class="n">${o.due ? new Date(o.due + "T12:00").toLocaleDateString("fr-FR") : ""}</td></tr>`).join("") : `<tr><td class="wrap muted" colspan="4">${empty}</td></tr>`;
   $("edFour").innerHTML = `<thead><tr><th class="wrap">Fournisseur</th><th>Factures</th><th>Montant TTC</th><th>Prochaine échéance</th></tr></thead><tbody>${tb(four, "Aucune facture fournisseur en attente.")}</tbody>`;
   $("edCli").innerHTML = `<thead><tr><th class="wrap">Client</th><th>Factures</th><th>Montant TTC</th><th>Prochaine échéance</th></tr></thead><tbody>${tb(cli, "Aucune facture client en attente.")}</tbody>`;
   const H = (st && st.hist) || [];
-  plot("edCash", H.length ? [{ type: "scatter", x: H.map((h) => h.d), y: H.map((h) => h.bank / 1e6), name: "Trésorerie", line: { color: c.C, width: 3 } }] : [],
+  plot("edCash", H.length ? [{ type: "scatter", x: H.map((h) => h.d), y: H.map((h) => h.bank / 1e6), name: "Trésorerie", line: { color: c.C, width: 3 } }] : [{ type: "scatter", mode: "markers", x: [i0.day], y: [i0.bank / 1e6], name: "Ouverture", marker: { color: c.C, size: 12 } }],
     { shapes: [hline(i0.bank / 1e6, c.muted, "dot")], yaxis: { title: { text: "MDH" }, gridcolor: c.line, color: c.muted }, showlegend: false,
       annotations: [{ xref: "paper", x: 0, y: i0.bank / 1e6, yanchor: "bottom", xanchor: "left", text: "niveau initial " + vvM(i0.bank), showarrow: false, font: { color: c.muted, size: 11 } }] });
   $("edNote").textContent = "Source : l'entreprise virtuelle de la plateforme (« L'usine vivante »), ouverte le 5 janvier 2032 en année de croisière avec les coûts par kit du modèle. L'état initial reprend le bilan d'ouverture de la simulation : trésorerie de fin 2031 du scénario B, 10 jours de matières, créances et dettes d'un mois d'activité normal.";
